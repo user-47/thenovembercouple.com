@@ -2,7 +2,7 @@ import { Body, Container, Head, Hr, Html, Img, Link, Preview, Section, Text } fr
 import type { ReactNode } from "react";
 
 export const colors = { linen: "#f3ede3", paper: "#f9f6f0", ink: "#211a16", espresso: "#211a16", bronze: "#7a6049", stone: "#6b5b4d" };
-export const serif = "'Cormorant Garamond', Georgia, 'Times New Roman', serif";
+export const serif = "'Outfit', 'Helvetica Neue', Arial, sans-serif";
 export const sans = "'DM Sans', 'Helvetica Neue', Arial, sans-serif";
 
 export function Layout({ preview, siteUrl, children, unsubscribeUrl }: { preview: string; siteUrl: string; children: ReactNode; unsubscribeUrl?: string }) {
@@ -33,7 +33,7 @@ export function Layout({ preview, siteUrl, children, unsubscribeUrl }: { preview
 }
 
 export function H1({ children }: { children: ReactNode }) {
-  return <Text style={{ fontFamily: serif, fontSize: 34, lineHeight: "40px", textAlign: "center", margin: "28px 0 8px", color: colors.ink }}>{children}</Text>;
+  return <Text style={{ fontFamily: serif, fontWeight: 600, letterSpacing: "-0.5px", fontSize: 30, lineHeight: "36px", textAlign: "center", margin: "28px 0 8px", color: colors.ink }}>{children}</Text>;
 }
 
 export function P({ children }: { children: ReactNode }) {

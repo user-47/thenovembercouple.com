@@ -42,7 +42,23 @@ Update `lastVerified` whenever you re-check a rule. It's shown on the activity p
 
 Put images in `public/images/` and set `"image": "/images/xyz.jpg"` on an activity, or `coverImage` on a destination, `image` on a pillar in `content/pillars.ts`, or `heroImage` in `app/page.tsx`. Anything without a photo shows an elegant typographic placeholder.
 
-## Going live
+## Studio (/admin)
+
+A private studio for making on-brand graphics: YouTube/Instagram/Pinterest thumbnails, giveaway cards and question cards, exported as PNGs at each platform's exact size. It's hidden from search engines (noindex headers and meta, not in the sitemap), has no analytics, and every page and API route needs a login.
+
+**Set up logins** (one per person):
+
+1. `npm run admin:user -- olumide` and type a password (12+ characters). It prints a line like `olumide=scrypt:…`, plus a session secret the first time.
+2. Repeat for `tosin`.
+3. In Vercel → Settings → Environment Variables, add `ADMIN_USERS` (the lines joined with commas) and `ADMIN_SESSION_SECRET`, then redeploy. Only password hashes are stored.
+
+To remove someone, delete their entry from `ADMIN_USERS`; their session stops working immediately. To change a password, generate a new line and replace theirs.
+
+Drafts are saved in the browser you're using. Photos from the library are kept with the draft; uploaded photos need re-adding after a reload.
+
+**Photo library.** Drop iPhone photos (HEIC/JPEG/PNG) into `public/images/image_library/` and run `npm run photos:import` (macOS). It writes web-sized copies to `public/images/library/`, with location and camera data stripped, and lists them in `content/library.json`. The originals folder is git-ignored. Add `alt` text in `content/library.json` for any photo used on the website.
+
+
 
 1. **Supabase**: create a project and run `supabase/schema.sql` in the SQL editor.
 2. **Resend**: verify `thenovembercouple.com` as a sending domain.

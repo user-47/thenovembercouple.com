@@ -1,0 +1,253 @@
+import {
+  COLORS,
+  accentRule,
+  background,
+  cover,
+  drawLines,
+  emblem,
+  emptySlot,
+  fit,
+  glass,
+  gloss,
+  ink,
+  measureLines,
+  onLight,
+  snapshot,
+  stack,
+  textWidth,
+  type Assets,
+  type Photo,
+  type Theme,
+} from "../draw";
+import { safeBand, type Format, type FormatId } from "../formats";
+
+export type QuestionVariant = "ask" | "thisorthat" | "poll" | "answer";
+
+export interface QuestionDraft {
+  variant: QuestionVariant;
+  theme: Theme;
+  photo: Photo | null;
+  photoA: Photo | null;
+  photoB: Photo | null;
+  eyebrow: string;
+  question: string;
+  options: string[];
+  answer: string;
+  slide: string;
+  footer: string;
+}
+
+export const questionFormats: FormatId[] = ["post", "square", "story"];
+
+export const VARIANT_EYEBROW: Record<QuestionVariant, string> = {
+  ask: "Ask us anything",
+  thisorthat: "This or that",
+  poll: "Quick poll",
+  answer: "You asked",
+};
+
+export const questionDefaults: QuestionDraft = {
+  variant: "ask",
+  theme: "espresso",
+  photo: { src: "/images/library/img-1293.jpg", x: 0.5, y: 0.5, zoom: 1 },
+  photoA: { src: "/images/library/img-1163.jpg", x: 0.5, y: 0.5, zoom: 1 },
+  photoB: { src: "/images/library/img-1413.jpg", x: 0.5, y: 0.5, zoom: 1 },
+  eyebrow: VARIANT_EYEBROW.ask,
+  question: "What do you want to know about travelling Japan with kids?",
+  options: ["Tokyo", "Kyoto"],
+  answer: "",
+  slide: "",
+  footer: "@thenovembercouple",
+};
+
+export function renderQuestion(ctx: CanvasRenderingContext2D, f: Format, d: QuestionDraft, a: Assets): string[] {
+  const { w: W, h: H } = f;
+  const k = W / 1080;
+  const pad = 84 * k;
+  const band = safeBand(f);
+  const warnings: string[] = [];
+  const light = onLight(d.theme);
+  const tone = light ? "light" : "dark";
+  const maxW = W - pad * 2;
+  const text = ink(d.theme);
+
+  if (d.theme === "photo" && !d.photo) warnings.push("Add a background photo or switch to a solid theme.");
+  background(ctx, W, H, d.theme, d.photo, a, 0.62);
+  const backdrop = snapshot(ctx);
+
+  const eyebrowStyle = { weight: 700, family: a.display, upper: true, track: 0.01 };
+  const eyebrow = fit(ctx, d.eyebrow || VARIANT_EYEBROW[d.variant], { ...eyebrowStyle, max: (d.variant === "answer" ? 30 : 104) * k, min: 26 * k, maxW, maxLines: d.variant === "answer" ? 1 : 2 });
+  const head = { lines: eyebrow.lines, size: eyebrow.size, lineHeight: 0.95, style: eyebrowStyle };
+  const headH = head.size * (1 + (head.lines.length - 1) * 0.95);
+  const headFill = (y: number) => (light ? COLORS.espresso : gloss(ctx, y, y + headH));
+
+  const blocks: Parameters<typeof stack>[0] = [];
+
+  if (d.variant === "ask") {
+    const q = fit(ctx, d.question || " ", { weight: 600, family: a.display, track: -0.015, max: 64 * k, min: 36 * k, maxW: maxW - 96 * k, maxLines: 4 });
+    const ql = { lines: q.lines, size: q.size, lineHeight: 1.12, style: { weight: 600, family: a.display, track: -0.015 } };
+    const qh = ql.size * (1 + (ql.lines.length - 1) * 1.12);
+    const fieldH = 84 * k;
+    const cardH = 48 * k + qh + 36 * k + fieldH + 48 * k;
+    if (q.overflow) warnings.push("Question is too long — shorten it.");
+    blocks.push(
+      { h: headH, draw: (y) => drawLines(ctx, head, pad, y, headFill(y)) },
+      {
+        h: cardH,
+        draw: (y) => {
+          glass(ctx, pad, y, maxW, cardH, 44 * k, tone, backdrop);
+          drawLines(ctx, ql, pad + 48 * k, y + 48 * k, text);
+          const fy = y + 48 * k + qh + 36 * k;
+          ctx.save();
+          ctx.beginPath();
+          ctx.roundRect(pad + 48 * k, fy, maxW - 96 * k, fieldH, fieldH / 2);
+          ctx.fillStyle = light ? "rgba(33,26,22,0.06)" : "rgba(255,255,255,0.14)";
+          ctx.fill();
+          ctx.restore();
+          drawLines(ctx, { lines: ["Type your question…"], size: 28 * k, lineHeight: 1, style: { weight: 400, family: a.sans } }, pad + 84 * k, fy + (fieldH - 28 * k) / 2, ink(d.theme, 0.55));
+        },
+      },
+    );
+  }
+
+  if (d.variant === "poll") {
+    const q = measureLines(ctx, d.question, { weight: 600, family: a.display, track: -0.015 }, 56 * k, maxW, 1.12, 3);
+    if (q.overflow) warnings.push("Question is too long — shorten it.");
+    const opts = d.options.map((o) => o.trim()).filter(Boolean).slice(0, 4);
+    if (opts.length < 2) warnings.push("Add at least two options.");
+    const rowH = 104 * k;
+    blocks.push(
+      { h: headH, draw: (y) => drawLines(ctx, head, pad, y, headFill(y)) },
+      q.lines.length > 0 && { h: q.size * (1 + (q.lines.length - 1) * 1.12), draw: (y) => drawLines(ctx, q, pad, y, text) },
+      opts.length > 0 && {
+        h: opts.length * rowH + (opts.length - 1) * 20 * k,
+        draw: (y) => {
+          opts.forEach((o, i) => {
+            const ry = y + i * (rowH + 20 * k);
+            glass(ctx, pad, ry, maxW, rowH, rowH / 2, tone, backdrop);
+            const cd = 64 * k;
+            const cx = pad + 20 * k;
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx + cd / 2, ry + rowH / 2, cd / 2, 0, Math.PI * 2);
+            ctx.fillStyle = gloss(ctx, ry + (rowH - cd) / 2, ry + (rowH + cd) / 2);
+            ctx.fill();
+            ctx.restore();
+            drawLines(ctx, { lines: ["ABCD"[i]], size: 30 * k, lineHeight: 1, style: { weight: 700, family: a.display } }, cx + cd / 2, ry + (rowH - 30 * k) / 2 + 1, COLORS.espresso, "center");
+            const ol = fit(ctx, o, { weight: 500, family: a.display, max: 38 * k, min: 26 * k, maxW: maxW - cd - 80 * k, maxLines: 1 });
+            drawLines(ctx, { lines: ol.lines, size: ol.size, lineHeight: 1, style: { weight: 500, family: a.display } }, cx + cd + 28 * k, ry + (rowH - ol.size) / 2, text);
+          });
+        },
+      },
+    );
+  }
+
+  if (d.variant === "thisorthat") {
+    const stacked = H / W > 1.5;
+    const gap = 28 * k;
+    const tileW = stacked ? maxW : (maxW - gap) / 2;
+    const sub = measureLines(ctx, d.question, { weight: 500, family: a.display }, 40 * k, maxW, 1.15, 2);
+    const subH = sub.lines.length ? sub.size * (1 + (sub.lines.length - 1) * 1.15) + 40 * k : 0;
+    // Room left for the tiles once the headline, question and footer are placed.
+    const room = band.bottom - band.top - 136 * k - headH - 40 * k - subH;
+    const tileH = stacked ? Math.min(600 * k, (room - gap) / 2) : Math.min(tileW * 1.25, room);
+    const labels = [d.options[0] ?? "", d.options[1] ?? ""];
+    blocks.push(
+      { h: headH, draw: (y) => drawLines(ctx, head, pad, y, headFill(y)) },
+      sub.lines.length > 0 && { h: sub.size * (1 + (sub.lines.length - 1) * 1.15), draw: (y) => drawLines(ctx, sub, pad, y, ink(d.theme, 0.85)) },
+      {
+        h: stacked ? tileH * 2 + gap : tileH,
+        draw: (y) => {
+          [d.photoA, d.photoB].forEach((p, i) => {
+            const tx = stacked ? pad : pad + i * (tileW + gap);
+            const ty = stacked ? y + i * (tileH + gap) : y;
+            ctx.save();
+            ctx.shadowColor = "rgba(0,0,0,0.35)";
+            ctx.shadowBlur = 40 * k;
+            ctx.shadowOffsetY = 16 * k;
+            ctx.beginPath();
+            ctx.roundRect(tx, ty, tileW, tileH, 36 * k);
+            ctx.fillStyle = COLORS.taupe;
+            ctx.fill();
+            ctx.restore();
+            ctx.save();
+            ctx.beginPath();
+            ctx.roundRect(tx, ty, tileW, tileH, 36 * k);
+            ctx.clip();
+            const img = p ? a.images.get(p.src) : undefined;
+            if (img && p) cover(ctx, img, tx, ty, tileW, tileH, p);
+            else emptySlot(ctx, tx, ty, tileW, tileH);
+            const g = ctx.createLinearGradient(0, ty + tileH * 0.5, 0, ty + tileH);
+            g.addColorStop(0, "rgba(33,26,22,0)");
+            g.addColorStop(1, "rgba(33,26,22,0.75)");
+            ctx.fillStyle = g;
+            ctx.fillRect(tx, ty, tileW, tileH);
+            ctx.restore();
+            // Stacked tiles: label bottom-left, clear of the central "OR" badge.
+            const lf = fit(ctx, labels[i] || " ", { weight: 700, family: a.display, upper: true, max: 46 * k, min: 26 * k, maxW: stacked ? tileW / 2 - 90 * k : tileW - 56 * k, maxLines: 2 });
+            const lh = lf.size * (1 + (lf.lines.length - 1) * 0.95);
+            const style = { weight: 700, family: a.display, upper: true };
+            if (stacked) drawLines(ctx, { lines: lf.lines, size: lf.size, lineHeight: 0.95, style }, tx + 36 * k, ty + tileH - 32 * k - lh, COLORS.white);
+            else drawLines(ctx, { lines: lf.lines, size: lf.size, lineHeight: 0.95, style }, tx + tileW / 2, ty + tileH - 32 * k - lh, COLORS.white, "center");
+          });
+          // "OR" badge where the tiles meet
+          const r = 58 * k;
+          const cx = stacked ? pad + tileW / 2 : pad + tileW + gap / 2;
+          const cy = stacked ? y + tileH + gap / 2 : y + tileH / 2;
+          ctx.save();
+          ctx.shadowColor = "rgba(0,0,0,0.35)";
+          ctx.shadowBlur = 24 * k;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.fillStyle = gloss(ctx, cy - r, cy + r);
+          ctx.fill();
+          ctx.restore();
+          drawLines(ctx, { lines: ["or"], size: 40 * k, lineHeight: 1, style: { weight: 700, family: a.display, upper: true } }, cx, cy - 20 * k, COLORS.espresso, "center");
+        },
+      },
+    );
+    if (!d.photoA || !d.photoB) warnings.push("Add a photo for each option.");
+  }
+
+  if (d.variant === "answer") {
+    const q = fit(ctx, d.question ? `“${d.question.replace(/^["“]|["”]$/g, "")}”` : " ", { weight: 600, family: a.display, track: -0.015, max: 62 * k, min: 38 * k, maxW, maxLines: 4 });
+    const ql = { lines: q.lines, size: q.size, lineHeight: 1.12, style: { weight: 600, family: a.display, track: -0.015 } };
+    const ans = measureLines(ctx, d.answer, { weight: 400, family: a.sans }, 34 * k, maxW, 1.45, f.id === "square" ? 8 : 12);
+    if (q.overflow) warnings.push("Question is too long — shorten it.");
+    if (ans.overflow) warnings.push("Answer is cut off — split it across two slides.");
+    if (!d.answer.trim()) warnings.push("Write your answer.");
+    blocks.push(
+      {
+        h: 52 * k,
+        draw: (y) => {
+          const st = { weight: 600, family: a.sans, track: 0.16, upper: true };
+          const w = textWidth(ctx, d.eyebrow || "You asked", st, 20 * k) + 44 * k;
+          glass(ctx, pad, y, w, 52 * k, 26 * k, tone, backdrop);
+          drawLines(ctx, { lines: [d.eyebrow || "You asked"], size: 20 * k, lineHeight: 1, style: st }, pad + 22 * k, y + 16 * k, text);
+          if (d.slide.trim()) {
+            const sw = textWidth(ctx, d.slide, { weight: 600, family: a.sans }, 22 * k) + 40 * k;
+            glass(ctx, W - pad - sw, y, sw, 52 * k, 26 * k, tone, backdrop);
+            drawLines(ctx, { lines: [d.slide], size: 22 * k, lineHeight: 1, style: { weight: 600, family: a.sans } }, W - pad - sw / 2, y + 15 * k, text, "center");
+          }
+        },
+      },
+      { h: ql.size * (1 + (ql.lines.length - 1) * 1.12), draw: (y) => drawLines(ctx, ql, pad, y, text) },
+      { h: 6 * k, draw: (y) => accentRule(ctx, pad, y, 72 * k, 6 * k) },
+      ans.lines.length > 0 && { h: ans.size * (1 + (ans.lines.length - 1) * 1.45), draw: (y) => drawLines(ctx, ans, pad, y, ink(d.theme, 0.88)) },
+    );
+  }
+
+  const block = stack(blocks, 40 * k);
+  const footH = 96 * k;
+  const avail = band.bottom - band.top - footH - 40 * k;
+  if (block.h > avail) warnings.push("Too much content for this format.");
+  block.draw(band.top + Math.max(0, (avail - block.h) / 2));
+
+  // Footer: emblem + handle
+  const fy = band.bottom - footH;
+  emblem(ctx, a, light ? "dark" : "light", pad, fy, footH);
+  if (d.footer.trim()) {
+    drawLines(ctx, { lines: [d.footer.trim()], size: 26 * k, lineHeight: 1, style: { weight: 500, family: a.sans } }, W - pad, fy + (footH - 26 * k) / 2, ink(d.theme, 0.8), "right");
+  }
+  return warnings;
+}

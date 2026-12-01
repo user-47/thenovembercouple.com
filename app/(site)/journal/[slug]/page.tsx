@@ -57,11 +57,11 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
       </header>
       <Frame
         src={meta.cover}
-        alt={meta.title}
+        alt={meta.coverAlt ?? meta.title}
         label={meta.coverLabel ?? meta.title}
         seed={2}
         priority
-        className="mx-auto mt-12 aspect-[16/9] max-w-5xl rounded-sm"
+        className="mx-auto mt-12 aspect-[16/9] max-w-5xl rounded-2xl"
         sizes="(max-width: 1024px) 100vw, 1024px"
       />
       <div className="mx-auto mt-12 max-w-2xl">
