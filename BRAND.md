@@ -12,7 +12,8 @@ The website and all content (Instagram posts and carousels, Reels covers, YouTub
 |---|---|
 | `public/brand/tnc-emblem.svg` | Main emblem on ivory or white |
 | `public/brand/tnc-emblem-light.svg` | On photos and espresso backgrounds |
-| `public/brand/tnc-icon.svg` | Small sizes (favicon, avatars, watermark): ring and TNC only |
+| `public/brand/tnc-icon.svg` | Small sizes (avatars, watermark, compact header logo): ring and TNC only |
+| Favicon and iPhone home-screen icon | The compact mark in its light colourway (champagne ring, ivory TNC) on an espresso disc/square, so it reads on light and dark tabs. Generated from the tokens by `app/icon.tsx`, `app/apple-icon.tsx` and `app/favicon.svg/` |
 | `public/brand/tnc-emblem.png` | Emails and tools that can't take SVG |
 
 - Don't redraw, recolour, stretch or add effects to the emblem.
@@ -129,4 +130,4 @@ Always check: one champagne accent, title readable at thumbnail size, emblem pre
 - Materials: `glass` (light bar), `glass-sheet` (menus and dialogs), `glass-dark` (on photos), `tile` (icon tiles), `sheen` (photo cards), `accent-rule`, `btn-gloss` / `btn-primary` / `btn-outline`.
 - Text on photos: wrap the photo with a scrim (`scrim-top`, `scrim-left`, `scrim-bottom`, `scrim-panel`, `scrim-wash`) and give the text `on-photo`.
 
-Generated image assets (`public/brand/og-default.png`, `apple-touch-icon.png`) are exported files; regenerate them if the brand colours change.
+The favicons and iPhone icon are built from the tokens automatically. The link-preview image `public/brand/og-default.png` is an exported file; regenerate it if the brand colours change.
