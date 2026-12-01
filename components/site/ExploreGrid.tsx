@@ -11,7 +11,7 @@ export function ExploreGrid() {
         <li key={p.slug} className="w-[72%] shrink-0 snap-start sm:w-auto">
           <Link
             href={`/${p.slug}`}
-            className="sheen group relative block overflow-hidden rounded-[1.25rem] shadow-soft transition-transform duration-500 hover:-translate-y-1"
+            className="sheen group relative block overflow-hidden rounded-card shadow-soft transition-transform duration-500 hover:-translate-y-1"
           >
             <Frame
               src={p.image}
@@ -22,7 +22,7 @@ export function ExploreGrid() {
               className="aspect-[4/3] transition-transform duration-700 group-hover:scale-[1.04] lg:aspect-[5/4]"
               sizes="(max-width: 640px) 72vw, 20vw"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-espresso/80 via-espresso/25 to-espresso/5" />
+            <div className="absolute inset-0 scrim-bottom" />
             {!p.image && (
               <span className="absolute left-3 top-3 rounded-full bg-white/70 px-2.5 py-1 text-[0.6rem] font-medium uppercase tracking-[0.14em] text-ink/70">
                 Photo placeholder

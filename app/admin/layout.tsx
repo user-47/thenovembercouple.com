@@ -9,5 +9,5 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default function AdminRoot({ children }: { children: React.ReactNode }) {
-  return <div className="min-h-screen bg-[radial-gradient(120%_80%_at_100%_0%,#fbf8f3_0%,#f3ede3_45%,#ebe1d2_100%)]">{children}</div>;
+  return <div className="min-h-screen bg-studio">{children}</div>;
 }

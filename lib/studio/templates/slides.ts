@@ -1,0 +1,267 @@
+import {
+  COLORS,
+  accentRule,
+  background,
+  cover,
+  drawLines,
+  emblem,
+  emptySlot,
+  fit,
+  glass,
+  glossPill,
+  gloss,
+  ink,
+  measureLines,
+  shade,
+  SCRIM,
+  onLight,
+  snapshot,
+  stack,
+  textWidth,
+  type Assets,
+  type Block,
+  type Photo,
+  type Theme,
+} from "../draw";
+import { safeBand, type Format } from "../formats";
+
+/* ───────── Text slide: a tip, a step, a list ───────── */
+
+export interface TextDraft {
+  theme: Theme;
+  photo: Photo | null; // background when the theme is "photo"
+  inset: Photo | null; // optional rounded photo above the text
+  eyebrow: string;
+  heading: string;
+  body: string; // lines starting with "- " become bullets
+}
+
+export const textDefaults: TextDraft = {
+  theme: "espresso",
+  photo: null,
+  inset: null,
+  eyebrow: "Tip 01",
+  heading: "Write the tip as a short headline",
+  body: "Explain it in a sentence or two.\n- Or use bullet points\n- One idea per line",
+};
+
+export function renderText(ctx: CanvasRenderingContext2D, f: Format, d: TextDraft, a: Assets): string[] {
+  const { w: W, h: H } = f;
+  const k = W / 1080;
+  const pad = 84 * k;
+  const band = safeBand(f);
+  const warnings: string[] = [];
+  const tone = onLight(d.theme) ? "light" : "dark";
+  const maxW = W - pad * 2;
+  background(ctx, W, H, d.theme, d.photo, a, 0.68);
+  const backdrop = snapshot(ctx);
+
+  const insetImg = d.inset ? a.images.get(d.inset.src) : undefined;
+  const insetH = d.inset ? Math.round((band.bottom - band.top) * (H > W ? 0.4 : 0.34)) : 0;
+
+  const chipSt = { weight: 600, family: a.sans, track: 0.16, upper: true };
+  const chip: Block | null = d.eyebrow.trim()
+    ? {
+        h: 52 * k,
+        draw: (y) => {
+          const w = textWidth(ctx, d.eyebrow, chipSt, 20 * k) + 44 * k;
+          glass(ctx, pad, y, w, 52 * k, 26 * k, tone, backdrop);
+          drawLines(ctx, { lines: [d.eyebrow], size: 20 * k, lineHeight: 1, style: chipSt }, pad + 22 * k, y + 16 * k, ink(d.theme));
+        },
+      }
+    : null;
+
+  const head = fit(ctx, d.heading || " ", { weight: 600, family: a.display, track: -0.02, max: (d.inset ? 60 : 72) * k, min: 40 * k, maxW, maxLines: 3 });
+  const headL = { lines: head.lines, size: head.size, lineHeight: 1.08, style: { weight: 600, family: a.display, track: -0.02 } };
+  if (head.overflow) warnings.push("Headline is too long — shorten it.");
+
+  // Body: paragraphs and bullets
+  const bodySize = 34 * k;
+  const items = d.body
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .map((l) => {
+      const bullet = /^[-•*]\s+/.test(l);
+      const m = measureLines(ctx, l.replace(/^[-•*]\s+/, ""), { weight: 400, family: a.sans }, bodySize, bullet ? maxW - 40 * k : maxW, 1.42);
+      return { bullet, m, h: m.size * (1 + (m.lines.length - 1) * 1.42) };
+    });
+  const bodyH = items.reduce((t, i) => t + i.h, 0) + Math.max(0, items.length - 1) * 18 * k;
+  const body: Block | null = items.length
+    ? {
+        h: bodyH,
+        draw: (y) => {
+          let cy = y;
+          for (const it of items) {
+            if (it.bullet) {
+              ctx.save();
+              ctx.beginPath();
+              ctx.arc(pad + 9 * k, cy + bodySize * 0.55, 8 * k, 0, Math.PI * 2);
+              ctx.fillStyle = gloss(ctx, cy, cy + bodySize);
+              ctx.fill();
+              ctx.restore();
+            }
+            drawLines(ctx, it.m, it.bullet ? pad + 40 * k : pad, cy, ink(d.theme, 0.86));
+            cy += it.h + 18 * k;
+          }
+        },
+      }
+    : null;
+
+  const photoBlock: Block | null = d.inset
+    ? {
+        h: insetH,
+        draw: (y) => {
+          ctx.save();
+          ctx.shadowColor = shade(0.4);
+          ctx.shadowBlur = 40 * k;
+          ctx.shadowOffsetY = 14 * k;
+          ctx.beginPath();
+          ctx.roundRect(pad, y, maxW, insetH, 36 * k);
+          ctx.fillStyle = COLORS.taupe;
+          ctx.fill();
+          ctx.restore();
+          ctx.save();
+          ctx.beginPath();
+          ctx.roundRect(pad, y, maxW, insetH, 36 * k);
+          ctx.clip();
+          if (insetImg && d.inset) cover(ctx, insetImg, pad, y, maxW, insetH, d.inset);
+          else emptySlot(ctx, pad, y, maxW, insetH);
+          ctx.restore();
+        },
+      }
+    : null;
+
+  const block = stack(
+    [
+      photoBlock,
+      chip,
+      { h: headL.size * (1 + (headL.lines.length - 1) * 1.08), draw: (y) => drawLines(ctx, headL, pad, y, ink(d.theme)) },
+      { h: 6 * k, draw: (y) => accentRule(ctx, pad, y, 72 * k, 6 * k) },
+      body,
+    ],
+    30 * k,
+  );
+  const avail = band.bottom - band.top;
+  if (block.h > avail) warnings.push("Too much text for one slide — split it across two.");
+  block.draw(band.top + Math.max(0, (avail - block.h) / 2));
+  return warnings;
+}
+
+/* ───────── Photo slide: one full-bleed photo with an optional caption ───────── */
+
+export interface PhotoDraft {
+  photo: Photo | null;
+  label: string;
+  caption: string;
+  emblem: boolean;
+}
+
+export const photoDefaults: PhotoDraft = {
+  photo: { src: "/images/library/img-1421.jpg", x: 0.5, y: 0.5, zoom: 1 },
+  label: "Kyoto",
+  caption: "",
+  emblem: false,
+};
+
+export function renderPhoto(ctx: CanvasRenderingContext2D, f: Format, d: PhotoDraft, a: Assets): string[] {
+  const { w: W, h: H } = f;
+  const k = W / 1080;
+  const pad = 84 * k;
+  const band = safeBand(f);
+  const warnings: string[] = [];
+  const img = d.photo ? a.images.get(d.photo.src) : undefined;
+  if (img && d.photo) cover(ctx, img, 0, 0, W, H, d.photo);
+  else {
+    emptySlot(ctx, 0, 0, W, H);
+    warnings.push("Add a photo.");
+  }
+  const hasText = d.label.trim() || d.caption.trim();
+  if (hasText) {
+    const g = ctx.createLinearGradient(0, H, 0, H * 0.45);
+    g.addColorStop(0, shade(SCRIM.behindText));
+    g.addColorStop(1, shade(0));
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+  }
+  const backdrop = snapshot(ctx);
+  const chipSt = { weight: 600, family: a.sans, track: 0.16, upper: true };
+  const cap = measureLines(ctx, d.caption, { weight: 600, family: a.display, track: -0.015 }, 50 * k, W - pad * 2, 1.12, 3);
+  if (cap.overflow) warnings.push("Caption is cut off — keep it short.");
+  const block = stack(
+    [
+      d.label.trim() && {
+        h: 52 * k,
+        draw: (y: number) => {
+          const w = textWidth(ctx, d.label, chipSt, 20 * k) + 44 * k;
+          glass(ctx, pad, y, w, 52 * k, 26 * k, "dark", backdrop);
+          drawLines(ctx, { lines: [d.label], size: 20 * k, lineHeight: 1, style: chipSt }, pad + 22 * k, y + 16 * k, COLORS.white);
+        },
+      },
+      cap.lines.length > 0 && { h: cap.size * (1 + (cap.lines.length - 1) * 1.12), draw: (y: number) => drawLines(ctx, cap, pad, y, COLORS.white) },
+    ],
+    22 * k,
+  );
+  block.draw(band.bottom - block.h);
+  if (d.emblem) emblem(ctx, a, "light", W - pad - 110 * k, band.top * 0.7, 110 * k);
+  return warnings;
+}
+
+/* ───────── End slide: the call to action ───────── */
+
+export interface EndDraft {
+  theme: Theme;
+  photo: Photo | null;
+  headline: string;
+  body: string;
+  cta: string;
+}
+
+export const endDefaults: EndDraft = {
+  theme: "espresso",
+  photo: null,
+  headline: "Save this for later",
+  body: "Follow @thenovembercouple for travel, food, home and family life.",
+  cta: "Share it with a friend",
+};
+
+export function renderEnd(ctx: CanvasRenderingContext2D, f: Format, d: EndDraft, a: Assets): string[] {
+  const { w: W, h: H } = f;
+  const k = W / 1080;
+  const pad = 96 * k;
+  const band = safeBand(f);
+  const warnings: string[] = [];
+  const light = onLight(d.theme);
+  background(ctx, W, H, d.theme, d.photo, a, 0.65);
+  const maxW = W - pad * 2;
+  const cx = W / 2;
+
+  const headSt = { weight: 700, family: a.display, upper: true, track: 0.005 };
+  const head = fit(ctx, d.headline || " ", { ...headSt, max: 104 * k, min: 56 * k, maxW, maxLines: 3 });
+  const headH = head.size * (1 + (head.lines.length - 1) * 0.95);
+  const body = measureLines(ctx, d.body, { weight: 400, family: a.sans }, 36 * k, maxW * 0.9, 1.4, 4);
+  if (head.overflow) warnings.push("Headline is too long.");
+  if (body.overflow) warnings.push("Message is cut off — shorten it.");
+  const pillH = 84 * k;
+  const ctaSt = { weight: 600, family: a.display };
+
+  const block = stack(
+    [
+      { h: 200 * k, draw: (y) => emblem(ctx, a, light ? "dark" : "light", cx - 100 * k, y, 200 * k) },
+      { h: headH, draw: (y) => drawLines(ctx, { lines: head.lines, size: head.size, lineHeight: 0.95, style: headSt }, cx, y, light ? COLORS.espresso : gloss(ctx, y, y + headH), "center") },
+      body.lines.length > 0 && { h: body.size * (1 + (body.lines.length - 1) * 1.4), draw: (y) => drawLines(ctx, body, cx, y, ink(d.theme, 0.85), "center") },
+      d.cta.trim() && {
+        h: pillH,
+        draw: (y) => {
+          const w = textWidth(ctx, d.cta, ctaSt, 32 * k) + 80 * k;
+          glossPill(ctx, cx - w / 2, y, w, pillH);
+          drawLines(ctx, { lines: [d.cta], size: 32 * k, lineHeight: 1, style: ctaSt }, cx, y + (pillH - 32 * k) / 2 + 1, COLORS.espresso, "center");
+        },
+      },
+    ],
+    44 * k,
+  );
+  const avail = band.bottom - band.top;
+  block.draw(band.top + Math.max(0, (avail - block.h) / 2));
+  return warnings;
+}

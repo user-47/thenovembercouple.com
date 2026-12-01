@@ -1,0 +1,353 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { Section, Segmented, TextField, Toggle } from "@/components/admin/controls";
+import { EndEditor, GiveawayEditor, PhotoSlideEditor, QuestionEditor, THEMES, TextEditor, ThumbnailEditor, nudge } from "@/components/admin/editors";
+import { ToolLayout, Workspace, download, renderToBlob, slug, useDraft } from "@/components/admin/Workspace";
+import { loadAssets } from "@/lib/studio/draw";
+import { FORMATS } from "@/lib/studio/formats";
+import {
+  MAX_SLIDES,
+  PRESETS,
+  SLIDE_KINDS,
+  carouselDefaults,
+  makeSlide,
+  newId,
+  renderSlide,
+  slidePhotos,
+  type CarouselDraft,
+  type Slide,
+  type SlideKind,
+} from "@/lib/studio/templates/carousel";
+import { createZip } from "@/lib/studio/zip";
+
+const KIND_LABEL = Object.fromEntries(SLIDE_KINDS.map((k) => [k.kind, k.label])) as Record<SlideKind, string>;
+
+export function CarouselStudio() {
+  const { draft: c, update, reset } = useDraft<CarouselDraft>("carousel", carouselDefaults);
+  const i = Math.min(Math.max(0, c.active), c.slides.length - 1);
+  const s = c.slides[i];
+
+  /** Patch the active slide's settings. */
+  const patch = (p: object) => update((cur) => ({ slides: cur.slides.map((x, j) => (j === i ? ({ ...x, d: { ...x.d, ...p } } as Slide) : x)) }));
+  const move = (dir: -1 | 1) =>
+    update((cur) => {
+      const j = i + dir;
+      if (j < 0 || j >= cur.slides.length) return {};
+      const slides = [...cur.slides];
+      [slides[i], slides[j]] = [slides[j], slides[i]];
+      return { slides, active: j };
+    });
+  const insert = (slide: Slide) => update((cur) => ({ slides: [...cur.slides.slice(0, i + 1), slide, ...cur.slides.slice(i + 1)], active: i + 1 }));
+  const remove = () => update((cur) => (cur.slides.length <= 1 ? {} : { slides: cur.slides.filter((_, j) => j !== i), active: Math.max(0, i - 1) }));
+
+  const photoTheme = c.theme === "photo";
+  const draggable = s && (s.kind === "cover" || s.kind === "photo" || photoTheme);
+
+  return (
+    <ToolLayout
+      title="Carousels"
+      intro="Build a whole Instagram carousel: same look on every slide, numbered automatically. Download all the slides at once."
+      onReset={reset}
+      controls={
+        <>
+          <Section title="Carousel">
+            <TextField label="Name" value={c.name} onChange={(name) => update({ name })} hint="used in file names" max={40} />
+            <Segmented
+              label="Size"
+              value={c.format}
+              onChange={(format) => update({ format })}
+              options={[
+                { value: "post", label: "Portrait 4:5" },
+                { value: "square", label: "Square 1:1" },
+              ]}
+            />
+            <Segmented label="Card background (all slides)" value={c.theme} onChange={(theme) => update({ theme })} options={THEMES} />
+            <Toggle label="Slide numbers" hint="“2 / 6” at the bottom of each slide" checked={c.numbers} onChange={(numbers) => update({ numbers })} />
+            <Toggle label="“Swipe” hint on the first slide" checked={c.swipe} onChange={(swipe) => update({ swipe })} />
+            <TextField label="Handle on question slides" value={c.handle} onChange={(handle) => update({ handle })} />
+            <div className="space-y-1.5">
+              <p className="text-[0.8rem] font-medium text-ink/80">Start from a template</p>
+              <div className="flex flex-wrap gap-2">
+                {PRESETS.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    className="rounded-full px-3 py-1.5 text-[0.78rem] font-medium ring-1 ring-ink/25 hover:bg-white"
+                    onClick={() => {
+                      if (window.confirm(`Replace the current slides with the “${p.label}” template?`)) update({ ...p.build(), active: 0 });
+                    }}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </Section>
+
+          {s && (
+            <>
+              <div className="flex items-center justify-between px-1 pt-2">
+                <p className="display text-lg">
+                  Slide {i + 1} <span className="text-ink/70">· {KIND_LABEL[s.kind]}</span>
+                </p>
+              </div>
+              <SlideEditor key={s.id} slide={s} theme={c.theme} patch={patch} />
+            </>
+          )}
+        </>
+      }
+      workspace={
+        <div className="space-y-5">
+          <SlideStrip c={c} active={i} onSelect={(active) => update({ active })} onMove={move} onInsert={insert} onRemove={remove} />
+          {s && (
+            <Workspace
+              tool="carousel"
+              name={`${c.name}-${String(i + 1).padStart(2, "0")}`}
+              formats={[c.format]}
+              render={(ctx, _f, a) => renderSlide(ctx, c, i, a)}
+              photos={slidePhotos(s, c)}
+              onDrag={draggable ? (dx, dy) => update((cur) => ({ slides: cur.slides.map((x, j) => (j === i && "photo" in x.d ? ({ ...x, d: { ...x.d, photo: nudge(x.d.photo, dx, dy) } } as Slide) : x)) })) : undefined}
+              deps={c}
+              caption={
+                <p className="text-center text-[0.8rem] text-stone">
+                  Slide {i + 1} of {c.slides.length} · {FORMATS[c.format].label} {FORMATS[c.format].w}×{FORMATS[c.format].h}
+                </p>
+              }
+              actions={<ExportAll c={c} />}
+              singleLabel="This slide"
+              reserve="25rem"
+            />
+          )}
+        </div>
+      }
+    />
+  );
+}
+
+function SlideEditor({ slide: s, theme, patch }: { slide: Slide; theme: CarouselDraft["theme"]; patch: (p: object) => void }) {
+  switch (s.kind) {
+    case "cover":
+      return <ThumbnailEditor d={s.d} update={patch} />;
+    case "text":
+      return <TextEditor d={s.d} update={patch} theme={theme} />;
+    case "photo":
+      return <PhotoSlideEditor d={s.d} update={patch} />;
+    case "question":
+      return <QuestionEditor d={s.d} update={patch} theme={theme} inCarousel />;
+    case "giveaway":
+      return <GiveawayEditor d={s.d} update={patch} theme={theme} />;
+    case "end":
+      return <EndEditor d={s.d} update={patch} theme={theme} />;
+  }
+}
+
+/** Thumbnails of every slide, with reorder / duplicate / delete / add. */
+function SlideStrip({
+  c,
+  active,
+  onSelect,
+  onMove,
+  onInsert,
+  onRemove,
+}: {
+  c: CarouselDraft;
+  active: number;
+  onSelect: (i: number) => void;
+  onMove: (dir: -1 | 1) => void;
+  onInsert: (s: Slide) => void;
+  onRemove: () => void;
+}) {
+  const refs = useRef<(HTMLCanvasElement | null)[]>([]);
+  const [adding, setAdding] = useState(false);
+  const f = FORMATS[c.format];
+  const thumbW = 84;
+
+  useEffect(() => {
+    let cancelled = false;
+    const t = setTimeout(async () => {
+      const a = await loadAssets(c.slides.flatMap((s) => slidePhotos(s, c))).catch(() => null);
+      if (!a || cancelled) return;
+      const off = document.createElement("canvas");
+      off.width = f.w;
+      off.height = f.h;
+      const ctx = off.getContext("2d")!;
+      const dpr = window.devicePixelRatio || 1;
+      for (let j = 0; j < c.slides.length; j++) {
+        if (cancelled) return;
+        ctx.clearRect(0, 0, f.w, f.h);
+        renderSlide(ctx, c, j, a);
+        const tc = refs.current[j];
+        if (!tc) continue;
+        tc.width = Math.round(thumbW * dpr);
+        tc.height = Math.round((thumbW * dpr * f.h) / f.w);
+        const tctx = tc.getContext("2d")!;
+        tctx.imageSmoothingQuality = "high";
+        tctx.drawImage(off, 0, 0, tc.width, tc.height);
+      }
+    }, 250);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
+  }, [c, f.w, f.h]);
+
+  const s = c.slides[active];
+  const btn = "rounded-full px-3 py-1.5 text-[0.75rem] font-medium ring-1 ring-ink/20 hover:bg-white disabled:opacity-35";
+
+  return (
+    <div className="rounded-2xl bg-white/60 p-4 ring-1 ring-white">
+      <ol className="no-scrollbar flex gap-3 overflow-x-auto pb-1" aria-label="Slides">
+        {c.slides.map((slide, j) => (
+          <li key={slide.id} className="shrink-0">
+            <button
+              type="button"
+              onClick={() => onSelect(j)}
+              aria-current={j === active ? "true" : undefined}
+              aria-label={`Slide ${j + 1}, ${KIND_LABEL[slide.kind]}`}
+              className={`block overflow-hidden rounded-lg transition-all ${j === active ? "ring-[3px] ring-champagne ring-offset-2 ring-offset-linen" : "opacity-80 ring-1 ring-black/10 hover:opacity-100"}`}
+            >
+              <canvas ref={(el) => void (refs.current[j] = el)} style={{ width: thumbW, aspectRatio: `${f.w} / ${f.h}` }} className="block bg-taupe/50" />
+            </button>
+            <p className="mt-1.5 text-center text-[0.68rem] text-stone">
+              {j + 1} · {KIND_LABEL[slide.kind]}
+            </p>
+          </li>
+        ))}
+        {c.slides.length < MAX_SLIDES && (
+          <li className="shrink-0">
+            <button
+              type="button"
+              onClick={() => setAdding((v) => !v)}
+              aria-expanded={adding}
+              style={{ width: thumbW, aspectRatio: `${f.w} / ${f.h}` }}
+              className="grid place-items-center rounded-lg border-2 border-dashed border-ink/20 text-2xl text-ink/70 hover:border-champagne hover:text-ink"
+              aria-label="Add a slide"
+            >
+              +
+            </button>
+          </li>
+        )}
+      </ol>
+
+      {adding && (
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {SLIDE_KINDS.map((k) => (
+            <button
+              key={k.kind}
+              type="button"
+              onClick={() => {
+                onInsert(makeSlide(k.kind));
+                setAdding(false);
+              }}
+              className="rounded-xl bg-white px-3 py-2.5 text-left ring-1 ring-black/5 hover:ring-champagne"
+            >
+              <span className="block text-[0.85rem] font-medium">{k.label}</span>
+              <span className="block text-[0.72rem] text-stone">{k.hint}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <button type="button" className={btn} disabled={active === 0} onClick={() => onMove(-1)}>
+          ← Move
+        </button>
+        <button type="button" className={btn} disabled={active === c.slides.length - 1} onClick={() => onMove(1)}>
+          Move →
+        </button>
+        <button type="button" className={btn} disabled={!s || c.slides.length >= MAX_SLIDES} onClick={() => s && onInsert({ ...structuredClone(s), id: newId() })}>
+          Duplicate
+        </button>
+        <button type="button" className={`${btn} text-alert`} disabled={c.slides.length <= 1} onClick={onRemove}>
+          Delete
+        </button>
+        <span className="ml-auto text-[0.72rem] text-stone">
+          {c.slides.length} / {MAX_SLIDES} slides
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/** Download every slide as a ZIP, or (on phones) hand them to the share sheet to save to Photos. */
+function ExportAll({ c }: { c: CarouselDraft }) {
+  const [busy, setBusy] = useState(false);
+  const [canShare, setCanShare] = useState(false);
+  const [ready, setReady] = useState<File[] | null>(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    try {
+      setCanShare(Boolean(navigator.canShare?.({ files: [new File([new Uint8Array(8)], "t.png", { type: "image/png" })] })));
+    } catch {
+      setCanShare(false);
+    }
+  }, []);
+  // Any edit invalidates prepared files.
+  useEffect(() => setReady(null), [c]);
+
+  async function renderAll(): Promise<File[]> {
+    const f = FORMATS[c.format];
+    const base = `tnc-${slug(c.name)}`;
+    const files: File[] = [];
+    for (let j = 0; j < c.slides.length; j++) {
+      const blob = await renderToBlob(f, (ctx, _f, a) => renderSlide(ctx, c, j, a), slidePhotos(c.slides[j], c));
+      files.push(new File([blob], `${base}-${String(j + 1).padStart(2, "0")}.png`, { type: "image/png" }));
+    }
+    return files;
+  }
+
+  async function zip() {
+    setBusy(true);
+    setError("");
+    try {
+      const files = await renderAll();
+      const entries = await Promise.all(files.map(async (file) => ({ name: file.name, data: new Uint8Array(await file.arrayBuffer()) })));
+      download(createZip(entries), `tnc-${slug(c.name)}-carousel.zip`);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function prepare() {
+    setBusy(true);
+    setError("");
+    try {
+      setReady(await renderAll());
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function share(files: File[]) {
+    try {
+      await navigator.share({ files, title: c.name });
+    } catch (e) {
+      if ((e as Error).name !== "AbortError") setError("Couldn't open the share sheet — use Download all instead.");
+    }
+  }
+
+  return (
+    <>
+      <button type="button" className="btn btn-gloss btn-sm" disabled={busy} onClick={zip}>
+        {busy && !ready ? "Preparing…" : `Download all ${c.slides.length} (.zip)`}
+      </button>
+      {canShare &&
+        (ready ? (
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => share(ready)}>
+            Save {ready.length} to Photos
+          </button>
+        ) : (
+          <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={prepare}>
+            Prepare for Photos
+          </button>
+        ))}
+      {error && <span className="w-full text-[0.75rem] text-alert">{error}</span>}
+    </>
+  );
+}

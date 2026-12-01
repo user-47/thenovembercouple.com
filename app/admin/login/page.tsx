@@ -15,7 +15,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <main id="main" className="relative isolate grid min-h-screen place-items-center overflow-hidden px-5 py-16">
       <Image src="/images/library/img-1472.jpg" alt="" fill priority sizes="100vw" className="-z-20 object-cover" />
       <div aria-hidden className="absolute inset-0 -z-10 bg-espresso/70" />
-      <div className="glass-dark w-full max-w-sm rounded-[1.75rem] p-8 text-white">
+      <div className="glass-dark w-full max-w-sm rounded-sheet p-8 text-white">
         <div className="flex flex-col items-center text-center">
           <Emblem size={84} tone="light" priority />
           <h1 className="display mt-5 text-2xl">TNC Studio</h1>

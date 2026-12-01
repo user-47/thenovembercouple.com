@@ -70,7 +70,7 @@ export function SaveTrip({ destination, trip }: { destination: string; trip: Tri
           </label>
           <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
           <label className="flex items-start gap-3 text-xs leading-relaxed text-espresso/80">
-            <input type="checkbox" name="newsletter" className="mt-0.5 accent-[var(--espresso)]" />
+            <input type="checkbox" name="newsletter" className="mt-0.5 accent-espresso" />
             Also send me The November Couple&rsquo;s occasional letters with new trip planners.
           </label>
           <button className="btn btn-primary w-full" disabled={state === "loading" || trip.items.length === 0}>

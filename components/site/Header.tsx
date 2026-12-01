@@ -23,6 +23,12 @@ export function Header() {
 
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+  useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -31,9 +37,10 @@ export function Header() {
 
   return (
     <>
+      {open && <div aria-hidden className="page-backdrop fixed inset-0 z-40 lg:hidden" onClick={() => setOpen(false)} />}
       <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5">
         <div
-          className={`mx-auto flex max-w-7xl items-center justify-between gap-6 rounded-[1.25rem] px-4 transition-all duration-500 sm:px-6 ${
+          className={`mx-auto flex max-w-7xl items-center justify-between gap-6 rounded-card px-4 transition-all duration-500 sm:px-6 ${
             overlay ? "h-20 border border-transparent text-white lg:h-24" : "glass h-16 text-ink"
           }`}
         >
@@ -49,12 +56,12 @@ export function Header() {
                   key={n.href}
                   href={n.href}
                   aria-current={active ? "page" : undefined}
-                  className={`relative py-2 text-[0.92rem] font-medium transition-opacity ${active ? "opacity-100" : "opacity-80 hover:opacity-100"}`}
+                  className={`group relative py-2 text-[0.92rem] font-medium ${overlay ? "on-photo" : ""}`}
                 >
                   {n.label}
                   <span
                     className={`absolute inset-x-0 -bottom-1 h-[3px] rounded-full bg-gradient-to-r from-champagne to-antique transition-transform duration-300 ${
-                      active ? "scale-x-100" : "scale-x-0"
+                      active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
                     }`}
                   />
                 </Link>
@@ -79,7 +86,7 @@ export function Header() {
         </div>
 
         {open && (
-          <nav id="mobile-nav" className="glass mx-auto mt-2 max-w-7xl rounded-[1.25rem] px-6 pb-7 pt-5 lg:hidden" aria-label="Mobile">
+          <nav id="mobile-nav" className="glass-sheet mx-auto mt-2 max-w-7xl rounded-card px-6 pb-7 pt-5 lg:hidden" aria-label="Mobile">
             <ul className="space-y-1">
               {[...site.nav, ...pillars.filter((p) => !site.nav.some((n) => n.href === `/${p.slug}`)).map((p) => ({ href: `/${p.slug}`, label: p.title })), { href: "/work-with-us", label: "Work with us" }].map((n) => (
                 <li key={n.href}>
@@ -105,7 +112,7 @@ function FollowUs({ onDark = false }: { onDark?: boolean }) {
   return (
     <div
       className={`inline-flex items-center gap-2 rounded-full py-1.5 pl-5 pr-2 text-[0.85rem] font-medium ${
-        onDark ? "glass-dark text-white" : "border border-ink/70 bg-white/40"
+        onDark ? "glass-dark text-white" : "border border-ink/70 bg-white/50"
       }`}
     >
       <span className="mr-1">Follow Us</span>

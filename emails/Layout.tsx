@@ -1,9 +1,10 @@
 import { Body, Container, Head, Hr, Html, Img, Link, Preview, Section, Text } from "@react-email/components";
+import { fonts, palette } from "@/lib/design/tokens";
 import type { ReactNode } from "react";
 
-export const colors = { linen: "#f3ede3", paper: "#f9f6f0", ink: "#211a16", espresso: "#211a16", bronze: "#7a6049", stone: "#6b5b4d" };
-export const serif = "'Outfit', 'Helvetica Neue', Arial, sans-serif";
-export const sans = "'DM Sans', 'Helvetica Neue', Arial, sans-serif";
+export const colors = { linen: palette.ivory, paper: palette.paper, ink: palette.espresso, espresso: palette.espresso, bronze: palette.bronze, stone: palette.stone, rule: palette.rule };
+export const serif = `'${fonts.display.name}', 'Helvetica Neue', Arial, sans-serif`;
+export const sans = `'${fonts.body.name}', 'Helvetica Neue', Arial, sans-serif`;
 
 export function Layout({ preview, siteUrl, children, unsubscribeUrl }: { preview: string; siteUrl: string; children: ReactNode; unsubscribeUrl?: string }) {
   return (
@@ -16,7 +17,7 @@ export function Layout({ preview, siteUrl, children, unsubscribeUrl }: { preview
             <Img src={`${siteUrl}/brand/tnc-emblem.png`} width="84" height="84" alt="The November Couple" style={{ margin: "0 auto" }} />
           </Section>
           {children}
-          <Hr style={{ borderColor: "#ddd1c1", margin: "36px 0 20px" }} />
+          <Hr style={{ borderColor: colors.rule, margin: "36px 0 20px" }} />
           <Text style={{ fontSize: 11, color: colors.stone, textAlign: "center", lineHeight: "18px", margin: 0 }}>
             The November Couple · <Link href={siteUrl} style={{ color: colors.stone }}>thenovembercouple.com</Link>
             {unsubscribeUrl && (

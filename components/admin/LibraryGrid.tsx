@@ -30,7 +30,7 @@ export function LibraryGrid() {
 
       <ul className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
         {photos.map((p) => (
-          <li key={p.id} className="group overflow-hidden rounded-[1.25rem] bg-white/70 shadow-[0_14px_30px_-24px_rgba(33,26,22,0.6)] ring-1 ring-white">
+          <li key={p.id} className="group overflow-hidden rounded-card bg-white/70 shadow-card ring-1 ring-white">
             <div className="relative aspect-[4/5] overflow-hidden">
               <Image src={p.src} alt={p.alt || p.id} fill sizes="(max-width: 640px) 50vw, 20vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
             </div>

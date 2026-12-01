@@ -6,6 +6,12 @@ export const metadata = { title: "Overview" };
 
 const TOOLS = [
   {
+    href: "/admin/carousel",
+    title: "Carousels",
+    body: "A whole Instagram carousel — cover, tips, Q&A, giveaway, end slide — numbered and downloaded in one go.",
+    image: "/images/library/img-1421.jpg",
+  },
+  {
     href: "/admin/thumbnails",
     title: "Thumbnails",
     body: "Photo + title + emblem, exported for YouTube, Instagram, Stories and Pinterest from one design.",
@@ -31,15 +37,15 @@ export default function Overview() {
       <h1 className="display text-3xl md:text-4xl">Welcome back</h1>
       <p className="mt-2 max-w-xl text-ink/70">Make on-brand graphics in minutes. Everything exports as a PNG at the exact size each platform wants.</p>
 
-      <ul className="mt-10 grid gap-5 md:grid-cols-3">
+      <ul className="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
         {TOOLS.map((t) => (
           <li key={t.href}>
-            <Link href={t.href} className="sheen group relative block overflow-hidden rounded-[1.5rem] bg-espresso text-white shadow-soft">
-              <div className="relative aspect-[4/3]">
-                <Image src={t.image} alt="" fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover opacity-80 transition-transform duration-700 group-hover:scale-105" />
-                <div className="absolute inset-0 bg-gradient-to-t from-espresso via-espresso/30 to-transparent" />
+            <Link href={t.href} className="sheen group relative block overflow-hidden rounded-sheet bg-espresso text-white shadow-soft">
+              <div className="relative aspect-[4/3] xl:aspect-[4/5]">
+                <Image src={t.image} alt="" fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
+                <div className="absolute inset-0 scrim-bottom" />
               </div>
-              <div className="absolute inset-x-0 bottom-0 p-6">
+              <div className="on-photo absolute inset-x-0 bottom-0 p-6">
                 <p className="display text-2xl">{t.title}</p>
                 <p className="mt-2 text-[0.85rem] leading-relaxed text-white/80">{t.body}</p>
               </div>
@@ -48,7 +54,7 @@ export default function Overview() {
         ))}
       </ul>
 
-      <section className="mt-12 rounded-[1.5rem] bg-white/60 p-6 ring-1 ring-white md:p-8">
+      <section className="mt-12 rounded-sheet bg-white/60 p-6 ring-1 ring-white md:p-8">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="display text-xl">Photo library</h2>

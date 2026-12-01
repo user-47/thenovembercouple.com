@@ -29,14 +29,14 @@ export default function Home() {
   return (
     <>
       {/* Hero — full-bleed landscape photo under the header, copy on an espresso fade */}
-      <section className="relative isolate overflow-hidden rounded-b-[2rem] bg-espresso lg:rounded-b-[2.75rem]">
+      <section className="relative isolate overflow-hidden rounded-b-panel bg-espresso lg:rounded-b-hero">
         <div className="absolute inset-0 -z-10">
           <Frame src={heroImage.src} alt={heroImage.alt} label="Hero — landscape" position={heroImage.position} priority sizes="100vw" seed={1} className="h-full w-full" />
-          <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-espresso/90 via-espresso/40 to-espresso/10 lg:bg-gradient-to-r lg:from-espresso/80 lg:via-espresso/35 lg:via-38% lg:to-transparent lg:to-65%" />
-          <div aria-hidden className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-espresso/45 to-transparent" />
+          <div aria-hidden className="absolute inset-0 scrim-bottom lg:scrim-left" />
+          <div aria-hidden className="absolute inset-x-0 top-0 h-40 scrim-top" />
         </div>
         <div className="mx-auto flex min-h-[min(88svh,760px)] max-w-7xl items-end px-5 pb-14 pt-36 sm:px-8 lg:items-center lg:pb-20 lg:pt-36">
-          <div className="max-w-xl text-white">
+          <div className="max-w-xl on-photo">
             <h1 className="display-caps text-[clamp(3.1rem,7.2vw,6rem)]">
               <span className="block text-[0.62em]">The</span>
               November
@@ -69,11 +69,11 @@ export default function Home() {
           {pillarsIn(featureOrder).map((p) => (
             <li key={p.slug} className={p.slug === "lifestyle" ? "col-span-2 sm:col-span-1" : ""}>
               <Link href={`/${p.slug}`} className="group flex flex-col items-center text-center">
-                <span className="tile grid h-[76px] w-[76px] place-items-center rounded-[1.4rem] text-ink transition-transform duration-500 group-hover:-translate-y-1">
+                <span className="tile grid h-[76px] w-[76px] place-items-center rounded-card text-ink transition-transform duration-500 group-hover:-translate-y-1">
                   <Icon name={p.icon} className="h-9 w-9" strokeWidth={1.25} />
                 </span>
                 <span className="display mt-5 text-lg">{p.featureTitle}</span>
-                <span className="mt-1.5 max-w-[12rem] text-sm leading-snug text-ink/65">{p.featureTagline}</span>
+                <span className="mt-1.5 max-w-[12rem] text-sm leading-snug text-ink/75">{p.featureTagline}</span>
               </Link>
             </li>
           ))}
@@ -86,7 +86,7 @@ export default function Home() {
       {/* Featured trip — photo with a diagonal edge, story, polaroids */}
       {latest && (
         <section className="mx-auto max-w-7xl px-5 sm:px-8">
-          <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-paper via-linen to-taupe/70 shadow-soft ring-1 ring-white/80 lg:grid lg:min-h-[420px] lg:grid-cols-12">
+          <div className="relative overflow-hidden rounded-panel bg-gradient-to-br from-paper via-linen to-taupe/70 shadow-soft ring-1 ring-white/80 lg:grid lg:min-h-[420px] lg:grid-cols-12">
             <div className="relative aspect-[16/10] lg:col-span-5 lg:aspect-auto lg:[clip-path:polygon(0_0,100%_0,84%_100%,0_100%)]">
               <Frame
                 src={latest.destination.coverImage}
@@ -139,8 +139,8 @@ export default function Home() {
 
 function Polaroid({ snap, className }: { snap: (typeof tripSnaps)[number]; className: string }) {
   return (
-    <div className={`absolute rounded-md bg-white p-2 pb-6 shadow-[0_22px_40px_-18px_rgba(33,26,22,0.45)] ${className}`}>
-      <Frame src={snap.src} alt={snap.alt} position={snap.position} quiet className="aspect-square rounded-[3px]" sizes="200px" />
+    <div className={`absolute rounded-md bg-white p-2 pb-6 shadow-card ${className}`}>
+      <Frame src={snap.src} alt={snap.alt} position={snap.position} quiet className="aspect-square rounded-sm" sizes="200px" />
     </div>
   );
 }

@@ -1,22 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, Outfit } from "next/font/google";
+import { bodyFont, displayFont } from "@/app/fonts";
 import { site } from "@/content/site";
+import { tokensCss } from "@/lib/design/css";
+import { palette } from "@/lib/design/tokens";
 import "./globals.css";
 
-/** Display face: geometric, confident headings. */
-const outfit = Outfit({
-  variable: "--font-outfit",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
-
-const dmSans = DM_Sans({
-  variable: "--font-dm-sans",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -31,11 +19,15 @@ export const metadata: Metadata = {
   icons: { icon: "/brand/tnc-icon.svg", apple: "/brand/apple-touch-icon.png" },
 };
 
-export const viewport: Viewport = { themeColor: "#f3ede3" };
+export const viewport: Viewport = { themeColor: palette.ivory };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${outfit.variable} ${dmSans.variable}`}>
+    <html lang="en" className={`${displayFont.variable} ${bodyFont.variable}`}>
+      <head>
+        {/* Design tokens (lib/design/tokens.ts) as CSS variables */}
+        <style id="tnc-tokens" dangerouslySetInnerHTML={{ __html: tokensCss() }} />
+      </head>
       <body className="grain min-h-screen antialiased">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:bg-ink focus:px-4 focus:py-2 focus:text-paper">
           Skip to content

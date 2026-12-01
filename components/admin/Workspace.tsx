@@ -1,16 +1,38 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { loadAssets, type Assets } from "@/lib/studio/draw";
-import { FEED_SIZE, FORMATS, SAFE_ZONES, type Format, type FormatId } from "@/lib/studio/formats";
+import { checkContrast, loadAssets, type Assets, type ContrastIssue } from "@/lib/studio/draw";
 
-export type Render = (ctx: CanvasRenderingContext2D, f: Format, a: Assets) => string[];
+/** Turns measured contrast problems into one or two plain-language warnings. */
+export function contrastWarnings(issues: ContrastIssue[]): string[] {
+  return issues
+    .sort((a, b) => a.ratio - b.ratio)
+    .slice(0, 2)
+    .map((i) => `Hard to read: “${i.text}” is ${i.ratio}:1 against what's behind it (needs ${i.need}:1). Add shade, darken or move the photo, or switch background.`);
+}
+import {
+  FEED_SIZE,
+  FORMATS,
+  SAFE_ZONES,
+  type Format,
+  type FormatId,
+} from "@/lib/studio/formats";
+
+export type Render = (
+  ctx: CanvasRenderingContext2D,
+  f: Format,
+  a: Assets,
+) => string[];
 
 /**
  * Keeps a tool's settings in this browser between visits (photos you uploaded aren't kept —
  * only library photos are). `?photo=/images/library/…` in the URL pre-selects a photo.
  */
-export function useDraft<T extends object>(key: string, defaults: T, withPhoto?: (d: T, src: string) => T) {
+export function useDraft<T extends object>(
+  key: string,
+  defaults: T,
+  withPhoto?: (d: T, src: string) => T,
+) {
   const [draft, setDraft] = useState<T>(defaults);
   const loaded = useRef(false);
 
@@ -18,10 +40,22 @@ export function useDraft<T extends object>(key: string, defaults: T, withPhoto?:
     let next = defaults;
     try {
       const saved = localStorage.getItem(`tnc-studio:${key}`);
-      if (saved) next = { ...defaults, ...JSON.parse(saved, (_k, v) => (v && typeof v === "object" && typeof v.src === "string" && v.src.startsWith("blob:") ? null : v)) };
+      if (saved)
+        next = {
+          ...defaults,
+          ...JSON.parse(saved, (_k, v) =>
+            v &&
+            typeof v === "object" &&
+            typeof v.src === "string" &&
+            v.src.startsWith("blob:")
+              ? null
+              : v,
+          ),
+        };
     } catch {}
     const photo = new URLSearchParams(window.location.search).get("photo");
-    if (photo && photo.startsWith("/images/") && withPhoto) next = withPhoto(next, photo);
+    if (photo && photo.startsWith("/images/") && withPhoto)
+      next = withPhoto(next, photo);
     setDraft(next);
     loaded.current = true;
     // Load once on mount.
@@ -38,21 +72,37 @@ export function useDraft<T extends object>(key: string, defaults: T, withPhoto?:
     return () => clearTimeout(t);
   }, [key, draft]);
 
-  const update = useCallback((patch: Partial<T> | ((d: T) => Partial<T>)) => setDraft((d) => ({ ...d, ...(typeof patch === "function" ? patch(d) : patch) })), []);
+  const update = useCallback(
+    (patch: Partial<T> | ((d: T) => Partial<T>)) =>
+      setDraft((d) => ({
+        ...d,
+        ...(typeof patch === "function" ? patch(d) : patch),
+      })),
+    [],
+  );
   const reset = useCallback(() => setDraft(defaults), [defaults]);
   return { draft, update, reset };
 }
 
-async function renderToBlob(f: Format, render: Render, photos: (string | null | undefined)[]) {
+export async function renderToBlob(
+  f: Format,
+  render: Render,
+  photos: (string | null | undefined)[],
+) {
   const a = await loadAssets(photos);
   const c = document.createElement("canvas");
   c.width = f.w;
   c.height = f.h;
   render(c.getContext("2d")!, f, a);
-  return new Promise<Blob>((resolve, reject) => c.toBlob((b) => (b ? resolve(b) : reject(new Error("Export failed"))), "image/png"));
+  return new Promise<Blob>((resolve, reject) =>
+    c.toBlob(
+      (b) => (b ? resolve(b) : reject(new Error("Export failed"))),
+      "image/png",
+    ),
+  );
 }
 
-function download(blob: Blob, name: string) {
+export function download(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
@@ -61,7 +111,7 @@ function download(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
-const slug = (s: string) =>
+export const slug = (s: string) =>
   s
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
@@ -77,6 +127,10 @@ export function Workspace({
   photos,
   onDrag,
   deps,
+  actions,
+  caption,
+  singleLabel = "Download PNG",
+  reserve = "15rem",
 }: {
   tool: string;
   /** Used in exported file names. */
@@ -87,8 +141,18 @@ export function Workspace({
   /** Drag on the preview to move the main photo (fractions of the preview size). */
   onDrag?: (dx: number, dy: number) => void;
   deps: unknown;
+  /** Extra buttons next to Download (e.g. "Add to carousel", "Download all"). */
+  actions?: React.ReactNode;
+  /** Shown above the preview instead of format tabs when there's only one format. */
+  caption?: React.ReactNode;
+  /** Label for the single download; when changed, that button steps back so `actions` can lead. */
+  singleLabel?: string;
+  /** Vertical space taken by other UI, so tall previews still fit the screen. */
+  reserve?: string;
 }) {
-  const [formatId, setFormatId] = useState<FormatId>(formats[0]);
+  const [chosen, setFormatId] = useState<FormatId>(formats[0]);
+  // Follows the parent if the allowed formats change (e.g. a carousel switches to square).
+  const formatId = formats.includes(chosen) ? chosen : formats[0];
   const [warnings, setWarnings] = useState<string[]>([]);
   const [safe, setSafe] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -107,7 +171,8 @@ export function Workspace({
         if (cancelled || !c) return;
         const ctx = c.getContext("2d")!;
         ctx.clearRect(0, 0, f.w, f.h);
-        setWarnings(render(ctx, f, a));
+        const { result, issues } = checkContrast(() => render(ctx, f, a));
+        setWarnings([...result, ...contrastWarnings(issues)]);
         const t = tinyRef.current;
         if (t) {
           const dpr = window.devicePixelRatio || 1;
@@ -132,7 +197,10 @@ export function Workspace({
     try {
       for (const id of ids) {
         const fmt = FORMATS[id];
-        download(await renderToBlob(fmt, render, photos), `tnc-${tool}-${slug(name)}-${id}-${fmt.w}x${fmt.h}.png`);
+        download(
+          await renderToBlob(fmt, render, photos),
+          `tnc-${tool}-${slug(name)}-${id}-${fmt.w}x${fmt.h}.png`,
+        );
       }
     } catch (e) {
       setError((e as Error).message);
@@ -143,25 +211,41 @@ export function Workspace({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-1 rounded-full bg-white/70 p-1 ring-1 ring-white" role="tablist" aria-label="Format">
-        {formats.map((id) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={formatId === id}
-            onClick={() => setFormatId(id)}
-            className={`flex-1 whitespace-nowrap rounded-full px-3 py-2 text-[0.78rem] font-medium transition-all ${formatId === id ? "bg-ink text-linen shadow" : "text-ink/70 hover:text-ink"}`}
-          >
-            {FORMATS[id].label}
-            <span className="ml-1.5 hidden text-[0.68rem] opacity-60 xl:inline">
-              {FORMATS[id].w}×{FORMATS[id].h}
-            </span>
-          </button>
-        ))}
-      </div>
+      {formats.length === 1 ? (
+        caption
+      ) : (
+        <div
+          className="flex flex-wrap items-center gap-1 rounded-full bg-white/70 p-1 ring-1 ring-white"
+          role="tablist"
+          aria-label="Format"
+        >
+          {formats.map((id) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={formatId === id}
+              onClick={() => setFormatId(id)}
+              className={`flex-1 whitespace-nowrap rounded-full px-3 py-2 text-[0.78rem] font-medium transition-all ${formatId === id ? "bg-ink text-linen shadow" : "text-ink/70 hover:text-ink"}`}
+            >
+              {FORMATS[id].label}
+              <span className="ml-1.5 hidden text-[0.68rem] opacity-60 xl:inline">
+                {FORMATS[id].w}×{FORMATS[id].h}
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
 
-      <div className="mx-auto" style={{ maxWidth: f.h > f.w ? `min(100%, calc((100svh - 15rem) * ${f.w / f.h}))` : "100%" }}>
+      <div
+        className="mx-auto"
+        style={{
+          maxWidth:
+            f.h > f.w
+              ? `min(100%, calc((100svh - ${reserve}) * ${f.w / f.h}))`
+              : "100%",
+        }}
+      >
         <div
           className={`relative overflow-hidden rounded-2xl shadow-soft ring-1 ring-black/5 ${onDrag ? "cursor-grab touch-none active:cursor-grabbing" : ""}`}
           onPointerDown={(e) => {
@@ -172,59 +256,106 @@ export function Workspace({
           onPointerMove={(e) => {
             if (!drag.current || !onDrag) return;
             const r = e.currentTarget.getBoundingClientRect();
-            onDrag((e.clientX - drag.current.x) / r.width, (e.clientY - drag.current.y) / r.height);
+            onDrag(
+              (e.clientX - drag.current.x) / r.width,
+              (e.clientY - drag.current.y) / r.height,
+            );
             drag.current = { x: e.clientX, y: e.clientY };
           }}
           onPointerUp={() => (drag.current = null)}
           onPointerCancel={() => (drag.current = null)}
         >
-          <canvas ref={canvasRef} width={f.w} height={f.h} className="block h-auto w-full" aria-label={`Preview, ${f.label} ${f.w} by ${f.h}`} role="img" />
+          <canvas
+            ref={canvasRef}
+            width={f.w}
+            height={f.h}
+            className="block h-auto w-full"
+            aria-label={`Preview, ${f.label} ${f.w} by ${f.h}`}
+            role="img"
+          />
           {safe &&
             SAFE_ZONES[formatId]?.map((z) => (
               <div
                 key={z.label}
                 aria-hidden
-                className="pointer-events-none absolute flex items-center justify-center border border-dashed border-white/80 bg-[repeating-linear-gradient(45deg,rgba(255,255,255,0.18)_0_6px,transparent_6px_12px)] text-[0.62rem] font-medium uppercase tracking-wider text-white"
-                style={{ left: `${z.x * 100}%`, top: `${z.y * 100}%`, width: `${z.w * 100}%`, height: `${z.h * 100}%` }}
+                className="pointer-events-none absolute flex items-center justify-center border border-dashed border-white/80 bg-espresso/55 text-[0.62rem] font-medium uppercase tracking-wider text-white"
+                style={{
+                  left: `${z.x * 100}%`,
+                  top: `${z.y * 100}%`,
+                  width: `${z.w * 100}%`,
+                  height: `${z.h * 100}%`,
+                }}
               >
                 {z.label}
               </div>
             ))}
         </div>
       </div>
-      {onDrag && <p className="text-center text-[0.72rem] text-stone">Drag the preview to reposition the photo.</p>}
+      {onDrag && (
+        <p className="text-center text-[0.72rem] text-stone">
+          Drag the preview to reposition the photo.
+        </p>
+      )}
 
       <div className="grid gap-4 rounded-2xl bg-white/60 p-4 ring-1 ring-white sm:grid-cols-[auto_1fr]">
         <div className="flex flex-col items-center gap-1.5">
-          <canvas ref={tinyRef} style={{ width: feed.w }} className="rounded-md shadow ring-1 ring-black/5" aria-hidden />
-          <span className="text-[0.66rem] text-stone">Actual size · {feed.label}</span>
+          <canvas
+            ref={tinyRef}
+            style={{ width: feed.w }}
+            className="rounded-md shadow ring-1 ring-black/5"
+            aria-hidden
+          />
+          <span className="text-[0.66rem] text-stone">
+            Actual size · {feed.label}
+          </span>
         </div>
         <div className="space-y-3">
           {warnings.length > 0 ? (
             <ul className="space-y-1.5" aria-live="polite">
               {warnings.map((w) => (
                 <li key={w} className="flex gap-2 text-[0.8rem] text-ink/85">
-                  <span aria-hidden className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-champagne" />
+                  <span
+                    aria-hidden
+                    className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-champagne"
+                  />
                   {w}
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="text-[0.8rem] text-ok">Looks good — ready to export.</p>
+            <p className="text-[0.8rem] text-ok">
+              Looks good — ready to export.
+            </p>
           )}
           {error && <p className="text-[0.8rem] text-alert">{error}</p>}
           <div className="flex flex-wrap items-center gap-2 pt-1">
-            <button type="button" className="btn btn-gloss btn-sm" disabled={busy} onClick={() => exportFormats([formatId])}>
-              {busy ? "Exporting…" : `Download PNG`}
+            <button
+              type="button"
+              className={`btn btn-sm ${singleLabel === "Download PNG" ? "btn-gloss" : "btn-outline"}`}
+              disabled={busy}
+              onClick={() => exportFormats([formatId])}
+            >
+              {busy ? "Exporting…" : singleLabel}
             </button>
+            {actions}
             {formats.length > 1 && (
-              <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={() => exportFormats(formats)}>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                disabled={busy}
+                onClick={() => exportFormats(formats)}
+              >
                 All {formats.length} sizes
               </button>
             )}
             {SAFE_ZONES[formatId] && (
               <label className="ml-auto flex items-center gap-2 text-[0.75rem] text-stone">
-                <input type="checkbox" checked={safe} onChange={(e) => setSafe(e.target.checked)} className="accent-[#a98d6b]" />
+                <input
+                  type="checkbox"
+                  checked={safe}
+                  onChange={(e) => setSafe(e.target.checked)}
+                  className="accent-champagne-lo"
+                />
                 Show app overlays
               </label>
             )}
@@ -236,7 +367,19 @@ export function Workspace({
 }
 
 /** Two-column tool layout: controls left, workspace right (sticky on desktop). */
-export function ToolLayout({ title, intro, controls, workspace, onReset }: { title: string; intro: string; controls: React.ReactNode; workspace: React.ReactNode; onReset: () => void }) {
+export function ToolLayout({
+  title,
+  intro,
+  controls,
+  workspace,
+  onReset,
+}: {
+  title: string;
+  intro: string;
+  controls: React.ReactNode;
+  workspace: React.ReactNode;
+  onReset: () => void;
+}) {
   return (
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -244,13 +387,17 @@ export function ToolLayout({ title, intro, controls, workspace, onReset }: { tit
           <h1 className="display text-3xl md:text-4xl">{title}</h1>
           <p className="mt-2 max-w-xl text-[0.92rem] text-ink/70">{intro}</p>
         </div>
-        <button type="button" onClick={onReset} className="text-[0.8rem] text-stone underline underline-offset-4 hover:text-ink">
+        <button
+          type="button"
+          onClick={onReset}
+          className="text-[0.8rem] text-stone underline underline-offset-4 hover:text-ink"
+        >
           Start over
         </button>
       </div>
       <div className="mt-8 grid gap-8 xl:grid-cols-[400px_minmax(0,1fr)]">
-        <div className="space-y-4">{controls}</div>
-        <div className="xl:sticky xl:top-6 xl:self-start">{workspace}</div>
+        <div className="order-2 min-w-0 space-y-4 xl:order-1">{controls}</div>
+        <div className="order-1 min-w-0 xl:sticky xl:top-6 xl:order-2 xl:self-start">{workspace}</div>
       </div>
     </div>
   );

@@ -1,18 +1,31 @@
+import { contrast, glass as glassTokens, gloss as glossTokens, hexToRgb, minTextAlpha, palette, rgba, scrim } from "@/lib/design/tokens";
+
 /**
  * Canvas toolkit for the studio. Templates draw straight onto a <canvas>, so the preview
- * and the exported PNG are the same pixels. Brand values mirror app/globals.css and BRAND.md.
+ * and the exported PNG are the same pixels. Every colour and material comes from the design
+ * tokens (lib/design/tokens.ts), so changing the design system restyles every template.
  */
 export const COLORS = {
-  espresso: "#211A16",
-  ivory: "#F3EDE3",
-  paper: "#F9F6F0",
-  taupe: "#D9CBB9",
-  champagne: "#C7AD8C",
-  champagneHi: "#ECDCC2",
-  champagneLo: "#A98D6B",
-  bronze: "#9B8064",
-  white: "#FFFFFF",
+  espresso: palette.espresso,
+  ivory: palette.ivory,
+  paper: palette.paper,
+  taupe: palette.taupe,
+  champagne: palette.champagne,
+  champagneHi: palette.champagneHi,
+  champagneLo: palette.champagneLo,
+  /** Text-safe bronze (labels on light themes). */
+  bronze: palette.bronze,
+  /** Decorative bronze for lines and gradients only. */
+  antique: palette.antique,
+  white: palette.white,
 };
+
+/** Espresso at an opacity — photo shading, shadows. */
+export const shade = (alpha: number) => rgba(palette.espresso, alpha);
+/** White at an opacity — highlights, glass edges. */
+export const light = (alpha: number) => rgba(palette.white, alpha);
+/** Minimum photo shading strengths (see scrim in tokens). */
+export const SCRIM = scrim;
 
 export type Theme = "photo" | "espresso" | "ivory";
 
@@ -69,8 +82,8 @@ async function loadSvg(src: string, size = 400): Promise<HTMLImageElement> {
 
 export async function loadAssets(srcs: (string | undefined | null)[]): Promise<Assets> {
   const css = getComputedStyle(document.documentElement);
-  const display = css.getPropertyValue("--font-outfit").trim() || "Outfit, sans-serif";
-  const sans = css.getPropertyValue("--font-dm-sans").trim() || "'DM Sans', sans-serif";
+  const display = css.getPropertyValue("--font-display-face").trim() || "sans-serif";
+  const sans = css.getPropertyValue("--font-body-face").trim() || "sans-serif";
   await Promise.all(
     [`700 80px ${display}`, `600 80px ${display}`, `500 80px ${display}`, `400 40px ${sans}`, `500 40px ${sans}`, `600 40px ${sans}`].map((f) =>
       document.fonts.load(f).catch(() => null),
@@ -157,6 +170,61 @@ export interface Lines {
 
 export const linesHeight = (l: Lines) => (l.lines.length ? l.size * (1 + (l.lines.length - 1) * l.lineHeight) : 0);
 
+/* ───────── Live contrast check ─────────
+   While a template renders inside `checkContrast`, every text block measures the pixels behind it
+   (photo, scrim, glass…) before it's drawn, and reports anything below WCAG AA. */
+export interface ContrastIssue {
+  text: string;
+  ratio: number;
+  need: number;
+}
+let issues: ContrastIssue[] | null = null;
+
+export function checkContrast<T>(render: () => T): { result: T; issues: ContrastIssue[] } {
+  issues = [];
+  try {
+    const result = render();
+    return { result, issues };
+  } finally {
+    issues = null;
+  }
+}
+
+function parseFill(fill: string | CanvasGradient): [number, number, number, number] {
+  if (typeof fill !== "string") return [...hexToRgb(palette.champagne), 1]; // gloss text: judge by its mid-tone
+  if (fill.startsWith("#")) return [...hexToRgb(fill), 1];
+  const m = fill.match(/rgba?\(([^)]+)\)/);
+  const p = m ? m[1].split(",").map(Number) : [0, 0, 0, 1];
+  return [p[0], p[1], p[2], p[3] ?? 1];
+}
+
+function measureBehind(ctx: CanvasRenderingContext2D, l: Lines, x: number, y: number, align: CanvasTextAlign, fill: string | CanvasGradient) {
+  if (!issues || !l.lines.length) return;
+  const widths = l.lines.map((line) => ctx.measureText(l.style.upper ? line.toUpperCase() : line).width);
+  const w = Math.max(...widths);
+  const x0 = Math.max(0, Math.round(align === "center" ? x - w / 2 : align === "right" ? x - w : x));
+  const y0 = Math.max(0, Math.round(y));
+  const h = Math.round(l.size * (1 + (l.lines.length - 1) * l.lineHeight));
+  const cw = Math.min(Math.round(w), ctx.canvas.width - x0);
+  const ch = Math.min(h, ctx.canvas.height - y0);
+  if (cw < 2 || ch < 2) return;
+  const data = ctx.getImageData(x0, y0, cw, ch).data;
+  const [fr, fg, fb, fa] = parseFill(fill);
+  const ratios: number[] = [];
+  const step = Math.max(2, Math.floor(Math.min(cw, ch) / 8));
+  for (let yy = 0; yy < ch; yy += step)
+    for (let xx = 0; xx < cw; xx += step) {
+      const i = (yy * cw + xx) * 4;
+      const bg: [number, number, number] = [data[i], data[i + 1], data[i + 2]];
+      const text: [number, number, number] = [fr * fa + bg[0] * (1 - fa), fg * fa + bg[1] * (1 - fa), fb * fa + bg[2] * (1 - fa)];
+      ratios.push(contrast(text, bg));
+    }
+  ratios.sort((a, b) => a - b);
+  const ratio = ratios[Math.floor(ratios.length * 0.1)] ?? 21;
+  const need = l.size >= ctx.canvas.width * 0.04 ? 3 : 4.5; // ≈ 18pt+ when the post is seen on a phone
+  if (ratio < need) issues.push({ text: l.lines[0].slice(0, 28), ratio: Math.round(ratio * 10) / 10, need });
+}
+
 /** Draw lines with their top at y. fill may be a colour or gradient. */
 export function drawLines(ctx: CanvasRenderingContext2D, l: Lines, x: number, y: number, fill: string | CanvasGradient, align: CanvasTextAlign = "left") {
   ctx.save();
@@ -164,6 +232,7 @@ export function drawLines(ctx: CanvasRenderingContext2D, l: Lines, x: number, y:
   tracking(ctx, (l.style.track ?? 0) * l.size);
   ctx.textAlign = align;
   ctx.textBaseline = "top";
+  measureBehind(ctx, l, x, y, align, fill);
   ctx.fillStyle = fill;
   l.lines.forEach((line, i) => ctx.fillText(l.style.upper ? line.toUpperCase() : line, x, y + i * l.size * l.lineHeight));
   ctx.restore();
@@ -189,9 +258,7 @@ export function textWidth(ctx: CanvasRenderingContext2D, text: string, style: Te
 /** Champagne gloss: vertical gradient for pills, numbers and poster text. */
 export function gloss(ctx: CanvasRenderingContext2D, y0: number, y1: number) {
   const g = ctx.createLinearGradient(0, y0, 0, y1);
-  g.addColorStop(0, COLORS.champagneHi);
-  g.addColorStop(0.55, COLORS.champagne);
-  g.addColorStop(1, COLORS.champagneLo);
+  for (const [at, c] of glossTokens.stops) g.addColorStop(at, c);
   return g;
 }
 
@@ -199,7 +266,7 @@ export function accentRule(ctx: CanvasRenderingContext2D, x: number, y: number, 
   const g = ctx.createLinearGradient(x, 0, x + w, 0);
   g.addColorStop(0, COLORS.champagneHi);
   g.addColorStop(0.5, COLORS.champagne);
-  g.addColorStop(1, COLORS.bronze);
+  g.addColorStop(1, COLORS.antique);
   ctx.save();
   ctx.fillStyle = g;
   ctx.beginPath();
@@ -221,14 +288,15 @@ export function snapshot(ctx: CanvasRenderingContext2D) {
 export function glass(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number, tone: "dark" | "light", backdrop?: HTMLCanvasElement) {
   const s = ctx.canvas.width / 1080;
   ctx.save();
+  const t = tone === "dark" ? glassTokens.dark : glassTokens.light;
   if (tone === "light") {
-    ctx.shadowColor = "rgba(33,26,22,0.22)";
+    ctx.shadowColor = shade(0.22);
     ctx.shadowBlur = 50 * s;
     ctx.shadowOffsetY = 18 * s;
   }
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
-  ctx.fillStyle = tone === "dark" ? "rgba(255,255,255,0.12)" : "rgba(249,246,240,0.82)";
+  ctx.fillStyle = rgba(t.tint, t.tintAlpha);
   ctx.fill();
   ctx.restore();
 
@@ -237,15 +305,15 @@ export function glass(ctx: CanvasRenderingContext2D, x: number, y: number, w: nu
   ctx.roundRect(x, y, w, h, r);
   ctx.clip();
   if (backdrop && tone === "dark" && supportsFilter()) {
-    ctx.filter = `blur(${Math.round(22 * s)}px)`;
+    ctx.filter = `blur(${Math.round(t.blur * 1.2 * s)}px)`;
     ctx.drawImage(backdrop, 0, 0);
     ctx.filter = "none";
-    ctx.fillStyle = "rgba(255,255,255,0.12)";
+    ctx.fillStyle = rgba(t.tint, t.tintAlpha);
     ctx.fillRect(x, y, w, h);
   }
   const sheen = ctx.createLinearGradient(0, y, 0, y + h * 0.5);
-  sheen.addColorStop(0, tone === "dark" ? "rgba(255,255,255,0.16)" : "rgba(255,255,255,0.7)");
-  sheen.addColorStop(1, "rgba(255,255,255,0)");
+  sheen.addColorStop(0, light(tone === "dark" ? 0.14 : 0.7));
+  sheen.addColorStop(1, light(0));
   ctx.fillStyle = sheen;
   ctx.fillRect(x, y, w, h);
   ctx.restore();
@@ -254,7 +322,7 @@ export function glass(ctx: CanvasRenderingContext2D, x: number, y: number, w: nu
   ctx.beginPath();
   ctx.roundRect(x + 0.75, y + 0.75, w - 1.5, h - 1.5, r);
   ctx.lineWidth = Math.max(1.5, 2 * s);
-  ctx.strokeStyle = tone === "dark" ? "rgba(255,255,255,0.32)" : "rgba(255,255,255,0.95)";
+  ctx.strokeStyle = light(t.border);
   ctx.stroke();
   ctx.restore();
 }
@@ -262,7 +330,7 @@ export function glass(ctx: CanvasRenderingContext2D, x: number, y: number, w: nu
 /** Pill with champagne gloss and a white top highlight. */
 export function glossPill(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
   ctx.save();
-  ctx.shadowColor = "rgba(155,128,100,0.55)";
+  ctx.shadowColor = rgba(palette.antique, 0.55);
   ctx.shadowBlur = h * 0.5;
   ctx.shadowOffsetY = h * 0.18;
   ctx.beginPath();
@@ -274,7 +342,7 @@ export function glossPill(ctx: CanvasRenderingContext2D, x: number, y: number, w
   ctx.beginPath();
   ctx.roundRect(x + 1, y + 1, w - 2, h - 2, h / 2);
   ctx.lineWidth = 2;
-  ctx.strokeStyle = "rgba(255,255,255,0.55)";
+  ctx.strokeStyle = light(glossTokens.highlight * 0.75);
   ctx.stroke();
   ctx.restore();
 }
@@ -284,15 +352,15 @@ export function emblem(ctx: CanvasRenderingContext2D, a: Assets, tone: "light" |
 }
 
 /** Full-canvas background for a theme. Photo themes get an espresso wash for legibility. */
-export function background(ctx: CanvasRenderingContext2D, W: number, H: number, theme: Theme, photo: Photo | null, a: Assets, wash = 0.55) {
+export function background(ctx: CanvasRenderingContext2D, W: number, H: number, theme: Theme, photo: Photo | null, a: Assets, wash: number = scrim.wash) {
   const img = photo ? a.images.get(photo.src) : undefined;
   if (theme === "photo" && img && photo) {
     cover(ctx, img, 0, 0, W, H, photo);
-    ctx.fillStyle = `rgba(33,26,22,${wash})`;
+    ctx.fillStyle = shade(Math.max(wash, scrim.wash));
     ctx.fillRect(0, 0, W, H);
     const g = ctx.createLinearGradient(0, H * 0.45, 0, H);
-    g.addColorStop(0, "rgba(33,26,22,0)");
-    g.addColorStop(1, "rgba(33,26,22,0.6)");
+    g.addColorStop(0, shade(0));
+    g.addColorStop(1, shade(0.6));
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
     return;
@@ -301,8 +369,8 @@ export function background(ctx: CanvasRenderingContext2D, W: number, H: number, 
     ctx.fillStyle = COLORS.ivory;
     ctx.fillRect(0, 0, W, H);
     const g = ctx.createRadialGradient(W * 0.85, H * 0.1, 0, W * 0.85, H * 0.1, Math.max(W, H) * 0.9);
-    g.addColorStop(0, "rgba(255,255,255,0.9)");
-    g.addColorStop(1, "rgba(217,203,185,0.55)");
+    g.addColorStop(0, light(0.9));
+    g.addColorStop(1, rgba(palette.taupe, 0.55));
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
     return;
@@ -310,21 +378,22 @@ export function background(ctx: CanvasRenderingContext2D, W: number, H: number, 
   ctx.fillStyle = COLORS.espresso;
   ctx.fillRect(0, 0, W, H);
   const g = ctx.createRadialGradient(W * 0.8, H * 0.05, 0, W * 0.8, H * 0.05, Math.max(W, H) * 0.85);
-  g.addColorStop(0, "rgba(199,173,140,0.32)");
-  g.addColorStop(0.55, "rgba(155,128,100,0.08)");
-  g.addColorStop(1, "rgba(33,26,22,0)");
+  g.addColorStop(0, rgba(palette.champagne, 0.32));
+  g.addColorStop(0.55, rgba(palette.antique, 0.08));
+  g.addColorStop(1, shade(0));
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, H);
 }
 
 export const onLight = (theme: Theme) => theme === "ivory";
-export const ink = (theme: Theme, alpha = 1) => (onLight(theme) ? `rgba(33,26,22,${alpha})` : `rgba(255,255,255,${alpha})`);
+/** Text colour for a theme; alpha is floored at the design system's minimum for readable text. */
+export const ink = (theme: Theme, alpha = 1) => (onLight(theme) ? shade(Math.max(alpha, minTextAlpha.onLight)) : light(Math.max(alpha, minTextAlpha.onDark)));
 
 /** Placeholder fill when a photo slot is empty. */
 export function emptySlot(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
   const g = ctx.createLinearGradient(x, y, x + w, y + h);
-  g.addColorStop(0, "#E6DCCD");
-  g.addColorStop(1, "#CDB99D");
+  g.addColorStop(0, palette.ivory);
+  g.addColorStop(1, palette.taupe);
   ctx.fillStyle = g;
   ctx.fillRect(x, y, w, h);
 }
@@ -335,7 +404,7 @@ export interface Block {
   draw: (y: number) => void;
 }
 
-export function stack(items: (Block | false | null | undefined)[], gap: number) {
+export function stack(items: (Block | false | null | undefined | "" | 0)[], gap: number) {
   const blocks = items.filter((b): b is Block => Boolean(b) && (b as Block).h > 0);
   const h = blocks.reduce((t, b) => t + b.h, 0) + gap * Math.max(0, blocks.length - 1);
   return {

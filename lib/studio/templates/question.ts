@@ -10,6 +10,9 @@ import {
   glass,
   gloss,
   ink,
+  light as tint,
+  shade,
+  SCRIM,
   measureLines,
   onLight,
   snapshot,
@@ -101,7 +104,7 @@ export function renderQuestion(ctx: CanvasRenderingContext2D, f: Format, d: Ques
           ctx.save();
           ctx.beginPath();
           ctx.roundRect(pad + 48 * k, fy, maxW - 96 * k, fieldH, fieldH / 2);
-          ctx.fillStyle = light ? "rgba(33,26,22,0.06)" : "rgba(255,255,255,0.14)";
+          ctx.fillStyle = light ? shade(0.06) : tint(0.14);
           ctx.fill();
           ctx.restore();
           drawLines(ctx, { lines: ["Type your question…"], size: 28 * k, lineHeight: 1, style: { weight: 400, family: a.sans } }, pad + 84 * k, fy + (fieldH - 28 * k) / 2, ink(d.theme, 0.55));
@@ -162,7 +165,7 @@ export function renderQuestion(ctx: CanvasRenderingContext2D, f: Format, d: Ques
             const tx = stacked ? pad : pad + i * (tileW + gap);
             const ty = stacked ? y + i * (tileH + gap) : y;
             ctx.save();
-            ctx.shadowColor = "rgba(0,0,0,0.35)";
+            ctx.shadowColor = shade(0.45);
             ctx.shadowBlur = 40 * k;
             ctx.shadowOffsetY = 16 * k;
             ctx.beginPath();
@@ -178,8 +181,8 @@ export function renderQuestion(ctx: CanvasRenderingContext2D, f: Format, d: Ques
             if (img && p) cover(ctx, img, tx, ty, tileW, tileH, p);
             else emptySlot(ctx, tx, ty, tileW, tileH);
             const g = ctx.createLinearGradient(0, ty + tileH * 0.5, 0, ty + tileH);
-            g.addColorStop(0, "rgba(33,26,22,0)");
-            g.addColorStop(1, "rgba(33,26,22,0.75)");
+            g.addColorStop(0, shade(0));
+            g.addColorStop(1, shade(SCRIM.behindText));
             ctx.fillStyle = g;
             ctx.fillRect(tx, ty, tileW, tileH);
             ctx.restore();
@@ -195,7 +198,7 @@ export function renderQuestion(ctx: CanvasRenderingContext2D, f: Format, d: Ques
           const cx = stacked ? pad + tileW / 2 : pad + tileW + gap / 2;
           const cy = stacked ? y + tileH + gap / 2 : y + tileH / 2;
           ctx.save();
-          ctx.shadowColor = "rgba(0,0,0,0.35)";
+          ctx.shadowColor = shade(0.45);
           ctx.shadowBlur = 24 * k;
           ctx.beginPath();
           ctx.arc(cx, cy, r, 0, Math.PI * 2);

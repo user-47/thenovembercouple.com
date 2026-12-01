@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 
 export const STUDIO_NAV = [
   { href: "/admin", label: "Overview" },
+  { href: "/admin/carousel", label: "Carousels" },
   { href: "/admin/thumbnails", label: "Thumbnails" },
   { href: "/admin/giveaway", label: "Giveaway cards" },
   { href: "/admin/questions", label: "Question cards" },
@@ -24,7 +25,7 @@ export function StudioNav({ vertical = false }: { vertical?: boolean }) {
                 href={n.href}
                 aria-current={active ? "page" : undefined}
                 className={`block whitespace-nowrap rounded-xl px-4 py-2.5 text-[0.88rem] font-medium transition-colors ${
-                  active ? "bg-white/15 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]" : "text-white/70 hover:bg-white/10 hover:text-white"
+                  active ? "bg-white/15 text-white ring-1 ring-white/15" : "text-white/80 hover:bg-white/10 hover:text-white"
                 }`}
               >
                 {n.label}

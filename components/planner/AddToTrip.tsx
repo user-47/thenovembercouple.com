@@ -58,7 +58,7 @@ export function AddToTrip({
       </button>
 
       {open && (
-        <div className="absolute bottom-full right-0 z-30 mb-2 w-72 border border-rule bg-paper p-4 shadow-[0_20px_50px_-20px_rgba(17,17,17,0.35)]">
+        <div className="absolute bottom-full right-0 z-30 mb-2 w-72 border border-rule bg-paper p-4 shadow-card">
           <p className="eyebrow text-stone">Which day?</p>
           {days.length > 0 ? (
             <ul className="no-scrollbar mt-3 max-h-64 overflow-y-auto">
