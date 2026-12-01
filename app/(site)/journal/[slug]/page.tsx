@@ -57,7 +57,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
       </header>
       <Frame
         src={meta.cover}
-        alt={meta.title}
+        alt={meta.coverAlt ?? meta.title}
         label={meta.coverLabel ?? meta.title}
         seed={2}
         priority

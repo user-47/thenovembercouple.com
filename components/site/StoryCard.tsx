@@ -10,7 +10,7 @@ export function StoryCard({ post, seed = 0 }: { post: PostMeta; seed?: number })
     <Link href={`/journal/${post.slug}`} className="group block">
       <Frame
         src={post.cover}
-        alt={post.title}
+        alt={post.coverAlt ?? post.title}
         label={post.coverLabel ?? post.title}
         seed={seed}
         className="aspect-[4/3] rounded-2xl transition-opacity duration-500 group-hover:opacity-90"

@@ -14,6 +14,8 @@ export interface PostMeta {
   destination?: string;
   cover?: string;
   coverLabel?: string;
+  /** Describes the cover photo for screen readers. */
+  coverAlt?: string;
 }
 
 const DIR = path.join(process.cwd(), "content", "journal");

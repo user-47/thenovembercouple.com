@@ -40,3 +40,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 !.env.example
+
+# Original photos (unprocessed, contain location data) — import with npm run photos:import
+/public/images/image_library/
