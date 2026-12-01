@@ -1,6 +1,7 @@
 [
   {
     "slug": "tokyo-disneyland",
+    "image": "/images/library/img-0593.jpg",
     "name": "Tokyo Disneyland",
     "nameLocal": "東京ディズニーランド",
     "city": "Tokyo", "area": "Maihama",
@@ -49,6 +50,7 @@
   },
   {
     "slug": "teamlab-planets",
+    "image": "/images/library/img-0951.jpg",
     "name": "teamLab Planets",
     "nameLocal": "チームラボプラネッツ",
     "city": "Tokyo", "area": "Toyosu",
@@ -98,6 +100,7 @@
   },
   {
     "slug": "shibuya-sky",
+    "image": "/images/library/img-1293.jpg",
     "name": "Shibuya Sky",
     "nameLocal": "渋谷スカイ",
     "city": "Tokyo", "area": "Shibuya",
@@ -425,6 +428,7 @@
   },
   {
     "slug": "kiyomizu-dera",
+    "image": "/images/library/img-1452.jpg",
     "name": "Kiyomizu-dera",
     "nameLocal": "清水寺",
     "city": "Kyoto", "area": "Higashiyama",

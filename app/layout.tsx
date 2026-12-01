@@ -1,8 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, Outfit } from "next/font/google";
-import { Analytics } from "@vercel/analytics/next";
-import { Header } from "@/components/site/Header";
-import { Footer } from "@/components/site/Footer";
 import { site } from "@/content/site";
 import "./globals.css";
 
@@ -43,10 +40,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:bg-ink focus:px-4 focus:py-2 focus:text-paper">
           Skip to content
         </a>
-        <Header />
-        <main id="main">{children}</main>
-        <Footer />
-        <Analytics />
+        {children}
       </body>
     </html>
   );

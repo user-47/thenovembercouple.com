@@ -10,17 +10,17 @@ import { getLatestTrip } from "@/lib/destinations";
 
 /** Hero photo (landscape). Swap `src` for another shot in public/images/. */
 const heroImage = {
-  src: "/images/tokyo/asakusa-lantern-restaurant.jpg" as string | undefined,
-  alt: "A restaurant covered in glowing red lanterns in Asakusa, Tokyo, at night",
-  caption: "Asakusa, Tokyo",
-  position: "42% 40%",
+  src: "/images/library/img-1472.jpg" as string | undefined,
+  alt: "The three-storey pagoda at Kiyomizu-dera, Kyoto, under a blue autumn sky",
+  caption: "Kiyomizu-dera, Kyoto",
+  position: "50% 22%",
 };
 
 /** The polaroid stack beside the featured trip. */
 const tripSnaps = [
-  { src: "/images/tokyo/asakusa-lantern-street.jpg", alt: "Lantern-lit street in Asakusa, Tokyo", position: "50% 45%" },
-  { src: "/images/tokyo/denboin-dori-gate.jpg", alt: "Denbōin-dōri gate, Asakusa", position: "50% 55%" },
-  { src: "/images/tokyo/ningyo-yaki-shop.jpg", alt: "Ningyo-yaki sweets at a shop in Asakusa", position: "50% 62%" },
+  { src: "/images/library/img-0951.jpg", alt: "One of us inside a light installation at teamLab Planets, Tokyo", position: "50% 45%" },
+  { src: "/images/library/img-0965.jpg", alt: "One of us inside a light installation at teamLab Planets, Tokyo", position: "50% 45%" },
+  { src: "/images/library/img-1530.jpg", alt: "A strawberry and matcha sweet in Kyoto", position: "50% 50%" },
 ];
 
 export default function Home() {

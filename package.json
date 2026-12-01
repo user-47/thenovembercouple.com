@@ -7,7 +7,9 @@
                     "build":  "next build",
                     "start":  "next start",
                     "lint":  "eslint",
-                    "test":  "vitest run"
+                    "test":  "vitest run",
+                    "admin:user":  "node scripts/admin-user.mjs",
+                    "photos:import":  "node scripts/import-photos.mjs"
                 },
     "dependencies":  {
                          "@react-email/components":  "^1.0.12",
