@@ -13,7 +13,7 @@ export function StoryCard({ post, seed = 0 }: { post: PostMeta; seed?: number })
         alt={post.title}
         label={post.coverLabel ?? post.title}
         seed={seed}
-        className="aspect-[4/3] rounded-sm transition-opacity duration-500 group-hover:opacity-90"
+        className="aspect-[4/3] rounded-2xl transition-opacity duration-500 group-hover:opacity-90"
         sizes="(max-width: 768px) 100vw, 33vw"
       />
       <p className="eyebrow mt-5 text-[0.62rem] text-bronze">

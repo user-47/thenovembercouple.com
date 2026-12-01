@@ -7,7 +7,9 @@ export const pillars = [
   {
     slug: "travel",
     title: "Travel",
-    cardTitle: "Travel",
+    cardTitle: "Travel Guides & Tips",
+    featureTitle: "Travel",
+    featureTagline: "New places. Real experiences.",
     icon: "plane",
     description: "Destination stories, itineraries, recommendations and the travel tips we wish we’d had before we left.",
     image: "/images/tokyo/denboin-dori-gate.jpg" as string | undefined,
@@ -17,7 +19,9 @@ export const pillars = [
   {
     slug: "luxury-homes",
     title: "Luxury Homes",
-    cardTitle: "Luxury Homes",
+    cardTitle: "Luxury Living",
+    featureTitle: "Luxury Home Tours",
+    featureTagline: "Beautiful spaces. Inspired living.",
     icon: "home",
     description: "Beautiful homes, architectural details, interiors and property tours — spaces worth exploring.",
     image: undefined as string | undefined,
@@ -28,6 +32,8 @@ export const pillars = [
     slug: "food-and-dining",
     title: "Food & Dining",
     cardTitle: "Food & Dining",
+    featureTitle: "Restaurants",
+    featureTagline: "Great food. Good vibes.",
     icon: "dining",
     description: "Restaurant discoveries, dining experiences and the meals worth travelling for.",
     image: "/images/tokyo/ningyo-yaki-shop.jpg" as string | undefined,
@@ -38,6 +44,8 @@ export const pillars = [
     slug: "parenting-and-family",
     title: "Parenting & Family",
     cardTitle: "Parenting & Family",
+    featureTitle: "Parenting",
+    featureTagline: "Raising happy, curious kids.",
     icon: "family",
     description: "Family experiences, activities and the real moments of raising two little ones.",
     image: undefined as string | undefined,
@@ -47,7 +55,9 @@ export const pillars = [
   {
     slug: "lifestyle",
     title: "Lifestyle & Home",
-    cardTitle: "Lifestyle & Home",
+    cardTitle: "Home & Lifestyle",
+    featureTitle: "Lifestyle & Home Decor",
+    featureTagline: "A stylish, comfortable life.",
     icon: "sofa",
     description: "Home decor, DIY projects, furniture, storage and the everyday finds that make life easier.",
     image: undefined as string | undefined,
@@ -60,3 +70,8 @@ export type Pillar = (typeof pillars)[number];
 export type PillarSlug = Pillar["slug"];
 
 export const getPillar = (slug: string) => pillars.find((p) => p.slug === slug);
+
+/** Display orders used on the homepage. */
+export const featureOrder: PillarSlug[] = ["travel", "food-and-dining", "luxury-homes", "parenting-and-family", "lifestyle"];
+export const exploreOrder: PillarSlug[] = ["travel", "food-and-dining", "lifestyle", "parenting-and-family", "luxury-homes"];
+export const pillarsIn = (order: PillarSlug[]) => order.map((slug) => pillars.find((p) => p.slug === slug)!);

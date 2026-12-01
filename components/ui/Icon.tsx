@@ -43,6 +43,8 @@ const paths = {
       <path d="m10.25 9.25 4.5 2.75-4.5 2.75Z" />
     </>
   ),
+  menu: <path d="M4 7.5h16M4 12h16M4 16.5h16" />,
+  close: <path d="M6 6l12 12M18 6 6 18" />,
   arrow: <path d="M4.5 12h15M13.5 6l6 6-6 6" />,
   image: (
     <>

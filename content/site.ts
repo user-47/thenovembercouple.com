@@ -17,12 +17,18 @@ export const site = {
     { label: "Instagram", href: "https://www.instagram.com/thenovembercouple/", icon: "instagram" },
     { label: "YouTube", href: "https://www.youtube.com/@TheNovemberCouple", icon: "youtube" },
   ] as const,
+  /** Primary navigation (desktop). The mobile menu adds every pillar and Work with us. */
   nav: [
     { href: "/", label: "Home" },
     { href: "/travel", label: "Travel" },
-    { href: "/luxury-homes", label: "Luxury Homes" },
-    { href: "/food-and-dining", label: "Food & Dining" },
     { href: "/lifestyle", label: "Lifestyle" },
     { href: "/about", label: "About" },
+  ],
+  footerNav: [
+    { href: "/travel", label: "Travel" },
+    { href: "/lifestyle", label: "Lifestyle" },
+    { href: "/about", label: "About" },
+    { href: "/work-with-us", label: "Work with us" },
+    { href: "/contact", label: "Contact" },
   ],
 };

@@ -5,14 +5,21 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Emblem } from "@/components/brand/Emblem";
 import { Icon } from "@/components/ui/Icon";
+import { pillars } from "@/content/pillars";
 import { site } from "@/content/site";
 
 const isActive = (pathname: string, href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
+/**
+ * Fixed header. On the homepage it sits transparently over the hero photo; everywhere else,
+ * and once you scroll, it becomes a floating frosted-glass bar.
+ */
 export function Header() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
+  const onHero = pathname === "/";
+  const overlay = onHero && !scrolled && !open;
 
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
@@ -23,82 +30,85 @@ export function Header() {
   }, []);
 
   return (
-    <header
-      className={`sticky top-0 z-50 transition-[background-color,border-color] duration-500 ${
-        scrolled || open ? "border-b border-rule bg-linen/92 backdrop-blur-md" : "border-b border-transparent bg-linen"
-      }`}
-    >
-      <div className={`mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 transition-[height] duration-500 sm:px-8 ${scrolled ? "h-16" : "h-16 lg:h-28"}`}>
-        <Link href="/" aria-label={`${site.name} — home`} className="shrink-0">
-          <span className={scrolled ? "hidden" : "hidden lg:block"}>
-            <Emblem size={92} priority />
-          </span>
-          <span className={scrolled ? "block" : "block lg:hidden"}>
-            <Emblem size={42} variant="compact" priority />
-          </span>
-        </Link>
+    <>
+      <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5">
+        <div
+          className={`mx-auto flex max-w-7xl items-center justify-between gap-6 rounded-[1.25rem] px-4 transition-all duration-500 sm:px-6 ${
+            overlay ? "h-20 border border-transparent text-white lg:h-24" : "glass h-16 text-ink"
+          }`}
+        >
+          <Link href="/" aria-label={`${site.name} — home`} className="shrink-0">
+            {overlay ? <Emblem size={76} tone="light" priority className="h-16 w-16 lg:h-[76px] lg:w-[76px]" /> : <Emblem size={42} variant="compact" priority />}
+          </Link>
 
-        <nav className="hidden items-center gap-7 lg:flex" aria-label="Primary">
-          {site.nav.map((n) => {
-            const active = isActive(pathname, n.href);
-            return (
-              <Link
-                key={n.href}
-                href={n.href}
-                aria-current={active ? "page" : undefined}
-                className={`relative py-2 text-[0.82rem] transition-colors ${active ? "text-ink" : "text-ink/70 hover:text-ink"}`}
-              >
-                {n.label}
-                <span className={`absolute inset-x-0 -bottom-0.5 h-px bg-antique transition-transform duration-300 ${active ? "scale-x-100" : "scale-x-0"}`} />
-              </Link>
-            );
-          })}
-        </nav>
+          <nav className="hidden items-center gap-9 lg:flex" aria-label="Primary">
+            {site.nav.map((n) => {
+              const active = isActive(pathname, n.href);
+              return (
+                <Link
+                  key={n.href}
+                  href={n.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`relative py-2 text-[0.92rem] font-medium transition-opacity ${active ? "opacity-100" : "opacity-80 hover:opacity-100"}`}
+                >
+                  {n.label}
+                  <span
+                    className={`absolute inset-x-0 -bottom-1 h-[3px] rounded-full bg-gradient-to-r from-champagne to-antique transition-transform duration-300 ${
+                      active ? "scale-x-100" : "scale-x-0"
+                    }`}
+                  />
+                </Link>
+              );
+            })}
+          </nav>
 
-        <div className="hidden items-center lg:flex">
-          <FollowUs />
+          <div className="hidden items-center lg:flex">
+            <FollowUs onDark={overlay} />
+          </div>
+
+          <button
+            type="button"
+            className={`-mr-1 grid h-11 w-11 place-items-center rounded-full lg:hidden ${overlay ? "glass-dark" : ""}`}
+            aria-expanded={open}
+            aria-controls="mobile-nav"
+            aria-label={open ? "Close menu" : "Open menu"}
+            onClick={() => setOpen((v) => !v)}
+          >
+            <Icon name={open ? "close" : "menu"} className="h-5 w-5" strokeWidth={1.6} />
+          </button>
         </div>
 
-        <button
-          type="button"
-          className="eyebrow -mr-2 p-2 lg:hidden"
-          aria-expanded={open}
-          aria-controls="mobile-nav"
-          onClick={() => setOpen((v) => !v)}
-        >
-          {open ? "Close" : "Menu"}
-        </button>
-      </div>
-
-      {open && (
-        <nav id="mobile-nav" className="border-t border-rule px-5 pb-8 pt-4 lg:hidden" aria-label="Mobile">
-          <ul className="space-y-1">
-            {site.nav.map((n) => (
-              <li key={n.href}>
-                <Link href={n.href} aria-current={isActive(pathname, n.href) ? "page" : undefined} className="display block py-2 text-3xl">
-                  {n.label}
-                </Link>
-              </li>
-            ))}
-            <li>
-              <Link href="/work-with-us" className="display block py-2 text-3xl">
-                Work with us
-              </Link>
-            </li>
-          </ul>
-          <div className="mt-6">
-            <FollowUs />
-          </div>
-        </nav>
-      )}
-    </header>
+        {open && (
+          <nav id="mobile-nav" className="glass mx-auto mt-2 max-w-7xl rounded-[1.25rem] px-6 pb-7 pt-5 lg:hidden" aria-label="Mobile">
+            <ul className="space-y-1">
+              {[...site.nav, ...pillars.filter((p) => !site.nav.some((n) => n.href === `/${p.slug}`)).map((p) => ({ href: `/${p.slug}`, label: p.title })), { href: "/work-with-us", label: "Work with us" }].map((n) => (
+                <li key={n.href}>
+                  <Link href={n.href} aria-current={isActive(pathname, n.href) ? "page" : undefined} className="display block py-1.5 text-2xl">
+                    {n.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-6">
+              <FollowUs />
+            </div>
+          </nav>
+        )}
+      </header>
+      {/* Pages other than the homepage start below the bar */}
+      {!onHero && <div aria-hidden className="h-[5.5rem]" />}
+    </>
   );
 }
 
-function FollowUs() {
+function FollowUs({ onDark = false }: { onDark?: boolean }) {
   return (
-    <div className="inline-flex items-center gap-3 rounded-full border border-ink/80 py-1.5 pl-4 pr-2 text-[0.8rem]">
-      <span>Follow us</span>
+    <div
+      className={`inline-flex items-center gap-2 rounded-full py-1.5 pl-5 pr-2 text-[0.85rem] font-medium ${
+        onDark ? "glass-dark text-white" : "border border-ink/70 bg-white/40"
+      }`}
+    >
+      <span className="mr-1">Follow Us</span>
       {site.socials.map((s) => (
         <a
           key={s.href}
@@ -106,9 +116,9 @@ function FollowUs() {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`${s.label} (opens in a new tab)`}
-          className="grid h-7 w-7 place-items-center rounded-full transition-colors hover:bg-ink hover:text-linen"
+          className={`grid h-8 w-8 place-items-center rounded-full transition-colors ${onDark ? "hover:bg-white/20" : "hover:bg-ink hover:text-linen"}`}
         >
-          <Icon name={s.icon} className="h-4 w-4" strokeWidth={1.5} />
+          <Icon name={s.icon} className="h-[17px] w-[17px]" strokeWidth={1.5} />
         </a>
       ))}
     </div>
