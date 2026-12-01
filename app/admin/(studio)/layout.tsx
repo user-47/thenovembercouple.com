@@ -14,7 +14,7 @@ export default async function StudioLayout({ children }: { children: React.React
 
   return (
     <div className="lg:grid lg:min-h-screen lg:grid-cols-[248px_minmax(0,1fr)]">
-      <aside className="bg-espresso text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:rounded-r-[2rem] lg:px-5 lg:py-8">
+      <aside className="bg-espresso text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:rounded-r-panel lg:px-5 lg:py-8">
         <div className="flex items-center justify-between gap-4 px-5 py-4 lg:flex-col lg:items-start lg:px-3 lg:py-0">
           <Link href="/admin" className="flex items-center gap-3">
             <Emblem size={52} tone="light" />
@@ -34,7 +34,7 @@ export default async function StudioLayout({ children }: { children: React.React
           <a href="/" target="_blank" rel="noopener noreferrer" className="block text-[0.8rem] text-white/70 hover:text-white">
             View site ↗
           </a>
-          {session && <p className="text-[0.75rem] text-white/50">Signed in as {session.u}</p>}
+          {session && <p className="text-[0.75rem] text-white/75">Signed in as {session.u}</p>}
           {signOut}
         </div>
       </aside>

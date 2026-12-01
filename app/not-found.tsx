@@ -8,7 +8,7 @@ export default function NotFound() {
     <>
       <Header />
       <main id="main">
-        <div className="relative mx-auto flex min-h-[60vh] max-w-xl flex-col items-center justify-center px-5 text-center">
+        <div className="relative mx-auto flex min-h-[60vh] overflow-hidden max-w-xl flex-col items-center justify-center px-5 text-center">
           <Ring
             className="pointer-events-none absolute opacity-40"
             size={420}

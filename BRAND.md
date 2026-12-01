@@ -1,6 +1,6 @@
 # The November Couple — brand guidelines
 
-The website and all content (Instagram posts and carousels, Reels covers, YouTube thumbnails, Pinterest pins) share one system. The code tokens live in `app/globals.css`; this file is the human version.
+The website and all content (Instagram posts and carousels, Reels covers, YouTube thumbnails, Pinterest pins) share one system. This file is the human version; the values themselves live in one place in code (see [Design system in code](#9-design-system-in-code)).
 
 **Feel:** warm, premium, real. Espresso and ivory with a champagne gloss, frosted glass and soft rounded corners. Real photos, never stock.
 
@@ -31,13 +31,29 @@ The website and all content (Instagram posts and carousels, Reels covers, YouTub
 | Champagne | `#C7AD8C` | The accent: buttons, rules, highlights |
 | Champagne highlight | `#ECDCC2` | Top of the gloss gradient |
 | Champagne shade | `#A98D6B` | Bottom of the gloss gradient |
-| Antique Bronze | `#9B8064` | Lines and icons |
-| Bronze text | `#7A6049` | Small accent text on ivory (passes contrast) |
+| Antique Bronze | `#9B8064` | Lines, rules and icons only — too light for text |
+| Bronze (text) | `#6B523E` | Accent text, links, eyebrows (passes AA on ivory, paper, white and taupe) |
+| Stone | `#5C4E43` | Secondary text |
+| Rule | `#DDD1C1` | Hairlines |
 | White | `#FFFFFF` | Text on photos and espresso |
 
 **Proportions:** about 60% ivory, 30% espresso or photography, 10% champagne. Champagne is an accent: use one gloss button or one accent bar per view, not more.
 
-**Contrast:** espresso on ivory, or white on espresso/photo overlays. Never champagne text on ivory (too faint), and never white text on raw photos without an espresso overlay.
+**Contrast (WCAG AA — 4.5:1 for normal text, 3:1 for large text):**
+
+| Text | On | Ratio |
+|---|---|---|
+| Espresso | Ivory / paper / white / taupe | 11–17:1 |
+| Stone, bronze | Ivory / paper / white / taupe | ≥ 4.5:1 |
+| Espresso faded (`/70` minimum) | Ivory / paper / white | ≥ 4.5:1 |
+| White, champagne | Espresso | 8–17:1 |
+| White faded (`/70` minimum) | Espresso | ≥ 4.5:1 |
+| Espresso | Champagne gloss (every stop) | ≥ 4.5:1 |
+| White | Any photo, behind an espresso scrim of ≥ 0.66 (or smoked glass) | ≥ 4.5:1 even on a white sky |
+
+- Never champagne, antique bronze or taupe text on light backgrounds.
+- Don't fade text below 70% opacity. For quieter text use Stone instead.
+- Never put white text on a photo without a scrim. The hero, cards and studio templates all use the scrim tokens.
 
 ## 3. Typography
 
@@ -55,8 +71,10 @@ Both are free on Google Fonts. Highlight words in headings with colour (bronze/c
 
 - **Corners:** cards and photos 20 px · large panels and bands 32 px · buttons, inputs and chips fully rounded (pill).
 - **Champagne gloss** (primary button, key highlights): vertical gradient `#ECDCC2 → #C7AD8C → #A98D6B`, a thin white highlight along the top edge and a soft warm shadow. Espresso text.
-- **Frosted glass on photos:** white at 10% opacity, 18 px blur, 1 px white border at 28%. Use for chips, icon circles and the "Follow Us" pill over images.
-- **Frosted glass on ivory:** ivory at 72%, 20 px blur, white border. Use for the header bar and floating panels.
+- **Smoked glass on photos:** espresso at 60%, 18 px blur, 1 px white border at 24%. Use for chips, icon circles and the "Follow Us" pill over images; white text on it stays readable on any photo.
+- **Frosted glass on ivory:** paper at 78%, 20 px blur, white border. Use for the floating header bar.
+- **Sheet:** solid paper with a glass edge and soft shadow, over a dimmed page. Use for menus and dialogs, where busy content behind must never show through text.
+- **Photo scrims:** espresso gradients behind text on photos — 0.78 at the darkest point behind text, 0.6 behind the navigation, 0.66 as a flat wash for whole cards on photos.
 - **Sheen on photo cards:** a faint diagonal white gradient (26% → 0) over the top-left third, plus a hairline inner border.
 - **Accent rule:** a 48 × 3 px rounded bar in a champagne-to-bronze gradient under titles.
 - **Shadows:** soft and low: `0 30px 60px -36px rgba(33,26,22,.45)`. No hard drop shadows.
@@ -64,7 +82,7 @@ Both are free on Google Fonts. Highlight words in headings with colour (bronze/c
 ## 5. Photography
 
 - Real moments from your own trips, homes and meals. Warm, natural colour; night shots welcome.
-- Text over photos always sits on an espresso gradient: darkest behind the text (80–90%), fading to clear over the subject.
+- Text over photos always sits on an espresso scrim: darkest behind the text (≥ 0.66–0.78), fading to clear over the subject. The studio measures every line against the actual photo and warns "Hard to read" when it falls short.
 - Keep faces and key subjects out of the text zone and the platform UI zones (see below).
 - Captions name the place plainly ("Asakusa, Tokyo").
 
@@ -90,3 +108,25 @@ Taglines in use: **Travel. Live. Explore. Together.** · "Life is better experie
 | Pinterest pin | 1000 × 1500 | Photo top 60%, ivory panel below with a 32 px rounded top edge, Outfit SemiBold title, URL in DM Sans small |
 
 Always check: one champagne accent, title readable at thumbnail size, emblem present but small, real photo.
+
+## 9. Design system in code
+
+**One source of truth: `lib/design/tokens.ts`.** Colours, contrast roles, fonts, corner radii, shadows, gloss, glass and photo scrims are all defined there. Everything else reads from it:
+
+| Where | How it gets the tokens |
+|---|---|
+| Website | `app/layout.tsx` injects them as CSS variables; `app/globals.css` maps them to Tailwind (`bg-linen`, `text-bronze`, `rounded-card`, `shadow-soft`, `scrim-bottom`, `glass-dark`, `btn-gloss`…) |
+| TNC Studio (carousels, thumbnails, cards) | `lib/studio/draw.ts` imports the tokens directly, so exported PNGs follow the same palette, gloss, glass and scrims |
+| Emails | `emails/Layout.tsx` imports the palette and font names |
+| Fonts | `app/fonts.ts`, the one place to swap a typeface; everything refers to `--font-display-face` / `--font-body-face` |
+
+**To change the design:** edit `lib/design/tokens.ts`, then run `npm test`. `lib/design/tokens.test.ts` checks every approved text/background pairing above. If a new colour breaks contrast, the test fails before it ships.
+
+**Rules for new code:**
+- No raw colours (`#hex`, `rgba(…)`) outside `lib/design/`. Use Tailwind token classes, the CSS variables, or the studio helpers `shade()` / `light()` / `COLORS`.
+- Corners: `rounded-card` (20 px), `rounded-sheet` (24 px), `rounded-panel` (32 px), `rounded-hero` (44 px), `rounded-full` for pills.
+- Elevation: `shadow-tile`, `shadow-card`, `shadow-soft`.
+- Materials: `glass` (light bar), `glass-sheet` (menus and dialogs), `glass-dark` (on photos), `tile` (icon tiles), `sheen` (photo cards), `accent-rule`, `btn-gloss` / `btn-primary` / `btn-outline`.
+- Text on photos: wrap the photo with a scrim (`scrim-top`, `scrim-left`, `scrim-bottom`, `scrim-panel`, `scrim-wash`) and give the text `on-photo`.
+
+Generated image assets (`public/brand/og-default.png`, `apple-touch-icon.png`) are exported files; regenerate them if the brand colours change.

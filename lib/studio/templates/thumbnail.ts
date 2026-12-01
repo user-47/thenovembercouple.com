@@ -1,4 +1,4 @@
-import { COLORS, accentRule, cover, drawLines, emblem, emptySlot, fit, glass, measureLines, snapshot, stack, textWidth, type Assets, type Photo } from "../draw";
+import { COLORS, accentRule, light, shade, cover, drawLines, emblem, emptySlot, fit, glass, measureLines, snapshot, stack, textWidth, type Assets, type Photo } from "../draw";
 import { safeBand, type Format, type FormatId } from "../formats";
 
 export interface ThumbnailDraft {
@@ -47,27 +47,34 @@ export function renderThumbnail(ctx: CanvasRenderingContext2D, f: Format, d: Thu
     warnings.push("Add a photo.");
   }
 
-  // Shading / panel
-  const s = d.shade;
-  if (d.layout === "left") {
-    const g = landscape ? ctx.createLinearGradient(0, 0, W, 0) : ctx.createLinearGradient(0, 0, W, H * 0.4);
-    g.addColorStop(0, `rgba(33,26,22,${s})`);
-    g.addColorStop(landscape ? 0.38 : 0.5, `rgba(33,26,22,${s * 0.6})`);
-    g.addColorStop(landscape ? 0.72 : 1, "rgba(33,26,22,0)");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, H);
-    if (!landscape) {
-      ctx.fillStyle = `rgba(33,26,22,${s * 0.35})`;
+  /**
+   * Shading sized to the text: full strength behind every line (so long titles stay readable),
+   * fading out beyond it. The live contrast check warns if the slider is set too low.
+   */
+  const shadeBehind = (top: number, right: number) => {
+    const s = d.shade;
+    if (d.layout === "left") {
+      const r = Math.min(0.95, right / W);
+      const g = ctx.createLinearGradient(0, 0, W, 0);
+      g.addColorStop(0, shade(s));
+      g.addColorStop(r, shade(s * 0.8));
+      g.addColorStop(Math.min(1, r + 0.25), shade(0));
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+      if (!landscape) {
+        ctx.fillStyle = shade(s * 0.35);
+        ctx.fillRect(0, 0, W, H);
+      }
+    } else if (d.layout === "bottom") {
+      const t = top / H;
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(Math.max(0, t - 0.22), shade(0));
+      g.addColorStop(Math.max(0, t - 0.02), shade(s * 0.8));
+      g.addColorStop(1, shade(s));
+      ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, H);
     }
-  } else if (d.layout === "bottom") {
-    const g = ctx.createLinearGradient(0, H, 0, H * 0.2);
-    g.addColorStop(0, `rgba(33,26,22,${s})`);
-    g.addColorStop(0.45, `rgba(33,26,22,${s * 0.55})`);
-    g.addColorStop(1, "rgba(33,26,22,0)");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, H);
-  }
+  };
   let backdrop: HTMLCanvasElement | undefined;
 
   /** Split panel (sized to the text on portrait formats), emblem vignette, then the glass backdrop. */
@@ -85,7 +92,7 @@ export function renderThumbnail(ctx: CanvasRenderingContext2D, f: Format, d: Thu
         ctx.roundRect(0, panelTop, W, H - panelTop + 60 * k, [56 * k, 56 * k, 0, 0]);
       }
       ctx.fillStyle = d.panel === "ivory" ? COLORS.ivory : COLORS.espresso;
-      ctx.shadowColor = "rgba(0,0,0,0.3)";
+      ctx.shadowColor = shade(0.4);
       ctx.shadowBlur = 40 * k;
       ctx.fill();
       ctx.restore();
@@ -93,8 +100,8 @@ export function renderThumbnail(ctx: CanvasRenderingContext2D, f: Format, d: Thu
     // Soft top vignette so the emblem reads on bright skies
     if (d.emblem) {
       const g = ctx.createLinearGradient(0, 0, 0, H * 0.25);
-      g.addColorStop(0, "rgba(33,26,22,0.35)");
-      g.addColorStop(1, "rgba(33,26,22,0)");
+      g.addColorStop(0, shade(0.35));
+      g.addColorStop(1, shade(0));
       ctx.fillStyle = g;
       ctx.fillRect(photoRect.x, 0, photoRect.w, Math.min(H * 0.25, d.layout === "split" && !landscape ? panelTop : H));
     }
@@ -104,7 +111,7 @@ export function renderThumbnail(ctx: CanvasRenderingContext2D, f: Format, d: Thu
   // Text column
   const maxW = d.layout === "split" ? (landscape ? W * 0.36 - pad * 1.2 : W - pad * 2) : d.layout === "left" && landscape ? W * 0.5 : W - pad * 2;
   const text = ivoryPanel ? COLORS.espresso : COLORS.white;
-  const soft = ivoryPanel ? "rgba(33,26,22,0.75)" : "rgba(255,255,255,0.88)";
+  const soft = ivoryPanel ? shade(0.78) : light(0.88);
 
   const chipStyle = { weight: 600, family: a.sans, track: 0.16, upper: true };
   const chipSize = 19 * k;
@@ -119,7 +126,7 @@ export function renderThumbnail(ctx: CanvasRenderingContext2D, f: Format, d: Thu
             ctx.beginPath();
             ctx.roundRect(x, y, w, chipH, chipH / 2);
             ctx.lineWidth = 2 * k;
-            ctx.strokeStyle = "rgba(33,26,22,0.55)";
+            ctx.strokeStyle = shade(0.55);
             ctx.stroke();
             ctx.restore();
           } else glass(ctx, x, y, w, chipH, chipH / 2, "dark", backdrop);
@@ -165,6 +172,12 @@ export function renderThumbnail(ctx: CanvasRenderingContext2D, f: Format, d: Thu
     if (panelTop < H * 0.4) warnings.push("Text takes over most of the photo — shorten the title or subtitle.");
   }
   if (y < band.top) warnings.push("Text runs into the top of the frame.");
+  const widest = Math.max(
+    d.eyebrow.trim() ? textWidth(ctx, d.eyebrow, chipStyle, chipSize) + 40 * k : 0,
+    ...title.lines.map((l) => textWidth(ctx, l, title.style, title.size)),
+    ...sub.lines.map((l) => textWidth(ctx, l, sub.style, sub.size)),
+  );
+  shadeBehind(y, x + widest + pad * 0.5);
   finishBackground(panelTop);
   block.draw(y);
 

@@ -1,30 +1,14 @@
 @import "tailwindcss";
 
-/* ───────────────────────── The November Couple — design tokens ─────────────────────────
-   Brief palette: Deep Espresso #211A16, Warm Ivory #F3EDE3, Champagne #C7AD8C,
-   Antique Bronze #9B8064, Soft Taupe #D9CBB9, White. */
-:root {
-  --linen: #f3ede3; /* Warm Ivory — page background */
-  --paper: #f9f6f0; /* lifted ivory for raised surfaces */
-  --taupe: #d9cbb9; /* Soft Taupe — supporting surfaces */
-  --ink: #211a16; /* Deep Espresso — text and dark sections */
-  --espresso: #211a16;
-  --antique: #9b8064; /* Antique Bronze — lines and icons */
-  --bronze: #7a6049; /* Antique Bronze darkened to pass WCAG AA as small text on ivory */
-  --bronze-light: #c7ad8c; /* Champagne — accents, borders, text on dark */
-  --stone: #6b5b4d; /* secondary text, AA on ivory */
-  --rule: #ddd1c1;
-  --white: #ffffff;
-  /* Champagne gloss — highlight, base and shade of the metallic accent */
-  --champagne-hi: #ecdcc2;
-  --champagne: #c7ad8c;
-  --champagne-lo: #a98d6b;
-  --alert: #9e3b2f;
-  --ok: #4f6b4a;
-}
+/* ───────────────────────── The November Couple — styles ─────────────────────────
+   Token VALUES live in lib/design/tokens.ts and are injected as CSS variables by
+   app/layout.tsx. This file only maps them to Tailwind and builds components from them —
+   no raw colours here, so changing a token updates the whole site (and the studio). */
 
 @theme inline {
+  /* colours → bg-*, text-*, border-*, ring-* … */
   --color-linen: var(--linen);
+  --color-ivory: var(--ivory);
   --color-paper: var(--paper);
   --color-taupe: var(--taupe);
   --color-antique: var(--antique);
@@ -32,18 +16,25 @@
   --color-espresso: var(--espresso);
   --color-bronze: var(--bronze);
   --color-bronze-light: var(--bronze-light);
+  --color-champagne: var(--champagne);
+  --color-champagne-hi: var(--champagne-hi);
+  --color-champagne-lo: var(--champagne-lo);
   --color-stone: var(--stone);
   --color-rule: var(--rule);
   --color-alert: var(--alert);
   --color-ok: var(--ok);
-  --color-champagne: var(--champagne);
+  /* type → font-display, font-sans */
   --font-display: var(--display);
   --font-sans: var(--sans);
-}
-
-:root {
-  --display: var(--font-outfit), "Outfit", system-ui, sans-serif;
-  --sans: var(--font-dm-sans), "DM Sans", system-ui, sans-serif;
+  /* shape → rounded-card, rounded-sheet, rounded-panel, rounded-hero */
+  --radius-card: var(--r-card);
+  --radius-sheet: var(--r-sheet);
+  --radius-panel: var(--r-panel);
+  --radius-hero: var(--r-hero);
+  /* elevation → shadow-soft, shadow-card, shadow-tile */
+  --shadow-soft: var(--elev-soft);
+  --shadow-card: var(--elev-card);
+  --shadow-tile: var(--elev-tile);
 }
 
 html {
@@ -61,7 +52,7 @@ body {
 }
 
 ::selection {
-  background: var(--bronze-light);
+  background: var(--champagne);
   color: var(--ink);
 }
 
@@ -97,7 +88,7 @@ body {
   color: var(--bronze);
 }
 
-/* Buttons — pill, sentence case */
+/* ───────── Buttons — pill, one gloss per view ───────── */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -119,8 +110,7 @@ body {
   color: var(--paper);
 }
 .btn-primary:hover {
-  background: var(--espresso);
-  border-color: var(--espresso);
+  background: color-mix(in srgb, var(--ink) 88%, var(--champagne));
 }
 .btn-ghost {
   background: transparent;
@@ -133,23 +123,23 @@ body {
 /* Champagne gloss: the one hero call to action per view */
 .btn-gloss {
   color: var(--ink);
-  border-color: rgba(255, 255, 255, 0.45);
-  background: linear-gradient(180deg, var(--champagne-hi) 0%, var(--champagne) 55%, var(--champagne-lo) 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 -1px 0 rgba(33, 26, 22, 0.12),
-    0 12px 28px -12px rgba(155, 128, 100, 0.75);
+  border-color: color-mix(in srgb, var(--white) 45%, transparent);
+  background: var(--gloss);
+  box-shadow: inset 0 1px 0 var(--gloss-highlight), inset 0 -1px 0 rgb(var(--espresso-rgb) / 0.12),
+    0 12px 28px -12px color-mix(in srgb, var(--antique) 75%, transparent);
   transition: filter 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
 }
 .btn-gloss:hover {
   filter: brightness(1.05);
   transform: translateY(-1px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 -1px 0 rgba(33, 26, 22, 0.12),
-    0 16px 34px -12px rgba(155, 128, 100, 0.85);
+  box-shadow: inset 0 1px 0 var(--gloss-highlight), inset 0 -1px 0 rgb(var(--espresso-rgb) / 0.12),
+    0 16px 34px -12px color-mix(in srgb, var(--antique) 85%, transparent);
 }
 /* Frosted outline: secondary action on light surfaces */
 .btn-outline {
   color: var(--ink);
-  border-color: rgba(33, 26, 22, 0.75);
-  background: rgba(255, 255, 255, 0.45);
+  border-color: color-mix(in srgb, var(--ink) 75%, transparent);
+  background: color-mix(in srgb, var(--white) 45%, transparent);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
@@ -166,6 +156,10 @@ body {
   min-height: 3.25rem;
   padding: 0 1.9rem;
   font-size: 0.9rem;
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .text-link {
@@ -186,10 +180,6 @@ body {
   font-weight: 450;
   font-variant-numeric: tabular-nums;
 }
-.btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
 
 .link-underline {
   background-image: linear-gradient(var(--bronze), var(--bronze));
@@ -202,7 +192,7 @@ body {
   background-size: 100% 1px;
 }
 
-/* Form fields */
+/* ───────── Form fields ───────── */
 .field {
   width: 100%;
   background: transparent;
@@ -220,45 +210,77 @@ body {
 }
 .field::placeholder {
   color: var(--stone);
-  opacity: 0.8;
 }
 select.field {
   appearance: none;
-  background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%),
-    linear-gradient(135deg, var(--ink) 50%, transparent 50%);
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%);
   background-position: calc(100% - 10px) 55%, calc(100% - 5px) 55%;
   background-size: 5px 5px;
   background-repeat: no-repeat;
   padding-right: 1.5rem;
 }
+/* Pill text field for dark panels */
+.field-pill {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--white) 70%, transparent);
+  background: color-mix(in srgb, var(--white) 94%, transparent);
+  color: var(--ink);
+  font-size: 0.95rem;
+  outline: none;
+  box-shadow: inset 0 1px 2px rgb(var(--espresso-rgb) / 0.08);
+}
+.field-pill::placeholder {
+  color: var(--stone);
+}
+.field-pill:focus {
+  border-color: var(--champagne);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--champagne) 45%, transparent);
+}
 
 :focus-visible {
-  outline: 1px solid var(--bronze);
+  outline: 2px solid var(--bronze);
   outline-offset: 3px;
 }
 
 /* ───────── Materials ───────── */
 /* Frosted glass on light surfaces (header bar, panels) */
 .glass {
-  background: rgba(249, 246, 240, 0.72);
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.75);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 18px 40px -24px rgba(33, 26, 22, 0.45);
+  background: var(--glass-light);
+  backdrop-filter: blur(var(--glass-light-blur)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--glass-light-blur)) saturate(160%);
+  border: 1px solid var(--glass-light-border);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--white) 90%, transparent), var(--elev-card);
 }
-/* Frosted glass over photos and dark sections */
+/* Menus and dialogs: glass edge, nearly solid fill */
+.glass-sheet {
+  background: var(--glass-sheet);
+  backdrop-filter: blur(var(--glass-sheet-blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--glass-sheet-blur)) saturate(140%);
+  border: 1px solid var(--glass-light-border);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--white) 90%, transparent), var(--elev-soft);
+}
+/* Dims the page behind an open menu or dialog */
+.page-backdrop {
+  background: var(--backdrop);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+/* Smoked glass over photos and dark sections — dark enough for white text on any photo */
 .glass-dark {
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 12px 30px -14px rgba(0, 0, 0, 0.45);
+  background: var(--glass-dark);
+  backdrop-filter: blur(var(--glass-dark-blur)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--glass-dark-blur)) saturate(160%);
+  border: 1px solid var(--glass-dark-border);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--white) 22%, transparent), 0 12px 30px -14px rgb(var(--espresso-rgb) / 0.5);
 }
 /* Glossy ivory tile for icons */
 .tile {
-  background: linear-gradient(160deg, #ffffff 0%, var(--paper) 45%, #ebe1d2 100%);
-  border: 1px solid rgba(255, 255, 255, 0.95);
-  box-shadow: inset 0 1px 0 #ffffff, inset 0 -1px 0 rgba(155, 128, 100, 0.12), 0 16px 30px -20px rgba(33, 26, 22, 0.5);
+  background: linear-gradient(160deg, var(--white) 0%, var(--paper) 45%, color-mix(in srgb, var(--taupe) 45%, var(--paper)) 100%);
+  border: 1px solid color-mix(in srgb, var(--white) 95%, transparent);
+  box-shadow: inset 0 1px 0 var(--white), inset 0 -1px 0 color-mix(in srgb, var(--antique) 12%, transparent), var(--elev-tile);
 }
 /* Glossy highlight over photo cards */
 .sheen {
@@ -270,8 +292,8 @@ select.field {
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0) 36%);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  background: linear-gradient(155deg, color-mix(in srgb, var(--white) 26%, transparent) 0%, transparent 36%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--white) 16%, transparent);
 }
 /* Short champagne bar under titles */
 .accent-rule {
@@ -281,29 +303,62 @@ select.field {
   border-radius: 999px;
   background: linear-gradient(90deg, var(--champagne-hi), var(--champagne) 50%, var(--antique));
 }
-/* Soft lifted shadow for rounded panels */
-.shadow-soft {
-  box-shadow: 0 30px 60px -36px rgba(33, 26, 22, 0.45);
+
+/* ───────── Photo scrims: text on photos always sits on one of these ───────── */
+@utility scrim-top {
+  background: linear-gradient(to bottom, rgb(var(--espresso-rgb) / var(--scrim-header)), transparent);
 }
-/* Pill text field for dark panels */
-.field-pill {
-  width: 100%;
-  min-height: 3rem;
-  padding: 0 1.25rem;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  background: rgba(255, 255, 255, 0.94);
-  color: var(--ink);
-  font-size: 0.95rem;
-  outline: none;
-  box-shadow: inset 0 1px 2px rgba(33, 26, 22, 0.08);
+@utility scrim-left {
+  background: linear-gradient(
+    to right,
+    rgb(var(--espresso-rgb) / var(--scrim-text)) 0%,
+    rgb(var(--espresso-rgb) / calc(var(--scrim-text) * 0.75)) 42%,
+    transparent 75%
+  );
 }
-.field-pill::placeholder {
-  color: var(--stone);
+@utility scrim-bottom {
+  background: linear-gradient(
+    to top,
+    rgb(var(--espresso-rgb) / var(--scrim-text)) 0%,
+    rgb(var(--espresso-rgb) / calc(var(--scrim-text) * 0.8)) 45%,
+    rgb(var(--espresso-rgb) / calc(var(--scrim-text) * 0.45)) 100%
+  );
 }
-.field-pill:focus {
-  border-color: var(--champagne);
-  box-shadow: 0 0 0 3px rgba(199, 173, 140, 0.45);
+/* Photo on the left fading into a solid espresso panel on the right (newsletter) */
+@utility scrim-panel {
+  background: linear-gradient(
+    to right,
+    transparent 10%,
+    rgb(var(--espresso-rgb) / var(--scrim-text)) 48%,
+    var(--espresso) 72%
+  );
+}
+@utility scrim-wash {
+  background: rgb(var(--espresso-rgb) / var(--scrim-wash));
+}
+/* White text on photos: a soft shadow for edge legibility (the scrim does the real work) */
+@utility on-photo {
+  color: var(--white);
+  text-shadow: 0 1px 2px rgb(var(--espresso-rgb) / 0.25), 0 2px 18px rgb(var(--espresso-rgb) / 0.3);
+}
+
+/* Photo placeholder tones (Frame), derived from the palette */
+.tone-0 {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--taupe) 55%, var(--ivory)), var(--taupe));
+}
+.tone-1 {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--taupe) 65%, var(--ivory)), color-mix(in srgb, var(--taupe) 70%, var(--champagne)));
+}
+.tone-2 {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--taupe) 75%, var(--ivory)), color-mix(in srgb, var(--champagne) 55%, var(--taupe)));
+}
+.tone-3 {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--taupe) 40%, var(--ivory)), color-mix(in srgb, var(--taupe) 90%, var(--ivory)));
+}
+
+/* Studio background */
+.bg-studio {
+  background: radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--white) 60%, var(--paper)) 0%, var(--ivory) 45%, color-mix(in srgb, var(--taupe) 45%, var(--ivory)) 100%);
 }
 
 /* Subtle film grain over the page */
@@ -322,6 +377,18 @@ select.field {
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* Glass relies on blur; when people ask for less transparency, make it solid. */
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background: var(--paper);
+    backdrop-filter: none;
+  }
+  .glass-dark {
+    background: var(--espresso);
+    backdrop-filter: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

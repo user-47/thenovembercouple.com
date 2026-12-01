@@ -12,6 +12,8 @@ import {
   gloss,
   ink,
   measureLines,
+  shade,
+  SCRIM,
   onLight,
   snapshot,
   stack,
@@ -111,7 +113,7 @@ export function renderText(ctx: CanvasRenderingContext2D, f: Format, d: TextDraf
         h: insetH,
         draw: (y) => {
           ctx.save();
-          ctx.shadowColor = "rgba(0,0,0,0.3)";
+          ctx.shadowColor = shade(0.4);
           ctx.shadowBlur = 40 * k;
           ctx.shadowOffsetY = 14 * k;
           ctx.beginPath();
@@ -177,8 +179,8 @@ export function renderPhoto(ctx: CanvasRenderingContext2D, f: Format, d: PhotoDr
   const hasText = d.label.trim() || d.caption.trim();
   if (hasText) {
     const g = ctx.createLinearGradient(0, H, 0, H * 0.45);
-    g.addColorStop(0, "rgba(33,26,22,0.85)");
-    g.addColorStop(1, "rgba(33,26,22,0)");
+    g.addColorStop(0, shade(SCRIM.behindText));
+    g.addColorStop(1, shade(0));
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
   }

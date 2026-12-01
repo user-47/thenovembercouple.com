@@ -96,7 +96,7 @@ export function renderGiveaway(ctx: CanvasRenderingContext2D, f: Format, d: Give
         h: panelH,
         draw: (y) => {
           glass(ctx, pad, y, maxW, panelH, 36 * k, tone, backdrop);
-          drawLines(ctx, label, pad + 40 * k, y + 40 * k, light ? COLORS.bronze : COLORS.champagne);
+          drawLines(ctx, label, pad + 40 * k, y + 40 * k, light ? COLORS.bronze : COLORS.champagneHi);
           let cy = y + 40 * k + label.size + 28 * k;
           stepLines.forEach((l, i) => {
             const cx = pad + 40 * k;

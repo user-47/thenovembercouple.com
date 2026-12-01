@@ -1,7 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { loadAssets, type Assets } from "@/lib/studio/draw";
+import { checkContrast, loadAssets, type Assets, type ContrastIssue } from "@/lib/studio/draw";
+
+/** Turns measured contrast problems into one or two plain-language warnings. */
+export function contrastWarnings(issues: ContrastIssue[]): string[] {
+  return issues
+    .sort((a, b) => a.ratio - b.ratio)
+    .slice(0, 2)
+    .map((i) => `Hard to read: “${i.text}” is ${i.ratio}:1 against what's behind it (needs ${i.need}:1). Add shade, darken or move the photo, or switch background.`);
+}
 import {
   FEED_SIZE,
   FORMATS,
@@ -163,7 +171,8 @@ export function Workspace({
         if (cancelled || !c) return;
         const ctx = c.getContext("2d")!;
         ctx.clearRect(0, 0, f.w, f.h);
-        setWarnings(render(ctx, f, a));
+        const { result, issues } = checkContrast(() => render(ctx, f, a));
+        setWarnings([...result, ...contrastWarnings(issues)]);
         const t = tinyRef.current;
         if (t) {
           const dpr = window.devicePixelRatio || 1;
@@ -269,7 +278,7 @@ export function Workspace({
               <div
                 key={z.label}
                 aria-hidden
-                className="pointer-events-none absolute flex items-center justify-center border border-dashed border-white/80 bg-[repeating-linear-gradient(45deg,rgba(255,255,255,0.18)_0_6px,transparent_6px_12px)] text-[0.62rem] font-medium uppercase tracking-wider text-white"
+                className="pointer-events-none absolute flex items-center justify-center border border-dashed border-white/80 bg-espresso/55 text-[0.62rem] font-medium uppercase tracking-wider text-white"
                 style={{
                   left: `${z.x * 100}%`,
                   top: `${z.y * 100}%`,
@@ -345,7 +354,7 @@ export function Workspace({
                   type="checkbox"
                   checked={safe}
                   onChange={(e) => setSafe(e.target.checked)}
-                  className="accent-[#a98d6b]"
+                  className="accent-champagne-lo"
                 />
                 Show app overlays
               </label>

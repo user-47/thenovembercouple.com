@@ -89,7 +89,7 @@ export function CarouselStudio() {
             <>
               <div className="flex items-center justify-between px-1 pt-2">
                 <p className="display text-lg">
-                  Slide {i + 1} <span className="text-ink/50">· {KIND_LABEL[s.kind]}</span>
+                  Slide {i + 1} <span className="text-ink/70">· {KIND_LABEL[s.kind]}</span>
                 </p>
               </div>
               <SlideEditor key={s.id} slide={s} theme={c.theme} patch={patch} />
@@ -221,7 +221,7 @@ function SlideStrip({
               onClick={() => setAdding((v) => !v)}
               aria-expanded={adding}
               style={{ width: thumbW, aspectRatio: `${f.w} / ${f.h}` }}
-              className="grid place-items-center rounded-lg border-2 border-dashed border-ink/20 text-2xl text-ink/50 hover:border-champagne hover:text-ink"
+              className="grid place-items-center rounded-lg border-2 border-dashed border-ink/20 text-2xl text-ink/70 hover:border-champagne hover:text-ink"
               aria-label="Add a slide"
             >
               +

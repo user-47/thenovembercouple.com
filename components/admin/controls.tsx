@@ -6,7 +6,7 @@ import { useId } from "react";
 
 export function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <fieldset className="space-y-4 rounded-2xl border border-white/80 bg-white/60 p-5 shadow-[0_10px_30px_-24px_rgba(33,26,22,0.5)]">
+    <fieldset className="space-y-4 rounded-2xl border border-white/80 bg-white/60 p-5 shadow-card">
       <legend className="sr-only">{title}</legend>
       <p aria-hidden className="eyebrow text-[0.62rem] text-bronze">
         {title}
@@ -26,7 +26,7 @@ function Label({ htmlFor, label, hint }: { htmlFor: string; label: string; hint?
 }
 
 const inputCls =
-  "w-full rounded-xl border border-rule bg-white px-3.5 py-2.5 text-[0.92rem] text-ink outline-none transition-shadow placeholder:text-stone/70 focus:border-champagne focus:shadow-[0_0_0_3px_rgba(199,173,140,0.35)]";
+  "w-full rounded-xl border border-rule bg-white px-3.5 py-2.5 text-[0.92rem] text-ink outline-none transition-shadow placeholder:text-stone focus:border-champagne focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--champagne)_40%,transparent)]";
 
 export function TextField({ label, value, onChange, hint, placeholder, max }: { label: string; value: string; onChange: (v: string) => void; hint?: string; placeholder?: string; max?: number }) {
   const id = useId();
@@ -71,7 +71,7 @@ export function Segmented<T extends string>({ label, value, options, onChange }:
             aria-checked={value === o.value}
             onClick={() => onChange(o.value)}
             className={`flex-1 whitespace-nowrap rounded-full px-3 py-1.5 text-[0.8rem] font-medium transition-all ${
-              value === o.value ? "bg-white text-ink shadow-[0_2px_8px_-2px_rgba(33,26,22,0.25)]" : "text-ink/65 hover:text-ink"
+              value === o.value ? "bg-white text-ink shadow-tile" : "text-ink/75 hover:text-ink"
             }`}
           >
             {o.label}
@@ -96,7 +96,7 @@ export function Toggle({ label, checked, onChange, hint }: { label: string; chec
         role="switch"
         aria-checked={checked}
         onClick={() => onChange(!checked)}
-        className={`relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition-colors ${checked ? "bg-[linear-gradient(180deg,#ecdcc2,#c7ad8c_55%,#a98d6b)]" : "bg-taupe"}`}
+        className={`relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition-colors ${checked ? "bg-[image:var(--gloss)]" : "bg-taupe"}`}
       >
         <span className={`absolute left-0 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${checked ? "translate-x-[22px]" : "translate-x-0.5"}`} />
       </button>
@@ -109,7 +109,7 @@ export function Range({ label, value, min, max, step, onChange, format }: { labe
   return (
     <div className="space-y-1.5">
       <Label htmlFor={id} label={label} hint={format ? format(value) : String(value)} />
-      <input id={id} type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} className="w-full accent-[#a98d6b]" />
+      <input id={id} type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} className="w-full accent-champagne-lo" />
     </div>
   );
 }
@@ -123,7 +123,7 @@ export function ListField({ label, items, onChange, max, placeholder }: { label:
         <div key={i} className="flex items-center gap-2">
           <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-taupe/60 text-[0.72rem] font-semibold">{i + 1}</span>
           <input aria-label={`${label} ${i + 1}`} className={inputCls} value={item} placeholder={placeholder} onChange={(e) => onChange(items.map((v, j) => (j === i ? e.target.value : v)))} />
-          <button type="button" aria-label={`Remove ${label.toLowerCase()} ${i + 1}`} onClick={() => onChange(items.filter((_, j) => j !== i))} className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-ink/50 hover:bg-taupe/50 hover:text-ink">
+          <button type="button" aria-label={`Remove ${label.toLowerCase()} ${i + 1}`} onClick={() => onChange(items.filter((_, j) => j !== i))} className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-ink/70 hover:bg-taupe/50 hover:text-ink">
             ×
           </button>
         </div>

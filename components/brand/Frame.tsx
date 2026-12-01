@@ -1,12 +1,8 @@
 import Image from "next/image";
 import { Icon } from "@/components/ui/Icon";
 
-const tones = [
-  "from-[#e6dccd] to-[#d3c2ab]",
-  "from-[#e2d6c5] to-[#cdb99d]",
-  "from-[#ddd0bd] to-[#c7b195]",
-  "from-[#e8dfd2] to-[#d6c6b0]",
-];
+/** Placeholder backgrounds — .tone-0…3 in globals.css, derived from the palette. */
+const tones = ["tone-0", "tone-1", "tone-2", "tone-3"];
 
 /**
  * Photo frame. Shows the real photo when `src` is set; until then, a clearly labelled
@@ -57,10 +53,10 @@ export function Frame({
         <div
           role="img"
           aria-label={`Photo placeholder: ${alt}`}
-          className={`absolute inset-0 bg-gradient-to-br ${tones[seed % tones.length]}`}
+          className={`absolute inset-0 ${tones[seed % tones.length]}`}
         >
           {!bare && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-ink/45">
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-ink/70">
               <Icon name="image" className="h-7 w-7" strokeWidth={1.1} />
               {!quiet && (
                 <>
@@ -68,12 +64,12 @@ export function Frame({
                     Photo placeholder
                   </span>
                   {label && (
-                    <span className="max-w-[80%] text-balance text-center text-xs text-ink/55">
+                    <span className="max-w-[80%] text-balance text-center text-xs text-ink/70">
                       {label}
                     </span>
                   )}
                   {sublabel && (
-                    <span className="text-[0.7rem] text-ink/45">
+                    <span className="text-[0.7rem] text-ink/70">
                       {sublabel}
                     </span>
                   )}

@@ -8,7 +8,7 @@ export function Footer() {
   return (
     <>
       <NewsletterSection />
-      <footer className="mt-16 rounded-t-[2rem] bg-espresso text-linen md:mt-20">
+      <footer className="mt-16 rounded-t-panel bg-espresso text-linen md:mt-20">
         <div className="mx-auto flex max-w-7xl flex-col gap-8 px-5 py-10 sm:px-8 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-col gap-7 sm:flex-row sm:items-center sm:gap-10">
             <Link href="/" aria-label={`${site.name} — home`} className="shrink-0">
@@ -49,7 +49,7 @@ export function Footer() {
         </div>
 
         <div className="border-t border-linen/10">
-          <div className="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-6 text-xs text-linen/55 sm:flex-row sm:justify-between sm:px-8">
+          <div className="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-6 text-xs text-linen/75 sm:flex-row sm:justify-between sm:px-8">
             <span>
               © {new Date().getFullYear()} The November Couple ·{" "}
               <a href={`mailto:${site.contactEmail}`} className="hover:text-linen">
