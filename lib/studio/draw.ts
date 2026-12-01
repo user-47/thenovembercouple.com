@@ -335,7 +335,7 @@ export interface Block {
   draw: (y: number) => void;
 }
 
-export function stack(items: (Block | false | null | undefined)[], gap: number) {
+export function stack(items: (Block | false | null | undefined | "" | 0)[], gap: number) {
   const blocks = items.filter((b): b is Block => Boolean(b) && (b as Block).h > 0);
   const h = blocks.reduce((t, b) => t + b.h, 0) + gap * Math.max(0, blocks.length - 1);
   return {

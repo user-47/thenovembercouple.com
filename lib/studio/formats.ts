@@ -5,6 +5,8 @@ export interface Format {
   label: string;
   w: number;
   h: number;
+  /** Space kept free at the bottom for carousel slide numbers. */
+  insetBottom?: number;
 }
 
 export const FORMATS: Record<FormatId, Format> = {
@@ -26,9 +28,10 @@ export const SAFE_ZONES: Partial<Record<FormatId, { x: number; y: number; w: num
 
 /** Vertical space templates should keep text inside, in pixels. */
 export function safeBand(f: Format) {
-  if (f.id === "story") return { top: 260, bottom: f.h - 360 };
+  const inset = f.insetBottom ?? 0;
+  if (f.id === "story") return { top: 260, bottom: f.h - 360 - inset };
   const pad = Math.round(Math.min(f.w, f.h) * 0.075);
-  return { top: pad, bottom: f.h - pad };
+  return { top: pad, bottom: f.h - pad - inset };
 }
 
 /** Size of the "tiny preview" — how big it really appears in a feed. */

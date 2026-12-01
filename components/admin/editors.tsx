@@ -1,0 +1,201 @@
+"use client";
+
+import { DateField, ListField, Range, Section, Segmented, TextArea, TextField, Toggle } from "@/components/admin/controls";
+import { PhotoPicker } from "@/components/admin/PhotoPicker";
+import type { Photo, Theme } from "@/lib/studio/draw";
+import { PLATFORM_LINE, SKILL_LINE, type GiveawayDraft } from "@/lib/studio/templates/giveaway";
+import { VARIANT_EYEBROW, type QuestionDraft, type QuestionVariant } from "@/lib/studio/templates/question";
+import type { EndDraft, PhotoDraft, TextDraft } from "@/lib/studio/templates/slides";
+import type { ThumbnailDraft } from "@/lib/studio/templates/thumbnail";
+
+/** The editing panels for each design, shared by the single-card tools and the carousel builder. */
+
+type Editor<T> = { d: T; update: (patch: Partial<T>) => void };
+/** When set (inside a carousel), the carousel's theme applies and the per-card theme control is hidden. */
+type Themed = { theme?: Theme };
+
+const clamp = (v: number) => Math.min(1, Math.max(0, v));
+/** Dragging right moves the photo right, which means a smaller focal x. */
+export const nudge = (p: Photo | null, dx: number, dy: number): Photo | null => (p ? { ...p, x: clamp(p.x - dx * 1.6), y: clamp(p.y - dy * 1.6) } : p);
+
+export const THEMES: { value: Theme; label: string }[] = [
+  { value: "photo", label: "Photo" },
+  { value: "espresso", label: "Espresso" },
+  { value: "ivory", label: "Ivory" },
+];
+
+export function ThumbnailEditor({ d, update }: Editor<ThumbnailDraft>) {
+  return (
+    <>
+      <Section title="Photo">
+        <PhotoPicker label="Background photo" value={d.photo} onChange={(photo) => update({ photo })} />
+      </Section>
+      <Section title="Text">
+        <TextField label="Label chip" value={d.eyebrow} onChange={(eyebrow) => update({ eyebrow })} placeholder="e.g. Japan" max={24} />
+        <TextField label="Title" value={d.title} onChange={(title) => update({ title })} max={60} />
+        <TextField label="Subtitle" value={d.subtitle} onChange={(subtitle) => update({ subtitle })} max={70} hint="optional" />
+      </Section>
+      <Section title="Layout">
+        <Segmented
+          label="Text position"
+          value={d.layout}
+          onChange={(layout) => update({ layout })}
+          options={[
+            { value: "left", label: "Left" },
+            { value: "bottom", label: "Bottom" },
+            { value: "split", label: "Split panel" },
+          ]}
+        />
+        {d.layout === "split" && (
+          <Segmented
+            label="Panel colour"
+            value={d.panel}
+            onChange={(panel) => update({ panel })}
+            options={[
+              { value: "espresso", label: "Espresso" },
+              { value: "ivory", label: "Ivory" },
+            ]}
+          />
+        )}
+        {d.layout !== "split" && <Range label="Shade behind text" value={d.shade} min={0.3} max={1} step={0.01} onChange={(shade) => update({ shade })} format={(v) => `${Math.round(v * 100)}%`} />}
+        <Toggle label="Champagne accent line" checked={d.accent} onChange={(accent) => update({ accent })} />
+        <Toggle label="TNC emblem" checked={d.emblem} onChange={(emblem) => update({ emblem })} />
+      </Section>
+    </>
+  );
+}
+
+function BackgroundSection({ d, update, theme }: Editor<{ theme: Theme; photo: Photo | null }> & Themed) {
+  const t = theme ?? d.theme;
+  if (theme && t !== "photo") return null;
+  return (
+    <Section title="Look">
+      {!theme && <Segmented label="Background" value={d.theme} onChange={(v) => update({ theme: v })} options={THEMES} />}
+      {t === "photo" && <PhotoPicker label={theme ? "Background photo (leave empty to reuse the carousel's first photo)" : "Background photo"} value={d.photo} onChange={(photo) => update({ photo })} allowNone={Boolean(theme)} />}
+    </Section>
+  );
+}
+
+export function GiveawayEditor({ d, update, theme }: Editor<GiveawayDraft> & Themed) {
+  return (
+    <>
+      <BackgroundSection d={d} update={update} theme={theme} />
+      <Section title="Prize">
+        <TextField label="Headline" value={d.headline} onChange={(headline) => update({ headline })} max={20} />
+        <TextField label="Prize" value={d.prize} onChange={(prize) => update({ prize })} max={70} />
+        <TextArea label="Details" value={d.details} onChange={(details) => update({ details })} rows={2} hint="optional" />
+      </Section>
+      <Section title="How to enter">
+        <ListField label="Step" items={d.steps} onChange={(steps) => update({ steps })} max={4} />
+      </Section>
+      <Section title="Dates & rules">
+        <div className="grid grid-cols-2 gap-3">
+          <DateField label="Ends" value={d.deadline} onChange={(deadline) => update({ deadline })} />
+          <TextField label="Time" value={d.deadlineNote} onChange={(deadlineNote) => update({ deadlineNote })} />
+        </div>
+        <TextField label="Who can enter" value={d.eligibility} onChange={(eligibility) => update({ eligibility })} />
+        <TextField label="Rules link" value={d.rules} onChange={(rules) => update({ rules })} />
+        <Toggle label="Skill-testing question" hint={`Usually required for Canadian giveaways. Adds: “${SKILL_LINE}”`} checked={d.skillTesting} onChange={(skillTesting) => update({ skillTesting })} />
+        <Toggle label="Instagram release line" hint={`Required by Instagram. Adds: “${PLATFORM_LINE}”`} checked={d.platformLine} onChange={(platformLine) => update({ platformLine })} />
+      </Section>
+      <Section title="Partnership">
+        <TextField label="Partner name" value={d.partner} onChange={(partner) => update({ partner })} hint="only if real" />
+        <Toggle label="Paid or gifted partnership (#ad)" checked={d.partnered} onChange={(partnered) => update({ partnered })} />
+      </Section>
+      <p className="px-1 text-[0.72rem] leading-relaxed text-stone">
+        Not legal advice. Contest rules differ by province (Quebec has extra requirements); check the full rules with a lawyer before your first giveaway.
+      </p>
+    </>
+  );
+}
+
+export function QuestionEditor({ d, update, theme, inCarousel = false }: Editor<QuestionDraft> & Themed & { inCarousel?: boolean }) {
+  const setVariant = (variant: QuestionVariant) => update({ variant, eyebrow: VARIANT_EYEBROW[variant] });
+  return (
+    <>
+      <Section title="Card type">
+        <Segmented
+          label="Type"
+          value={d.variant}
+          onChange={setVariant}
+          options={[
+            { value: "ask", label: "Ask us" },
+            { value: "thisorthat", label: "This or that" },
+            { value: "poll", label: "Poll" },
+            { value: "answer", label: "Answer" },
+          ]}
+        />
+        {!theme && <Segmented label="Background" value={d.theme} onChange={(v) => update({ theme: v })} options={THEMES} />}
+        {(theme ?? d.theme) === "photo" && <PhotoPicker label="Background photo" value={d.photo} onChange={(photo) => update({ photo })} />}
+      </Section>
+      <Section title="Words">
+        <TextField label={d.variant === "answer" ? "Label" : "Headline"} value={d.eyebrow} onChange={(eyebrow) => update({ eyebrow })} max={28} />
+        <TextArea label="Question" value={d.question} onChange={(question) => update({ question })} rows={2} hint={d.variant === "thisorthat" ? "optional" : undefined} />
+        {d.variant === "answer" && (
+          <>
+            <TextArea label="Our answer" value={d.answer} onChange={(answer) => update({ answer })} rows={6} />
+            {!inCarousel && <TextField label="Slide number" value={d.slide} onChange={(slide) => update({ slide })} placeholder="e.g. 2/6" max={6} hint="optional" />}
+          </>
+        )}
+        {d.variant === "poll" && <ListField label="Option" items={d.options} onChange={(options) => update({ options })} max={4} />}
+        {d.variant === "thisorthat" && (
+          <div className="grid grid-cols-2 gap-3">
+            <TextField label="Option A" value={d.options[0] ?? ""} onChange={(v) => update({ options: [v, d.options[1] ?? ""] })} max={24} />
+            <TextField label="Option B" value={d.options[1] ?? ""} onChange={(v) => update({ options: [d.options[0] ?? "", v] })} max={24} />
+          </div>
+        )}
+        {!inCarousel && <TextField label="Footer" value={d.footer} onChange={(footer) => update({ footer })} />}
+      </Section>
+      {d.variant === "thisorthat" && (
+        <Section title="Option photos">
+          <PhotoPicker label="Option A" value={d.photoA} onChange={(photoA) => update({ photoA })} allowNone />
+          <PhotoPicker label="Option B" value={d.photoB} onChange={(photoB) => update({ photoB })} allowNone />
+        </Section>
+      )}
+    </>
+  );
+}
+
+export function TextEditor({ d, update, theme }: Editor<TextDraft> & Themed) {
+  return (
+    <>
+      <BackgroundSection d={d} update={update} theme={theme} />
+      <Section title="Words">
+        <TextField label="Label chip" value={d.eyebrow} onChange={(eyebrow) => update({ eyebrow })} placeholder="e.g. Tip 01" max={24} />
+        <TextField label="Headline" value={d.heading} onChange={(heading) => update({ heading })} max={80} />
+        <TextArea label="Text" value={d.body} onChange={(body) => update({ body })} rows={6} hint="start a line with - for a bullet" />
+      </Section>
+      <Section title="Photo in the slide">
+        <PhotoPicker label="Optional photo above the text" value={d.inset} onChange={(inset) => update({ inset })} allowNone />
+      </Section>
+    </>
+  );
+}
+
+export function PhotoSlideEditor({ d, update }: Editor<PhotoDraft>) {
+  return (
+    <>
+      <Section title="Photo">
+        <PhotoPicker label="Photo" value={d.photo} onChange={(photo) => update({ photo })} />
+      </Section>
+      <Section title="Words">
+        <TextField label="Place or label" value={d.label} onChange={(label) => update({ label })} max={30} hint="optional" />
+        <TextArea label="Caption" value={d.caption} onChange={(caption) => update({ caption })} rows={2} hint="optional" />
+        <Toggle label="TNC emblem" checked={d.emblem} onChange={(emblem) => update({ emblem })} />
+      </Section>
+    </>
+  );
+}
+
+export function EndEditor({ d, update, theme }: Editor<EndDraft> & Themed) {
+  return (
+    <>
+      <BackgroundSection d={d} update={update} theme={theme} />
+      <Section title="Words">
+        <TextField label="Headline" value={d.headline} onChange={(headline) => update({ headline })} max={40} />
+        <TextArea label="Message" value={d.body} onChange={(body) => update({ body })} rows={3} />
+        <TextField label="Button" value={d.cta} onChange={(cta) => update({ cta })} max={32} hint="optional" />
+      </Section>
+    </>
+  );
+}

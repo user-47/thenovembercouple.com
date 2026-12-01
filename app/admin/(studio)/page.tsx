@@ -6,6 +6,12 @@ export const metadata = { title: "Overview" };
 
 const TOOLS = [
   {
+    href: "/admin/carousel",
+    title: "Carousels",
+    body: "A whole Instagram carousel — cover, tips, Q&A, giveaway, end slide — numbered and downloaded in one go.",
+    image: "/images/library/img-1421.jpg",
+  },
+  {
     href: "/admin/thumbnails",
     title: "Thumbnails",
     body: "Photo + title + emblem, exported for YouTube, Instagram, Stories and Pinterest from one design.",
@@ -31,7 +37,7 @@ export default function Overview() {
       <h1 className="display text-3xl md:text-4xl">Welcome back</h1>
       <p className="mt-2 max-w-xl text-ink/70">Make on-brand graphics in minutes. Everything exports as a PNG at the exact size each platform wants.</p>
 
-      <ul className="mt-10 grid gap-5 md:grid-cols-3">
+      <ul className="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
         {TOOLS.map((t) => (
           <li key={t.href}>
             <Link href={t.href} className="sheen group relative block overflow-hidden rounded-[1.5rem] bg-espresso text-white shadow-soft">

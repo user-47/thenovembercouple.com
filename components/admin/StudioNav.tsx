@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 
 export const STUDIO_NAV = [
   { href: "/admin", label: "Overview" },
+  { href: "/admin/carousel", label: "Carousels" },
   { href: "/admin/thumbnails", label: "Thumbnails" },
   { href: "/admin/giveaway", label: "Giveaway cards" },
   { href: "/admin/questions", label: "Question cards" },
