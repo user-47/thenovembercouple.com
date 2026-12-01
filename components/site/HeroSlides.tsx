@@ -21,7 +21,13 @@ export interface HeroSlide {
 export function HeroSlides({ slides, interval = 7000, label, children }: { slides: HeroSlide[]; interval?: number; label: string; children: React.ReactNode }) {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
-  const [hold, setHold] = useState(false); // hover / focus / hidden tab
+  // Each reason to pause is tracked on its own, so one ending doesn't cancel another.
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false); // keyboard focus only; mouse clicks don't freeze it
+  const [hidden, setHidden] = useState(false);
+  // The first photo renders zoomed-in, then eases out once mounted, like every photo after it.
+  const [mounted, setMounted] = useState(false);
+  const hold = hovered || focused || hidden;
   const touch = useRef<number | null>(null);
   const count = slides.length;
 
@@ -29,7 +35,8 @@ export function HeroSlides({ slides, interval = 7000, label, children }: { slide
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setPlaying(false);
-    const onVisibility = () => setHold(document.hidden);
+    requestAnimationFrame(() => setMounted(true));
+    const onVisibility = () => setHidden(document.hidden);
     document.addEventListener("visibilitychange", onVisibility);
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, []);
@@ -47,10 +54,10 @@ export function HeroSlides({ slides, interval = 7000, label, children }: { slide
       className="relative isolate overflow-hidden rounded-b-panel bg-espresso lg:rounded-b-hero"
       aria-roledescription={count > 1 ? "carousel" : undefined}
       aria-label={label}
-      onMouseEnter={() => setHold(true)}
-      onMouseLeave={() => setHold(false)}
-      onFocus={() => setHold(true)}
-      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setHold(false)}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={(e) => setFocused(e.target.matches(":focus-visible"))}
+      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setFocused(false)}
       onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
       onTouchEnd={(e) => {
         if (touch.current === null) return;
@@ -76,7 +83,7 @@ export function HeroSlides({ slides, interval = 7000, label, children }: { slide
               fill
               priority={i === 0}
               sizes="100vw"
-              className={`object-cover transition-transform ease-out motion-reduce:transition-none ${i === index ? "scale-100 duration-[8000ms]" : "scale-[1.06] delay-[1300ms] duration-0"}`}
+              className={`object-cover transition-transform ease-out motion-reduce:transition-none ${i === index && mounted ? "scale-100 duration-[8000ms]" : "scale-[1.06] delay-[1300ms] duration-0"}`}
               style={{ objectPosition: s.position }}
             />
           </div>
