@@ -12,7 +12,7 @@ export async function POST(req: Request) {
   if (parsed.data.website) return NextResponse.json({ ok: true });
 
   const supabase = db();
-  if (!supabase) return NextResponse.json({ error: "Sign-ups open soon — follow us on Instagram in the meantime." }, { status: 503 });
+  if (!supabase) return NextResponse.json({ error: "Sign-ups open soon. Follow us on Instagram in the meantime." }, { status: 503 });
 
   const { email } = parsed.data;
   const { data: existing } = await supabase.from("subscribers").select("*").eq("email", email).maybeSingle();

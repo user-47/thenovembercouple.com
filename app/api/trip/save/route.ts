@@ -32,7 +32,7 @@ export async function POST(req: Request) {
   const supabase = db();
   if (!supabase) {
     return NextResponse.json(
-      { error: "Saving isn't switched on yet — your plan is stored on this device, and the calendar download works now." },
+      { error: "Saving isn't switched on yet. Your plan is stored on this device, and the calendar download works now." },
       { status: 503 },
     );
   }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { site } from "@/content/site";
 import { Frame } from "@/components/brand/Frame";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
@@ -8,7 +9,7 @@ import { formatYmd } from "@/lib/dates";
 
 export const metadata: Metadata = {
   title: "Our Trips",
-  description: "Every trip we've taken as a family — with planners that tell you exactly what to book and when.",
+  description: "Our family trips, each with a day-by-day plan and a planner that tells you exactly what to book and when.",
 };
 
 export default function TripsPage() {
@@ -17,12 +18,8 @@ export default function TripsPage() {
     <div className="mx-auto max-w-7xl px-5 pt-16 sm:px-8 sm:pt-24">
       <SectionHeading
         eyebrow="Our trips"
-        title={
-          <>
-            Plan it the way <em className="bronze-text">we did</em>
-          </>
-        }
-        intro="Each trip comes with our day-by-day itinerary and a planner that works out exactly when every ticket goes on sale — then reminds you."
+        title="Where we've been, and how to do it too"
+        intro="Each trip has our day-by-day plan and a planner that shows when every ticket goes on sale, then reminds you."
       />
       <div className="mt-16 grid gap-10 md:grid-cols-2">
         {all.map(({ destination: d, itinerary, activities }, i) => (
@@ -48,16 +45,22 @@ export default function TripsPage() {
                     {itinerary.days.length} days · {activities.length} experiences
                   </p>
                 </div>
-                <span className="eyebrow link-underline mt-8 shrink-0">{d.status === "live" ? "Plan →" : "Soon"}</span>
+                <span className="eyebrow link-underline mt-8 shrink-0">{d.status === "live" ? "See the trip →" : "Coming soon"}</span>
               </div>
             </Link>
           </Reveal>
         ))}
         <Reveal delay={0.2}>
           <div className="flex aspect-[4/5] flex-col items-center justify-center border border-dashed border-rule p-10 text-center sm:aspect-[5/6]">
-            <p className="eyebrow text-stone">Next November</p>
-            <p className="display mt-4 text-4xl">Where should we go?</p>
-            <p className="mt-4 max-w-xs text-sm text-espresso/80">Tell us on Instagram — the next planner might be yours.</p>
+            <p className="eyebrow text-stone">Next trip</p>
+            <p className="display mt-4 text-4xl">Where should we go next?</p>
+            <p className="mt-4 max-w-xs text-sm text-espresso/80">
+              Tell us on{" "}
+              <a href={site.instagram} target="_blank" rel="noopener noreferrer" className="underline decoration-bronze underline-offset-4">
+                Instagram
+              </a>
+              . Your idea might be our next planner.
+            </p>
           </div>
         </Reveal>
       </div>

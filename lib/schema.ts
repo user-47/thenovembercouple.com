@@ -83,7 +83,13 @@ export const destinationSchema = z.object({
   currencySymbol: z.string(),
   ourTrip: z.object({ start: isoDate, end: isoDate, label: z.string() }),
   coverImage: z.string().optional(),
+  /** Short, friendly title used on the homepage feature and the Travel hero. */
+  headline: z.string().optional(),
+  /** One or two sentences that sell the trip story. */
+  teaser: z.string().optional(),
   coverImageAlt: z.string().optional(),
+  /** Place name shown on the cover photo, e.g. "Kaminarimon, Tokyo". */
+  coverCaption: z.string().optional(),
   cities: z.array(z.string()),
   categories: z.array(z.string()),
   essentials: z

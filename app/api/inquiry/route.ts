@@ -43,7 +43,7 @@ export async function POST(req: Request) {
 
   const supabase = db();
   if (!supabase && !emailConfigured()) {
-    return NextResponse.json({ error: `Our form is being set up — please email us at ${site.contactEmail}.` }, { status: 503 });
+    return NextResponse.json({ error: `Our form is being set up. Please email us at ${site.contactEmail}.` }, { status: 503 });
   }
 
   const record = {
@@ -64,11 +64,11 @@ export async function POST(req: Request) {
   const base = siteUrl();
   await sendEmail({
     to: process.env.INQUIRY_TO_EMAIL ?? site.contactEmail,
-    subject: `Brand inquiry — ${f.company}`,
+    subject: `Brand inquiry: ${f.company}`,
     replyTo: f.email,
     react: InquiryNotification({ siteUrl: base, ...f, website: f.website || undefined }),
   });
-  await sendEmail({ to: f.email, subject: "Thank you — The November Couple", react: InquiryAutoReply({ siteUrl: base, name: f.name }) });
+  await sendEmail({ to: f.email, subject: "Thanks for getting in touch", react: InquiryAutoReply({ siteUrl: base, name: f.name }) });
 
   return NextResponse.json({ ok: true });
 }

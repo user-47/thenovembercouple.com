@@ -328,7 +328,7 @@ function ExportAll({ c }: { c: CarouselDraft }) {
     try {
       await navigator.share({ files, title: c.name });
     } catch (e) {
-      if ((e as Error).name !== "AbortError") setError("Couldn't open the share sheet — use Download all instead.");
+      if ((e as Error).name !== "AbortError") setError("Couldn't open the share sheet. Use Download all instead.");
     }
   }
 

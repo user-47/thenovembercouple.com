@@ -5,7 +5,7 @@ import { Arc } from "@/components/brand/Arc";
 export const metadata: Metadata = { title: "Subscription", robots: { index: false } };
 
 const copy = {
-  ok: ["You're in.", "Thank you for confirming — our next letter will find you."],
+  ok: ["You're in.", "Thanks for confirming. You'll hear from us soon."],
   unsubscribed: ["You've been unsubscribed.", "We're sorry to see you go. You won't receive any more emails from us."],
   invalid: ["That link has expired.", "It may have been used already. If you need help, just reply to any of our emails."],
 } as const;

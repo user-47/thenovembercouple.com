@@ -40,10 +40,10 @@ export function StatusPill({ w, risk }: { w: BookingWindow; risk: Activity["book
   const map: Record<BookingWindow["status"], { text: string; cls: string }> = {
     upcoming: { text: w.kind === "lottery" ? "Lottery opens soon" : "Opens soon", cls: "bg-paper text-espresso border border-rule" },
     open: {
-      text: w.kind === "recommended" ? "Book any time before" :w.kind === "lottery" ? "Lottery open" : hot ? "On sale — sells out fast" : "On sale now",
+      text: w.kind === "recommended" ? "Book any time before" :w.kind === "lottery" ? "Lottery open" : hot ? "On sale now, sells out fast" : "On sale now",
       cls: hot ? "bg-alert text-paper" : "bg-ok text-paper",
     },
-    closed: { text: "Lottery closed — check general sale", cls: "bg-stone text-paper" },
+    closed: { text: "Lottery closed. Check general sale", cls: "bg-stone text-paper" },
     late: { text: "Book ASAP", cls: "bg-alert text-paper" },
     "visit-passed": { text: "Date passed", cls: "bg-rule text-espresso" },
     walkin: { text: "No booking needed", cls: "bg-paper text-stone border border-rule" },

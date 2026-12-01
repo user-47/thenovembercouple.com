@@ -21,7 +21,7 @@ export function NewsletterForm({ tone = "light" }: { tone?: "light" | "onDark" }
     const json = await res?.json().catch(() => null);
     if (res?.ok) {
       setState("done");
-      setMessage("Almost there — check your inbox to confirm.");
+      setMessage("Almost there. Check your inbox to confirm.");
     } else {
       setState("error");
       setMessage(json?.error ?? "Something went wrong. Please try again.");
@@ -44,7 +44,7 @@ export function NewsletterForm({ tone = "light" }: { tone?: "light" | "onDark" }
         <input id={id} name="email" type="email" required placeholder="Your email address" className={dark ? "field-pill" : "field"} />
         <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
         <button className={`btn ${dark ? "btn-gloss min-h-12 px-8" : "btn-primary btn-sm"}`} disabled={state === "loading"}>
-          {state === "loading" ? "…" : dark ? "Subscribe" : "Join"}
+          {state === "loading" ? "…" : dark ? "Count me in" : "Join"}
         </button>
       </form>
       {state === "error" && (

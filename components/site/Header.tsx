@@ -18,7 +18,8 @@ export function Header() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
-  const onHero = pathname === "/";
+  // Pages that open with a full-bleed photo hero: the header floats transparently over it.
+  const onHero = pathname === "/" || pathname === "/travel";
   const overlay = onHero && !scrolled && !open;
 
   useEffect(() => setOpen(false), [pathname]);
@@ -44,7 +45,7 @@ export function Header() {
             overlay ? "h-20 border border-transparent text-white lg:h-24" : "glass h-16 text-ink"
           }`}
         >
-          <Link href="/" aria-label={`${site.name} — home`} className="shrink-0">
+          <Link href="/" aria-label={`${site.name}, home`} className="shrink-0">
             {overlay ? <Emblem size={76} tone="light" priority className="h-16 w-16 lg:h-[76px] lg:w-[76px]" /> : <Emblem size={42} variant="compact" priority />}
           </Link>
 

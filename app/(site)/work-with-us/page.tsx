@@ -9,7 +9,7 @@ import { formatYmd } from "@/lib/dates";
 
 export const metadata: Metadata = {
   title: "Work with us",
-  description: "Partner with The November Couple — family travel storytelling for hotels, destinations and lifestyle brands.",
+  description: "Work with The November Couple on travel, food, home and family stories, from trip planner features to home tours and our November birthday month.",
 };
 
 type CaseStudy = { brand: string; brief: string; deliverables: string; results: string };
@@ -27,12 +27,12 @@ export default function WorkWithUs() {
         <div className="relative mx-auto max-w-7xl px-5 pb-20 pt-16 sm:px-8 sm:pt-24">
           <p className="eyebrow text-stone">Work with us</p>
           <h1 className="display mt-6 max-w-4xl text-5xl sm:text-6xl md:text-7xl">
-            Stories people <em className="bronze-text">save</em>, plan &amp; book.
+            Let&rsquo;s create something <em className="bronze-text">together</em>.
           </h1>
           <p className="mt-8 max-w-2xl text-lg leading-relaxed text-espresso/85">{mediaKit.statement}</p>
           <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
             <a href="#inquire" className="btn btn-primary btn-lg">
-              Start a conversation
+              Tell us what you have in mind
             </a>
             {mediaKit.mediaKitPdf && (
               <a href={mediaKit.mediaKitPdf} className="text-link px-2 py-3 text-sm" download>
@@ -43,7 +43,7 @@ export default function WorkWithUs() {
         </div>
       </section>
 
-      {/* Stats — only the numbers we actually have */}
+      {/* Stats: only verified numbers are shown (none right now) */}
       {stats.length > 0 && (
         <section className="border-y border-rule bg-paper">
           <div className="mx-auto flex max-w-7xl flex-wrap justify-center px-5 sm:px-8">
@@ -64,7 +64,7 @@ export default function WorkWithUs() {
 
       {/* Services */}
       <section className="mx-auto max-w-7xl px-5 pt-28 sm:px-8">
-        <SectionHeading eyebrow="What we create" title="Ways to partner" />
+        <SectionHeading eyebrow="What we offer" title="Ways to work with us" />
         <div className="mt-14 grid gap-px bg-rule sm:grid-cols-2">
           {mediaKit.services.map((s, i) => (
             <Reveal key={s.title} delay={(i % 2) * 0.08} className="bg-linen p-8 sm:p-12">
@@ -74,7 +74,7 @@ export default function WorkWithUs() {
             </Reveal>
           ))}
         </div>
-        <p className="mt-6 text-sm text-stone">Rates on request — every partnership is tailored.</p>
+        <p className="mt-6 max-w-2xl text-sm leading-relaxed text-stone">{mediaKit.servicesNote}</p>
       </section>
 
       {/* Partners & case studies */}
@@ -115,10 +115,10 @@ export default function WorkWithUs() {
         <SectionHeading
           align="center"
           eyebrow="Inquiries"
-          title="Let's make something beautiful"
+          title="Tell us about your idea"
           intro={
             <>
-              Tell us a little about your brand and what you have in mind. Prefer email?{" "}
+              A few lines about your brand and what you&rsquo;re thinking is plenty. Prefer email?{" "}
               <a href={`mailto:${site.contactEmail}`} className="underline decoration-bronze underline-offset-4">
                 {site.contactEmail}
               </a>

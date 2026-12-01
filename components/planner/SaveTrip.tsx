@@ -37,7 +37,7 @@ export function SaveTrip({ destination, trip }: { destination: string; trip: Tri
       setMessage(
         json.confirmed
           ? "Saved. We've emailed you a link to your trip, and reminders are on."
-          : "Nearly done — confirm your email (check your inbox) to switch on reminders.",
+          : "Nearly done. Confirm your email (check your inbox) to switch on reminders.",
       );
     } else {
       setState("error");
@@ -77,7 +77,7 @@ export function SaveTrip({ destination, trip }: { destination: string; trip: Tri
             {state === "loading" ? "Saving…" : saved ? "Update saved trip" : "Save & remind me"}
           </button>
           <p className="text-[0.7rem] leading-relaxed text-stone">
-            Reminder emails only — unsubscribe in one click. See our <Link href="/privacy" className="underline">privacy policy</Link>.
+            Reminder emails only. Unsubscribe in one click. See our <Link href="/privacy" className="underline">privacy policy</Link>.
           </p>
           {state === "error" && (
             <p className="text-xs text-alert" role="alert">

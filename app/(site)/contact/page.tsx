@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Arc } from "@/components/brand/Arc";
 import { site } from "@/content/site";
 
-export const metadata: Metadata = { title: "Contact" };
+export const metadata: Metadata = { title: "Contact", description: "Get in touch with Olumide and Tosin of The November Couple, on Instagram, by email or through the brand partnership form." };
 
 export default function ContactPage() {
   return (
@@ -13,15 +13,15 @@ export default function ContactPage() {
       <Arc className="mx-auto mt-8" width={160} />
       <div className="mt-12 grid gap-10 sm:grid-cols-3">
         <div>
-          <p className="eyebrow text-[0.62rem] text-stone">Followers</p>
+          <p className="eyebrow text-[0.62rem] text-stone">Just saying hi</p>
           <a href={site.instagram} target="_blank" rel="noopener noreferrer" className="display link-underline mt-3 inline-block text-2xl">
-            DM on Instagram
+            Message us on Instagram
           </a>
         </div>
         <div>
           <p className="eyebrow text-[0.62rem] text-stone">Brands</p>
           <Link href="/work-with-us#inquire" className="display link-underline mt-3 inline-block text-2xl">
-            Partnership form
+            Tell us about your idea
           </Link>
         </div>
         <div>

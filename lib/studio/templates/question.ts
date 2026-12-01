@@ -92,7 +92,7 @@ export function renderQuestion(ctx: CanvasRenderingContext2D, f: Format, d: Ques
     const qh = ql.size * (1 + (ql.lines.length - 1) * 1.12);
     const fieldH = 84 * k;
     const cardH = 48 * k + qh + 36 * k + fieldH + 48 * k;
-    if (q.overflow) warnings.push("Question is too long — shorten it.");
+    if (q.overflow) warnings.push("Question is too long. Shorten it.");
     blocks.push(
       { h: headH, draw: (y) => drawLines(ctx, head, pad, y, headFill(y)) },
       {
@@ -115,7 +115,7 @@ export function renderQuestion(ctx: CanvasRenderingContext2D, f: Format, d: Ques
 
   if (d.variant === "poll") {
     const q = measureLines(ctx, d.question, { weight: 600, family: a.display, track: -0.015 }, 56 * k, maxW, 1.12, 3);
-    if (q.overflow) warnings.push("Question is too long — shorten it.");
+    if (q.overflow) warnings.push("Question is too long. Shorten it.");
     const opts = d.options.map((o) => o.trim()).filter(Boolean).slice(0, 4);
     if (opts.length < 2) warnings.push("Add at least two options.");
     const rowH = 104 * k;
@@ -216,8 +216,8 @@ export function renderQuestion(ctx: CanvasRenderingContext2D, f: Format, d: Ques
     const q = fit(ctx, d.question ? `“${d.question.replace(/^["“]|["”]$/g, "")}”` : " ", { weight: 600, family: a.display, track: -0.015, max: 62 * k, min: 38 * k, maxW, maxLines: 4 });
     const ql = { lines: q.lines, size: q.size, lineHeight: 1.12, style: { weight: 600, family: a.display, track: -0.015 } };
     const ans = measureLines(ctx, d.answer, { weight: 400, family: a.sans }, 34 * k, maxW, 1.45, f.id === "square" ? 8 : 12);
-    if (q.overflow) warnings.push("Question is too long — shorten it.");
-    if (ans.overflow) warnings.push("Answer is cut off — split it across two slides.");
+    if (q.overflow) warnings.push("Question is too long. Shorten it.");
+    if (ans.overflow) warnings.push("Answer is cut off. Split it across two slides.");
     if (!d.answer.trim()) warnings.push("Write your answer.");
     blocks.push(
       {

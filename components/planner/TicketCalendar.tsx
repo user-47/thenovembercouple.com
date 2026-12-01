@@ -81,7 +81,7 @@ export function TicketCalendar({ data, trip }: { data: PlannerData; trip: Trip }
   function downloadIcs() {
     const ics = buildIcs(
       upcoming.map((r) => r.cal),
-      `${d.name} — ticket dates`,
+      `${d.name}: ticket dates`,
     );
     const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -96,7 +96,7 @@ export function TicketCalendar({ data, trip }: { data: PlannerData; trip: Trip }
   if (trip.items.length === 0) {
     return (
       <Empty>
-        Add a few activities and we&rsquo;ll work out exactly when each ticket goes on sale — in {d.timezoneLabel} and your
+        Add a few activities and we&rsquo;ll work out exactly when each ticket goes on sale, in {d.timezoneLabel} and your
         own time zone.
       </Empty>
     );

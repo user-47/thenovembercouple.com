@@ -1,11 +1,23 @@
 {
-  "updated": "2026-11-27",
-  "statement": "We tell family travel stories with an editor's eye — the kind of trips people actually save, plan and book. Brands partner with us to reach parents who travel with intention.",
+  "updated": "2026-12-02",
+  "statement": "We love sharing places, products and experiences that fit naturally into our lives. If you're a brand in travel, food, home or lifestyle, we'd love to hear what you have in mind.",
   "stats": [
-    { "label": "Instagram followers", "value": "1,484" },
-    { "label": "Avg. monthly reach", "value": null },
-    { "label": "Avg. reel views", "value": null },
-    { "label": "Engagement rate", "value": null }
+    {
+      "label": "Instagram followers",
+      "value": null
+    },
+    {
+      "label": "Avg. monthly reach",
+      "value": null
+    },
+    {
+      "label": "Avg. reel views",
+      "value": null
+    },
+    {
+      "label": "Engagement rate",
+      "value": null
+    }
   ],
   "audience": {
     "topCountries": [],
@@ -13,12 +25,33 @@
     "gender": null
   },
   "services": [
-    { "title": "Reels & short-form video", "body": "Cinematic, story-led reels shot on location — designed to be saved and shared." },
-    { "title": "Stories & live coverage", "body": "Real-time, swipe-up storytelling across a stay, launch or experience." },
-    { "title": "Destination & hotel features", "body": "Dedicated stays and itineraries, with a permanent home on our trip planner." },
-    { "title": "UGC & photography", "body": "Editorial stills and video for your own channels, licensed to your needs." }
+    {
+      "title": "Trip planner features",
+      "body": "Your hotel, tour or attraction built into one of our interactive trip planners, with its booking window and reminders, so it's in front of people while they're actually planning."
+    },
+    {
+      "title": "Two points of view",
+      "body": "There are two of us, so you get two takes: one experience, told from each of our perspectives."
+    },
+    {
+      "title": "Family-tested",
+      "body": "We try it with two little ones in tow and say plainly what worked for a family and what to plan around."
+    },
+    {
+      "title": "Guides that stay useful",
+      "body": "Practical guides on our site, like our Japan booking calendar, that keep helping people long after a post has scrolled past."
+    },
+    {
+      "title": "Spaces, filmed with care",
+      "body": "Tours of homes, showhomes and design-led spaces, filmed for layout, light and materials, and always clearly labelled."
+    },
+    {
+      "title": "Our birthday month",
+      "body": "We share a birthday on November 30, so November is our month. Partner with us on how we celebrate it, from where we go to what we eat."
+    }
   ],
   "partners": [],
   "caseStudies": [],
-  "mediaKitPdf": null
+  "mediaKitPdf": null,
+  "servicesNote": "We also shoot photos and short videos for your own channels, licensed to suit you. Rates on request, since every partnership is a bit different."
 }

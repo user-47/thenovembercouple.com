@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Frame } from "@/components/brand/Frame";
 import { NewsletterForm } from "./NewsletterForm";
 
@@ -19,9 +20,16 @@ export function NewsletterSection() {
         )}
         <div className="grid px-6 pb-10 pt-40 sm:px-10 md:min-h-[320px] md:grid-cols-12 md:items-center md:py-14">
           <div className="text-white md:col-span-6 md:col-start-7 lg:col-span-5 lg:col-start-7">
-            <h2 className="display text-3xl md:text-[2.6rem]">Stay in the Loop</h2>
-            <p className="mt-3 text-white/80">Get travel tips, lifestyle ideas and more — straight to your inbox.</p>
+            <h2 className="display text-3xl md:text-[2.6rem]">A little more from us</h2>
+            <p className="mt-3 text-white/80">Travel ideas, good finds and the occasional update, straight to your inbox.</p>
             <NewsletterForm tone="onDark" />
+            <p className="mt-4 text-xs text-white/75">
+              Unsubscribe any time in one click. Read our{" "}
+              <Link href="/privacy" className="underline underline-offset-2 hover:text-white">
+                privacy policy
+              </Link>
+              .
+            </p>
           </div>
         </div>
       </div>

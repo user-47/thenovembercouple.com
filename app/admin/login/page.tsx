@@ -19,7 +19,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <div className="flex flex-col items-center text-center">
           <Emblem size={84} tone="light" priority />
           <h1 className="display mt-5 text-2xl">TNC Studio</h1>
-          <p className="mt-1 text-sm text-white/70">Private — sign in to continue.</p>
+          <p className="mt-1 text-sm text-white/70">Private. Sign in to continue.</p>
         </div>
         {error && MESSAGES[error] && (
           <p role="alert" className="mt-6 rounded-xl bg-white/10 px-4 py-3 text-sm text-champagne">

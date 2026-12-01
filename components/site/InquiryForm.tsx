@@ -5,7 +5,7 @@ import { useState } from "react";
 
 const BUDGETS = ["Under $1k", "$1k – $3k", "$3k – $7.5k", "$7.5k – $15k", "$15k+", "Gifted / to discuss"];
 const TIMELINES = ["ASAP", "Within 1 month", "1–3 months", "3+ months"];
-const DELIVERABLES = ["Reels", "Stories", "Static posts", "UGC", "Hotel / destination stay", "Trip planner feature", "Long-term ambassador"];
+const DELIVERABLES = ["Trip planner feature", "Short videos", "Stories", "Photos for your channels", "Hotel or destination stay", "Home or space tour", "Our birthday month", "Long-term partnership"];
 
 export function InquiryForm() {
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
@@ -36,15 +36,15 @@ export function InquiryForm() {
     if (res?.ok) setState("done");
     else {
       setState("error");
-      setError(json?.error ?? "Something went wrong — please try again.");
+      setError(json?.error ?? "Something went wrong. Please try again.");
     }
   }
 
   if (state === "done") {
     return (
       <div className="py-16 text-center" role="status">
-        <p className="display text-4xl">Thank you.</p>
-        <p className="mt-4 text-espresso/80">We&rsquo;ve received your note and will reply within a few working days.</p>
+        <p className="display text-4xl">Thanks for getting in touch.</p>
+        <p className="mt-4 text-espresso/80">We&rsquo;ve got your note and we&rsquo;ll get back to you soon.</p>
       </div>
     );
   }
