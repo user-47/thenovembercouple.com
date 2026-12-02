@@ -7,10 +7,10 @@ import { site } from "@/content/site";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { describeRule } from "@/lib/booking-rules";
 import { formatYmd } from "@/lib/dates";
-import { getAllDestinations, getDestination, tripCities, tripDateRange } from "@/lib/destinations";
+import { getLiveDestinations, getDestination, tripCities, tripDateRange } from "@/lib/destinations";
 
 export function generateStaticParams() {
-  return getAllDestinations().map((d) => ({ destination: d.destination.slug }));
+  return getLiveDestinations().map((d) => ({ destination: d.destination.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ destination: string }> }): Promise<Metadata> {
@@ -32,7 +32,7 @@ export default async function DestinationPage({ params }: { params: Promise<{ de
   const mustBook = activities.filter((a) => a.booking.sellOutRisk === "extreme" || a.booking.sellOutRisk === "high");
   const preBook = activities.filter((a) => a.booking.level === "essential").length;
   const glance: [string, string][] = [
-    ["When", tripDateRange(d.ourTrip.start, d.ourTrip.end)],
+    ["When", tripDateRange(d.ourTrip)],
     ["Length", `${itinerary.days.length} days`],
     ["Where", tripCities(d.cities).join(", ")],
     ["Travelling with", site.kidsAges],
