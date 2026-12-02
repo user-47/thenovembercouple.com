@@ -20,6 +20,7 @@ export function Frame({
   quiet = false,
   bare = false,
   position,
+  credit,
 }: {
   src?: string;
   alt: string;
@@ -36,6 +37,8 @@ export function Frame({
   bare?: boolean;
   /** CSS object-position for the photo's crop, e.g. "50% 60%". */
   position?: string;
+  /** Photographer and licence for photos that aren't ours, shown small in the corner. */
+  credit?: { author: string; license: string };
 }) {
   return (
     <div className={`relative overflow-hidden ${className}`}>
@@ -78,6 +81,11 @@ export function Frame({
             </div>
           )}
         </div>
+      )}
+      {src && credit && (
+        <span className="absolute bottom-0 right-0 max-w-full truncate bg-ink/70 px-2 py-0.5 text-[0.6rem] text-white">
+          Photo: {credit.author} · {credit.license}
+        </span>
       )}
     </div>
   );

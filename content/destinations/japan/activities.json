@@ -2,6 +2,7 @@
   {
     "slug": "tokyo-disneyland",
     "image": "/images/library/img-0593.jpg",
+    "imageAlt": "Us in front of Cinderella Castle at Tokyo Disneyland",
     "name": "Tokyo Disneyland",
     "nameLocal": "東京ディズニーランド",
     "city": "Tokyo", "area": "Maihama",
@@ -27,6 +28,9 @@
   },
   {
     "slug": "tokyo-disneysea",
+    "image": "/images/commons/tokyo-disneysea.jpg",
+    "imageAlt": "Mount Prometheus, the volcano at the heart of Tokyo DisneySea",
+    "imageCredit": {"author": "Okwhatev at en.wikipedia", "license": "CC BY-SA 2.5", "source": "https://commons.wikimedia.org/wiki/File:Tokyo_DisneySea-Volcania.jpg"},
     "name": "Tokyo DisneySea",
     "nameLocal": "東京ディズニーシー",
     "city": "Tokyo", "area": "Maihama",
@@ -51,6 +55,7 @@
   {
     "slug": "teamlab-planets",
     "image": "/images/library/img-0951.jpg",
+    "imageAlt": "Standing among the hanging strings of light at teamLab",
     "name": "teamLab Planets",
     "nameLocal": "チームラボプラネッツ",
     "city": "Tokyo", "area": "Toyosu",
@@ -77,6 +82,9 @@
   },
   {
     "slug": "teamlab-borderless",
+    "image": "/images/commons/teamlab-borderless.jpg",
+    "imageAlt": "Visitors inside a light installation at teamLab Borderless",
+    "imageCredit": {"author": "DannyWithLove", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:TeamLab_Borderless_Azabudai_Hills.jpg"},
     "name": "teamLab Borderless",
     "nameLocal": "チームラボボーダレス",
     "city": "Tokyo", "area": "Azabudai Hills",
@@ -101,6 +109,7 @@
   {
     "slug": "shibuya-sky",
     "image": "/images/library/img-1293.jpg",
+    "imageAlt": "Beams of light over the Shibuya Sky rooftop at night",
     "name": "Shibuya Sky",
     "nameLocal": "渋谷スカイ",
     "city": "Tokyo", "area": "Shibuya",
@@ -126,6 +135,9 @@
   },
   {
     "slug": "ghibli-museum",
+    "image": "/images/commons/ghibli-museum.jpg",
+    "imageAlt": "The ivy-covered Ghibli Museum in Mitaka",
+    "imageCredit": {"author": "Stéphane Gallay from Laconnex, Switzerland", "license": "CC BY 2.0", "source": "https://commons.wikimedia.org/wiki/File:Ghibli_Museum_Mitaka_11_(2384482761).jpg"},
     "name": "Ghibli Museum",
     "nameLocal": "三鷹の森ジブリ美術館",
     "city": "Tokyo", "area": "Mitaka",
@@ -148,6 +160,9 @@
   },
   {
     "slug": "pokemon-cafe-tokyo",
+    "image": "/images/commons/pokemon-cafe-tokyo.jpg",
+    "imageAlt": "Nihonbashi Takashimaya, whose East Annex houses Pokémon Café",
+    "imageCredit": {"author": "Kakidai", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:2019_Takashimaya_Nihonbashi_03.jpg"},
     "name": "Pokémon Café Tokyo",
     "nameLocal": "ポケモンカフェ",
     "city": "Tokyo", "area": "Nihonbashi",
@@ -170,6 +185,9 @@
   },
   {
     "slug": "kirby-cafe-tokyo",
+    "image": "/images/commons/kirby-cafe-tokyo.jpg",
+    "imageAlt": "Tokyo Solamachi at the foot of Skytree, home of Kirby Café",
+    "imageCredit": {"author": "Kakidai", "license": "CC BY-SA 3.0", "source": "https://commons.wikimedia.org/wiki/File:Tokyo_Soramachi_2012.JPG"},
     "name": "Kirby Café Tokyo",
     "nameLocal": "カービィカフェ",
     "city": "Tokyo", "area": "Tokyo Skytree Town",
@@ -191,6 +209,9 @@
   },
   {
     "slug": "harry-potter-studio-tour",
+    "image": "/images/commons/harry-potter-studio-tour.jpg",
+    "imageAlt": "The Hogwarts Express at Warner Bros. Studio Tour Tokyo",
+    "imageCredit": {"author": "Jeremy Thompson", "license": "CC BY 2.0", "source": "https://commons.wikimedia.org/wiki/File:Warner_Bros._Studio_Tour_Tokyo_-_The_Making_of_Harry_Potter_-_53408032374.jpg"},
     "name": "Warner Bros. Studio Tour Tokyo: The Making of Harry Potter",
     "city": "Tokyo", "area": "Nerima",
     "categories": ["Experiences"],
@@ -213,6 +234,9 @@
   },
   {
     "slug": "sanrio-puroland",
+    "image": "/images/commons/sanrio-puroland.jpg",
+    "imageAlt": "The rainbow entrance of Sanrio Puroland",
+    "imageCredit": {"author": "Kakidai", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:2024_Sanrio_Puroland_(1).jpg"},
     "name": "Sanrio Puroland",
     "nameLocal": "サンリオピューロランド",
     "city": "Tokyo", "area": "Tama",
@@ -235,6 +259,9 @@
   },
   {
     "slug": "sumida-aquarium",
+    "image": "/images/commons/sumida-aquarium.jpg",
+    "imageAlt": "The open penguin pool at Sumida Aquarium",
+    "imageCredit": {"author": "Evelyn-rose", "license": "CC0", "source": "https://commons.wikimedia.org/wiki/File:Sumida-Aquarium-1.jpg"},
     "name": "Sumida Aquarium",
     "nameLocal": "すみだ水族館",
     "city": "Tokyo", "area": "Tokyo Skytree Town",
@@ -258,6 +285,9 @@
   },
   {
     "slug": "tokyo-skytree",
+    "image": "/images/commons/tokyo-skytree.jpg",
+    "imageAlt": "Looking straight up Tokyo Skytree",
+    "imageCredit": {"author": "Basile Morin", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Worm%27s-eye_view_of_Tokyo_Skytree_with_vertical_symmetry_impression,_a_sunny_day,_in_Japan.jpg"},
     "name": "Tokyo Skytree",
     "nameLocal": "東京スカイツリー",
     "city": "Tokyo", "area": "Oshiage",
@@ -279,6 +309,8 @@
   },
   {
     "slug": "sensoji-kimono-photoshoot",
+    "image": "/images/library/img-0745-2.jpg",
+    "imageAlt": "Kaminarimon gate and its giant red lantern at Sensō-ji",
     "name": "Kimono photoshoot at Senso-ji",
     "nameLocal": "浅草寺",
     "city": "Tokyo", "area": "Asakusa",
@@ -302,6 +334,8 @@
   },
   {
     "slug": "akihabara",
+    "image": "/images/library/img-1217.jpg",
+    "imageAlt": "Anime billboards above a busy Akihabara street",
     "name": "Akihabara",
     "nameLocal": "秋葉原",
     "city": "Tokyo", "area": "Akihabara",
@@ -317,6 +351,9 @@
   },
   {
     "slug": "unicorn-gundam-odaiba",
+    "image": "/images/commons/unicorn-gundam-odaiba.jpg",
+    "imageAlt": "DiverCity Tokyo Plaza in Odaiba, home of the Unicorn Gundam",
+    "imageCredit": {"author": "ltsc1980", "license": "CC BY-SA 2.0", "source": "https://commons.wikimedia.org/wiki/File:Diver_City_Tokyo_(20873006931).jpg"},
     "name": "Unicorn Gundam & Gundam Base",
     "nameLocal": "ユニコーンガンダム立像",
     "city": "Tokyo", "area": "Odaiba",
@@ -336,6 +373,8 @@
   },
   {
     "slug": "harajuku-omotesando",
+    "image": "/images/library/img-1124.jpg",
+    "imageAlt": "The LOEWE building on Omotesando",
     "name": "Harajuku & Omotesando",
     "nameLocal": "原宿・表参道",
     "city": "Tokyo", "area": "Harajuku",
@@ -350,6 +389,9 @@
   },
   {
     "slug": "shibuya-pokemon-center",
+    "image": "/images/commons/shibuya-pokemon-center.jpg",
+    "imageAlt": "Inside Pokémon Center Shibuya",
+    "imageCredit": {"author": "Dick Thomas Johnson from Tokyo, Japan", "license": "CC BY 2.0", "source": "https://commons.wikimedia.org/wiki/File:Pok%C3%A9mon_Center_Shibuya_(52506444605).jpg"},
     "name": "Shibuya, the Crossing & Pokémon Center",
     "nameLocal": "渋谷",
     "city": "Tokyo", "area": "Shibuya",
@@ -363,6 +405,9 @@
   },
   {
     "slug": "esogie-nigerian-dinner",
+    "image": "/images/commons/esogie-nigerian-dinner.jpg",
+    "imageAlt": "A plate of jollof rice",
+    "imageCredit": {"author": "DromoTetteh", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Jollof_(Jollof-_Rice).jpg"},
     "name": "Esogie: Nigerian dinner in Tokyo",
     "city": "Tokyo",
     "categories": ["Food"],
@@ -381,6 +426,9 @@
   },
   {
     "slug": "narita-express",
+    "image": "/images/commons/narita-express.jpg",
+    "imageAlt": "A Narita Express train",
+    "imageCredit": {"author": "MaedaAkihiko", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Series-E259_NE018.jpg"},
     "name": "Narita Express (N'EX)",
     "nameLocal": "成田エクスプレス",
     "city": "Tokyo",
@@ -403,6 +451,8 @@
   },
   {
     "slug": "shinkansen-tokyo-kyoto",
+    "image": "/images/library/img-1369.jpg",
+    "imageAlt": "The Shinkansen screen reading Arriving at Kyōto",
     "name": "Shinkansen Tokyo ⇄ Kyoto",
     "nameLocal": "東海道新幹線",
     "city": "Day trips",
@@ -429,6 +479,7 @@
   {
     "slug": "kiyomizu-dera",
     "image": "/images/library/img-1452.jpg",
+    "imageAlt": "The vermilion three-storey pagoda at Kiyomizu-dera",
     "name": "Kiyomizu-dera",
     "nameLocal": "清水寺",
     "city": "Kyoto", "area": "Higashiyama",
@@ -449,6 +500,9 @@
   },
   {
     "slug": "sannenzaka-ninenzaka",
+    "image": "/images/commons/sannenzaka-ninenzaka.jpg",
+    "imageAlt": "Stone steps and wooden shops on Sannenzaka",
+    "imageCredit": {"author": "Aporon999", "license": "CC BY-SA 3.0", "source": "https://commons.wikimedia.org/wiki/File:Sannenzaka-kyoto.JPG"},
     "name": "Sannenzaka & Ninenzaka",
     "nameLocal": "三年坂・二年坂",
     "city": "Kyoto", "area": "Higashiyama",
@@ -462,6 +516,9 @@
   },
   {
     "slug": "yasaka-shrine",
+    "image": "/images/commons/yasaka-shrine.jpg",
+    "imageAlt": "The vermilion south gate of Yasaka Shrine",
+    "imageCredit": {"author": "Jakub Hałun", "license": "CC BY 4.0", "source": "https://commons.wikimedia.org/wiki/File:South_Tower_Gate_of_Yasaka_Shrine_in_Kyoto,_20240820_1706_5167.jpg"},
     "name": "Yasaka Shrine",
     "nameLocal": "八坂神社",
     "city": "Kyoto", "area": "Gion",
@@ -475,6 +532,9 @@
   },
   {
     "slug": "gion",
+    "image": "/images/commons/gion.jpg",
+    "imageAlt": "A wooden teahouse on Hanamikoji in Gion",
+    "imageCredit": {"author": "HAGAT hOMSZE", "license": "CC0", "source": "https://commons.wikimedia.org/wiki/File:JP_%E6%97%A5%E6%9C%AC_Japan_%E4%BA%AC%E9%83%BD_Kyoto_Higashiyama-ku_Gion_%E8%8A%B1%E8%A6%8B%E5%B0%8F%E8%B7%AF%E9%80%9A_Hanamikoji_Dori_10am_morning_June_2026_N13P_21.jpg"},
     "name": "Gion at dusk",
     "nameLocal": "祇園",
     "city": "Kyoto", "area": "Gion",
@@ -489,6 +549,9 @@
   },
   {
     "slug": "nishiki-market",
+    "image": "/images/commons/nishiki-market.jpg",
+    "imageAlt": "Barrels of pickles at a shop in Nishiki Market",
+    "imageCredit": {"author": "collinox", "license": "CC BY 2.0", "source": "https://commons.wikimedia.org/wiki/File:Tsukemono_shop_by_collinox_in_Nishiki_Ichiba,_Kyoto.jpg"},
     "name": "Nishiki Market",
     "nameLocal": "錦市場",
     "city": "Kyoto", "area": "Downtown",
@@ -508,6 +571,9 @@
   },
   {
     "slug": "arashiyama-bamboo-grove",
+    "image": "/images/commons/arashiyama-bamboo-grove.jpg",
+    "imageAlt": "The path through the Arashiyama bamboo grove",
+    "imageCredit": {"author": "Naokijp", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:2021_Sagano_Bamboo_forest_in_Arashiyama,_Kyoto,_Japan.jpg"},
     "name": "Arashiyama Bamboo Grove",
     "nameLocal": "嵐山竹林の小径",
     "city": "Kyoto", "area": "Arashiyama",
@@ -522,6 +588,9 @@
   },
   {
     "slug": "tenryu-ji",
+    "image": "/images/commons/tenryu-ji.jpg",
+    "imageAlt": "The raked gravel garden at Tenryū-ji",
+    "imageCredit": {"author": "Chainwit.", "license": "CC BY 4.0", "source": "https://commons.wikimedia.org/wiki/File:Sand_garden_at_Tenry%C5%AB-ji_(2020)_-_img_01.jpg"},
     "name": "Tenryu-ji Temple garden",
     "nameLocal": "天龍寺",
     "city": "Kyoto", "area": "Arashiyama",
@@ -540,6 +609,9 @@
   },
   {
     "slug": "arashiyama-kimono-rental",
+    "image": "/images/commons/arashiyama-kimono-rental.jpg",
+    "imageAlt": "The Kimono Forest pillars at Arashiyama Station, lit at night",
+    "imageCredit": {"author": "Basile Morin (photographer)", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Kimono_Forest_at_night,_Arashiyama_Station,_Arashiyama,_Kyoto,_Japan.jpg"},
     "name": "Kimono rental in Arashiyama",
     "nameLocal": "着物レンタル",
     "city": "Kyoto", "area": "Arashiyama",
@@ -562,6 +634,9 @@
   },
   {
     "slug": "fushimi-inari",
+    "image": "/images/commons/fushimi-inari.jpg",
+    "imageAlt": "Rows of vermilion torii gates at Fushimi Inari",
+    "imageCredit": {"author": "Basile Morin", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Double_torii_path_at_Fushimi_Inari_Taisha_Shrine,_Kyoto,_Japan.jpg"},
     "name": "Fushimi Inari Taisha",
     "nameLocal": "伏見稲荷大社",
     "city": "Kyoto", "area": "Fushimi",
@@ -582,6 +657,9 @@
   },
   {
     "slug": "nintendo-museum",
+    "image": "/images/commons/nintendo-museum.jpg",
+    "imageAlt": "The entrance of the Nintendo Museum in Uji",
+    "imageCredit": {"author": "Nagomijirap", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Nintendo_Museum_Entrance.jpg"},
     "name": "Nintendo Museum",
     "nameLocal": "ニンテンドーミュージアム",
     "city": "Kyoto", "area": "Uji",
@@ -601,6 +679,9 @@
   },
   {
     "slug": "kyoto-tea-ceremony",
+    "image": "/images/commons/kyoto-tea-ceremony.jpg",
+    "imageAlt": "Two bowls of matcha with wagashi sweets",
+    "imageCredit": {"author": "WorldContributor", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Japanese_tea_tray_with_two_cups_of_matcha_along_with_some_sweets_during_a_tea_ceremony.jpg"},
     "name": "Tea ceremony in Kyoto",
     "nameLocal": "茶道体験",
     "city": "Kyoto",
@@ -622,6 +703,9 @@
   },
   {
     "slug": "universal-studios-japan",
+    "image": "/images/commons/universal-studios-japan.jpg",
+    "imageAlt": "The entrance arch at Universal Studios Japan",
+    "imageCredit": {"author": "Leeyj0401", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Universal_Studios_in_Japan.jpg"},
     "name": "Universal Studios Japan & Super Nintendo World",
     "nameLocal": "ユニバーサル・スタジオ・ジャパン",
     "city": "Osaka", "area": "Universal City",
@@ -645,6 +729,9 @@
   },
   {
     "slug": "pokemon-cafe-osaka",
+    "image": "/images/commons/pokemon-cafe-osaka.jpg",
+    "imageAlt": "Daimaru Shinsaibashi, the department store that houses Pokémon Café Osaka",
+    "imageCredit": {"author": "Tokumeigakarinoaoshima", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:DAIMARU_Shinsaibashi_mise.jpg"},
     "name": "Pokémon Café Osaka",
     "nameLocal": "ポケモンカフェ 大阪",
     "city": "Osaka", "area": "Shinsaibashi",
@@ -664,6 +751,9 @@
   },
   {
     "slug": "dotonbori",
+    "image": "/images/commons/dotonbori.jpg",
+    "imageAlt": "The Glico running man sign over the Dotonbori canal at night",
+    "imageCredit": {"author": "そらみみ", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Glico_Man_Neon_Sign_and_Ebisubashi_Bridge_at_night.jpg"},
     "name": "Dotonbori",
     "nameLocal": "道頓堀",
     "city": "Osaka", "area": "Namba",
@@ -678,6 +768,9 @@
   },
   {
     "slug": "shinsaibashi-amerimura",
+    "image": "/images/commons/shinsaibashi-amerimura.jpg",
+    "imageAlt": "A busy crossing in Amerikamura",
+    "imageCredit": {"author": "BradBeattie at English Wikipedia", "license": "CC BY-SA 3.0", "source": "https://commons.wikimedia.org/wiki/File:Amerikamura_(Busy).jpg"},
     "name": "Shinsaibashi & Amerimura",
     "nameLocal": "心斎橋・アメ村",
     "city": "Osaka", "area": "Shinsaibashi",
@@ -691,6 +784,9 @@
   },
   {
     "slug": "osaka-castle",
+    "image": "/images/commons/osaka-castle.jpg",
+    "imageAlt": "Osaka Castle's main tower",
+    "imageCredit": {"author": "Syced", "license": "CC0", "source": "https://commons.wikimedia.org/wiki/File:Osaka_castle_7.jpg"},
     "name": "Osaka Castle Park",
     "nameLocal": "大阪城",
     "city": "Osaka", "area": "Chuo",
@@ -709,6 +805,9 @@
   },
   {
     "slug": "kaiyukan",
+    "image": "/images/commons/kaiyukan.jpg",
+    "imageAlt": "The Osaka Aquarium Kaiyukan building",
+    "imageCredit": {"author": "そらみみ", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Osaka_Aquarium_%22Kaiyukan%22_20190201-2.jpg"},
     "name": "Osaka Aquarium Kaiyukan",
     "nameLocal": "海遊館",
     "city": "Osaka", "area": "Tempozan",
@@ -730,6 +829,9 @@
   },
   {
     "slug": "nara-park-todaiji",
+    "image": "/images/commons/nara-park-todaiji.jpg",
+    "imageAlt": "Deer resting near Tōdai-ji in Nara",
+    "imageCredit": {"author": "Immanuel Giel", "license": "CC0", "source": "https://commons.wikimedia.org/wiki/File:Deer_at_Todaiji_(8).jpg"},
     "name": "Nara Park & Todai-ji",
     "nameLocal": "奈良公園・東大寺",
     "city": "Nara",
@@ -813,6 +915,9 @@
   },
   {
     "slug": "hakone-day-trip",
+    "image": "/images/commons/hakone-day-trip.jpg",
+    "imageAlt": "Mount Fuji above Lake Ashi and the Hakone shrine torii",
+    "imageCredit": {"author": "Kentagon", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:LakeAshi_and_MtFuji_Hakone.JPG"},
     "name": "Hakone day trip",
     "nameLocal": "箱根",
     "city": "Day trips",
@@ -834,6 +939,9 @@
   },
   {
     "slug": "mt-fuji-kawaguchiko",
+    "image": "/images/commons/mt-fuji-kawaguchiko.jpg",
+    "imageAlt": "Mount Fuji across Lake Kawaguchi",
+    "imageCredit": {"author": "LMP 2001", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Mount_Fuji_view_from_Lake_Kawaguchi_2024-12-01.jpg"},
     "name": "Mt Fuji & Lake Kawaguchiko",
     "nameLocal": "河口湖",
     "city": "Day trips",

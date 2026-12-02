@@ -6,7 +6,20 @@ import { durationLabel, price } from "@/lib/format";
 import { AddToTrip } from "./AddToTrip";
 import { LevelBadge } from "./shared";
 
-export function ActivityCard({ a, d, index }: { a: Activity; d: Destination; index: number }) {
+export function ActivityCard({
+  a,
+  d,
+  index,
+  wide = false,
+  sizes,
+}: {
+  a: Activity;
+  d: Destination;
+  index: number;
+  /** Landscape photo, for the trip page's two- and three-up grids. */
+  wide?: boolean;
+  sizes?: string;
+}) {
   const href = `/trips/${d.slug}/${a.slug}`;
   const meta = [a.city, durationLabel(a.durationHrs)].filter(Boolean);
   const cost = price(a.priceFrom, d.currencySymbol);
@@ -15,11 +28,13 @@ export function ActivityCard({ a, d, index }: { a: Activity; d: Destination; ind
       <Link href={href} className="block" tabIndex={-1} aria-hidden>
         <Frame
           src={a.image}
-          alt={a.name}
+          alt={a.imageAlt ?? a.name}
           label={a.name}
           sublabel={a.city}
           seed={index}
-          className="aspect-[4/5] transition-transform duration-700 group-hover:scale-[1.01]"
+          credit={a.imageCredit}
+          sizes={sizes}
+          className={`${wide ? "aspect-[3/2]" : "aspect-[4/5]"} transition-transform duration-700 group-hover:scale-[1.01]`}
         />
       </Link>
       <div className="flex flex-1 flex-col p-5">
