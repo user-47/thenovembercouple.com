@@ -324,7 +324,7 @@ export function Workspace({
             </ul>
           ) : (
             <p className="text-[0.8rem] text-ok">
-              Looks good — ready to export.
+              Looks good. Ready to export.
             </p>
           )}
           {error && <p className="text-[0.8rem] text-alert">{error}</p>}

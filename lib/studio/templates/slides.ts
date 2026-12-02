@@ -73,7 +73,7 @@ export function renderText(ctx: CanvasRenderingContext2D, f: Format, d: TextDraf
 
   const head = fit(ctx, d.heading || " ", { weight: 600, family: a.display, track: -0.02, max: (d.inset ? 60 : 72) * k, min: 40 * k, maxW, maxLines: 3 });
   const headL = { lines: head.lines, size: head.size, lineHeight: 1.08, style: { weight: 600, family: a.display, track: -0.02 } };
-  if (head.overflow) warnings.push("Headline is too long — shorten it.");
+  if (head.overflow) warnings.push("Headline is too long. Shorten it.");
 
   // Body: paragraphs and bullets
   const bodySize = 34 * k;
@@ -143,7 +143,7 @@ export function renderText(ctx: CanvasRenderingContext2D, f: Format, d: TextDraf
     30 * k,
   );
   const avail = band.bottom - band.top;
-  if (block.h > avail) warnings.push("Too much text for one slide — split it across two.");
+  if (block.h > avail) warnings.push("Too much text for one slide. Split it across two.");
   block.draw(band.top + Math.max(0, (avail - block.h) / 2));
   return warnings;
 }
@@ -187,7 +187,7 @@ export function renderPhoto(ctx: CanvasRenderingContext2D, f: Format, d: PhotoDr
   const backdrop = snapshot(ctx);
   const chipSt = { weight: 600, family: a.sans, track: 0.16, upper: true };
   const cap = measureLines(ctx, d.caption, { weight: 600, family: a.display, track: -0.015 }, 50 * k, W - pad * 2, 1.12, 3);
-  if (cap.overflow) warnings.push("Caption is cut off — keep it short.");
+  if (cap.overflow) warnings.push("Caption is cut off. Keep it short.");
   const block = stack(
     [
       d.label.trim() && {
@@ -241,7 +241,7 @@ export function renderEnd(ctx: CanvasRenderingContext2D, f: Format, d: EndDraft,
   const headH = head.size * (1 + (head.lines.length - 1) * 0.95);
   const body = measureLines(ctx, d.body, { weight: 400, family: a.sans }, 36 * k, maxW * 0.9, 1.4, 4);
   if (head.overflow) warnings.push("Headline is too long.");
-  if (body.overflow) warnings.push("Message is cut off — shorten it.");
+  if (body.overflow) warnings.push("Message is cut off. Shorten it.");
   const pillH = 84 * k;
   const ctaSt = { weight: 600, family: a.display };
 

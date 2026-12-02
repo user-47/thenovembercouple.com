@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Frame } from "@/components/brand/Frame";
 import { ExploreGrid } from "@/components/site/ExploreGrid";
+import { HeroSlides, type HeroSlide } from "@/components/site/HeroSlides";
 import { InstagramSection } from "@/components/site/InstagramSection";
 import { Icon } from "@/components/ui/Icon";
 import { Reveal } from "@/components/ui/Reveal";
@@ -8,13 +9,16 @@ import { featureOrder, pillarsIn } from "@/content/pillars";
 import { site } from "@/content/site";
 import { getLatestTrip } from "@/lib/destinations";
 
-/** Hero photo (landscape). Swap `src` for another shot in public/images/. */
-const heroImage = {
-  src: "/images/library/img-1472.jpg" as string | undefined,
-  alt: "The three-storey pagoda at Kiyomizu-dera, Kyoto, under a blue autumn sky",
-  caption: "Kiyomizu-dera, Kyoto",
-  position: "50% 22%",
-};
+/**
+ * Hero photos, shown in this order every 7 seconds. Landscape shots work best; add food, home
+ * and family photos here as they come in so the hero shows more than travel.
+ */
+const heroSlides: HeroSlide[] = [
+  { src: "/images/library/img-1472.jpg", alt: "The three-storey pagoda at Kiyomizu-dera, Kyoto, under a blue autumn sky", caption: "Kiyomizu-dera, Kyoto", position: "50% 22%" },
+  { src: "/images/tokyo/asakusa-lantern-restaurant.jpg", alt: "A restaurant covered in glowing red lanterns in Asakusa, Tokyo, at night", caption: "Asakusa, Tokyo", position: "42% 40%" },
+  { src: "/images/library/img-1421.jpg", alt: "The red Niōmon gate and pagoda at Kiyomizu-dera, Kyoto", caption: "Niōmon gate, Kyoto", position: "50% 40%" },
+  { src: "/images/library/img-1293.jpg", alt: "Searchlights over Tokyo at night from the Shibuya Sky rooftop", caption: "Shibuya Sky, Tokyo", position: "50% 60%" },
+];
 
 /** The polaroid stack beside the featured trip. */
 const tripSnaps = [
@@ -28,14 +32,9 @@ export default function Home() {
 
   return (
     <>
-      {/* Hero — full-bleed landscape photo under the header, copy on an espresso fade */}
-      <section className="relative isolate overflow-hidden rounded-b-panel bg-espresso lg:rounded-b-hero">
-        <div className="absolute inset-0 -z-10">
-          <Frame src={heroImage.src} alt={heroImage.alt} label="Hero — landscape" position={heroImage.position} priority sizes="100vw" seed={1} className="h-full w-full" />
-          <div aria-hidden className="absolute inset-0 scrim-bottom lg:scrim-left" />
-          <div aria-hidden className="absolute inset-x-0 top-0 h-40 scrim-top" />
-        </div>
-        <div className="mx-auto flex min-h-[min(88svh,760px)] max-w-7xl items-end px-5 pb-14 pt-36 sm:px-8 lg:items-center lg:pb-20 lg:pt-36">
+      {/* Hero: timed photos under the header, copy on an espresso fade */}
+      <HeroSlides slides={heroSlides} label="Photos from our travels">
+        <div className="mx-auto flex min-h-[min(88svh,760px)] max-w-7xl items-end px-5 pb-32 pt-36 sm:px-8 sm:pb-28 lg:items-center lg:pb-24 lg:pt-36">
           <div className="max-w-xl on-photo">
             <h1 className="display-caps text-[clamp(3.1rem,7.2vw,6rem)]">
               <span className="block text-[0.62em]">The</span>
@@ -43,26 +42,32 @@ export default function Home() {
               <br />
               Couple
             </h1>
-            <p className="display mt-5 text-xl font-medium tracking-normal sm:text-2xl">{site.tagline}</p>
+            <p className="display mt-5 text-xl font-medium tracking-normal sm:text-2xl">Good food, beautiful spaces and places worth going.</p>
             <span className="accent-rule mt-5" />
             <p className="mt-6 max-w-md text-lg leading-relaxed text-white/85">
-              A modern couple&rsquo;s journey through travel, good food, beautiful homes and everyday moments that matter.
+              We&rsquo;re {site.couple}. From exploring new cities to finding a good spot to eat closer to home, we share what we enjoy, where we go
+              and what we learn along the way.
             </p>
-            <Link href="/journal" className="btn btn-gloss btn-lg mt-9">
-              Let&rsquo;s Explore <Icon name="arrow" className="h-4 w-4" strokeWidth={1.8} />
-            </Link>
+            <div className="mt-9 flex flex-wrap items-center gap-3">
+              <Link href="/journal" className="btn btn-gloss btn-lg">
+                Explore our stories <Icon name="arrow" className="h-4 w-4" strokeWidth={1.8} />
+              </Link>
+              {latest && (
+                <Link href={`/trips/${latest.destination.slug}/planner`} className="btn btn-glass btn-lg">
+                  Plan your {latest.destination.name} trip
+                </Link>
+              )}
+            </div>
           </div>
         </div>
-        {heroImage.src && (
-          <p className="glass-dark absolute bottom-5 right-5 rounded-full px-3 py-1 text-[0.68rem] tracking-wide text-white sm:right-8">{heroImage.caption}</p>
-        )}
-      </section>
+      </HeroSlides>
 
       {/* Who we are */}
       <section className="mx-auto max-w-7xl px-5 py-20 text-center sm:px-8 md:py-24">
         <h2 className="display text-3xl md:text-[2.6rem]">Who We Are</h2>
         <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed text-ink/75">
-          We&rsquo;re {site.couple} — partners in life and adventure, sharing our experiences, discoveries and a little bit of our world.
+          We&rsquo;re {site.couple}, a couple with two little ones. This is where we share the trips, food, homes and everyday bits we love, plus
+          the details that make them easier for you.
         </p>
         <span className="accent-rule mx-auto mt-6" />
         <ul className="mt-12 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 lg:grid-cols-5">
@@ -91,7 +96,7 @@ export default function Home() {
               <Frame
                 src={latest.destination.coverImage}
                 alt={latest.destination.coverImageAlt ?? `Our ${latest.destination.name} trip`}
-                label={`${latest.destination.name} — featured story image`}
+                label={`${latest.destination.name}: featured story image`}
                 position="50% 62%"
                 seed={1}
                 className="h-full w-full"
@@ -99,15 +104,15 @@ export default function Home() {
               />
             </div>
             <div className="flex flex-col justify-center px-6 py-10 sm:px-10 lg:col-span-4 lg:py-14 lg:pl-4 lg:pr-6">
-              <p className="eyebrow text-bronze">Travel Journal</p>
-              <h2 className="display mt-3 text-3xl md:text-[2.3rem]">{latest.destination.name}: Our Latest Adventure</h2>
-              <p className="mt-4 leading-relaxed text-ink/75">{latest.destination.intro}</p>
+              <p className="eyebrow text-bronze">Latest trip · {latest.destination.ourTrip.label}</p>
+              <h2 className="display mt-3 text-3xl md:text-[2.3rem]">{latest.destination.headline ?? latest.destination.name}</h2>
+              <p className="mt-4 leading-relaxed text-ink/75">{latest.destination.teaser ?? latest.destination.intro}</p>
               <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
                 <Link href={`/trips/${latest.destination.slug}`} className="btn btn-outline">
-                  Read the Full Travel Story <Icon name="arrow" className="h-4 w-4" strokeWidth={1.6} />
+                  Read our {latest.destination.name} story <Icon name="arrow" className="h-4 w-4" strokeWidth={1.6} />
                 </Link>
                 <Link href={`/trips/${latest.destination.slug}/planner`} className="text-link text-sm">
-                  Plan your own trip
+                  See the trip planner
                 </Link>
               </div>
             </div>
@@ -123,13 +128,13 @@ export default function Home() {
       {/* Explore our world */}
       <section id="explore" className="mx-auto max-w-7xl px-5 pt-20 text-center sm:px-8 md:pt-24">
         <h2 className="display text-3xl md:text-[2.6rem]">Explore Our World</h2>
-        <p className="mx-auto mt-3 max-w-xl text-ink/70">From travel tips to home inspiration, find content that fits your vibe.</p>
+        <p className="mx-auto mt-3 max-w-xl text-ink/75">Travel, food, homes, family and everyday life. Start wherever you like.</p>
         <div className="mt-10 text-left">
           <ExploreGrid />
         </div>
       </section>
 
-      {/* Instagram and YouTube — the newsletter and footer follow from the layout */}
+      {/* Instagram and YouTube; the newsletter and footer follow from the layout */}
       <div className="pt-20 md:pt-24">
         <InstagramSection />
       </div>

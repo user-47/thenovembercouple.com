@@ -18,7 +18,7 @@ export default function NotFound() {
             A little off the map
           </h1>
           <p className="relative mt-4 text-espresso/80">
-            That page doesn&rsquo;t exist — but plenty of good places do.
+            That page doesn&rsquo;t exist, but plenty of good places do.
           </p>
           <Link href="/trips" className="btn btn-primary relative mt-8">
             Explore our trips

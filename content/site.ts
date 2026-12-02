@@ -4,7 +4,7 @@ export const site = {
   tagline: "Travel. Live. Explore. Together.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://thenovembercouple.com",
   description:
-    "The November Couple is a lifestyle, travel and experiences journal — travel stories, beautiful homes, good food, family life and the everyday moments worth sharing.",
+    "Olumide and Tosin share travel, good food, beautiful homes and family life, with trip planners and practical details to help you plan your own.",
   couple: "Olumide and Tosin",
   homeBase: "Calgary",
   kidsAges: "Ages 3 & 5",

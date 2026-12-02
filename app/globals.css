@@ -147,6 +147,19 @@ body {
   background: var(--ink);
   color: var(--paper);
 }
+/* Frosted dark glass: secondary action on photos, next to btn-gloss */
+.btn-glass {
+  color: var(--white);
+  border-color: color-mix(in srgb, var(--white) 55%, transparent);
+  background: var(--glass-dark);
+  backdrop-filter: blur(var(--glass-dark-blur)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--glass-dark-blur)) saturate(160%);
+}
+.btn-glass:hover {
+  background: var(--white);
+  border-color: var(--white);
+  color: var(--ink);
+}
 .btn-sm {
   min-height: 2.3rem;
   padding: 0 1rem;

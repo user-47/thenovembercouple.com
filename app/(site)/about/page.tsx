@@ -5,14 +5,16 @@ import { Frame } from "@/components/brand/Frame";
 import { Reveal } from "@/components/ui/Reveal";
 import { site } from "@/content/site";
 
-export const metadata: Metadata = { title: "About", description: "Who we are — a family of four sharing travel, home and everyday life." };
+export const metadata: Metadata = {
+  title: "About",
+  description: "Meet Olumide and Tosin, the couple behind The November Couple: travel, food, homes and family life, from Calgary, Canada.",
+};
 
 const facts = [
   ["Who", site.couple],
   ["Home base", `${site.homeBase}, Canada`],
-  ["Travelling with", "Two little ones, aged 3 & 5"],
-  ["Why November", "Our month — so we travel in it"],
-  ["Always packed", "A compact stroller & snacks"],
+  ["Family", "Two little ones"],
+  ["Birthday", "November 30, both of us"],
 ];
 
 export default function AboutPage() {
@@ -20,24 +22,39 @@ export default function AboutPage() {
     <div className="mx-auto max-w-7xl px-5 pt-16 sm:px-8 sm:pt-24">
       <div className="grid gap-14 lg:grid-cols-12">
         <Reveal className="lg:col-span-5">
-          <Frame alt="The November Couple family portrait" label="Family portrait — natural light" seed={3} className="aspect-[4/5]" sizes="(max-width: 1024px) 100vw, 40vw" />
+          <Frame
+            src="/images/library/img-0593.jpg"
+            alt="The two of us at Tokyo Disneyland"
+            label="The two of us"
+            position="50% 55%"
+            seed={3}
+            className="aspect-[4/5] rounded-sheet"
+            sizes="(max-width: 1024px) 100vw, 40vw"
+            priority
+          />
         </Reveal>
         <div className="lg:col-span-6 lg:col-start-7 lg:pt-10">
-          <p className="eyebrow text-stone">About us</p>
+          <p className="eyebrow text-bronze">About us</p>
           <h1 className="display mt-6 text-5xl sm:text-6xl">
-            Hello, we&rsquo;re <em className="bronze-text">The November Couple</em>.
+            Hey, we&rsquo;re <em className="bronze-text">{site.couple}</em>!
           </h1>
-          {/* Draft copy — replace with Olumide and Tosin's own story before launch. */}
           <div className="mt-8 space-y-5 text-lg leading-relaxed text-espresso/90">
             <p>
-              We&rsquo;re {site.couple}, a family of four based in {site.homeBase}. We believe the world is best seen slowly, together, and with a
-              little bit of style. November is our month — so each year we take it somewhere new.
+              We&rsquo;re a couple based in {site.homeBase}, Canada, with two little ones and a love for travel, good food and beautiful spaces.
+              The November Couple is where we share a bit of our life: trips we&rsquo;ve planned, places we&rsquo;ve found and the things we enjoy
+              closer to home.
             </p>
-            <p>
-              We share the trips as they really are: the planning, the ticket-release alarms, the midday naps and the moments that make it
-              worth it. And we turn each one into a planner so you can do it too.
+            <p>If you&rsquo;re looking for ideas for your next trip, a new restaurant to try or a bit of home inspiration, you&rsquo;re in the right place.</p>
+          </div>
+
+          <div className="mt-10 rounded-card bg-paper p-7 shadow-card ring-1 ring-white">
+            <h2 className="display text-2xl">Why November?</h2>
+            <p className="mt-3 leading-relaxed text-espresso/90">
+              We share a birthday: November 30, the very last day of November. Same day, same month, which makes November ours. That&rsquo;s
+              where the name comes from. In 2026 we spent our birthday in Japan.
             </p>
           </div>
+
           <dl className="mt-10 divide-y divide-rule border-y border-rule">
             {facts.map(([k, v]) => (
               <div key={k} className="grid grid-cols-[9rem_1fr] gap-4 py-3 text-sm">
@@ -47,8 +64,8 @@ export default function AboutPage() {
             ))}
           </dl>
           <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <Link href="/trips" className="btn btn-primary btn-lg">
-              See our trips
+            <Link href="/journal" className="btn btn-primary btn-lg">
+              Read our stories
             </Link>
             <a href={site.instagram} target="_blank" rel="noopener noreferrer" className="text-link px-2 py-3 text-sm">
               Say hi on Instagram ↗

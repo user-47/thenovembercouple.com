@@ -3,10 +3,13 @@
   "name": "Japan",
   "nameLocal": "日本",
   "tagline": "Tokyo to Kyoto, with a three- and five-year-old in tow.",
-  "intro": "Thirteen days of temples, theme parks, ramen and ninja trials — planned around little legs, early nights and the very real art of getting tickets in Japan. Everything we booked, when we booked it, and how you can do it too.",
+  "headline": "Japan, with the kids",
+  "teaser": "Temples, theme parks, ramen and a whole lot of planning. Here's our Japan trip, plus the booking details to help you plan yours.",
+  "intro": "Thirteen days of temples, theme parks, ramen and ninja trials, planned around little legs and early nights. Here's everything we booked, when we booked it and how you can do the same.",
   "status": "live",
   "coverImage": "/images/tokyo/kaminarimon-gate.jpg",
   "coverImageAlt": "The great red lantern at Kaminarimon gate, Asakusa, Tokyo",
+  "coverCaption": "Kaminarimon, Tokyo",
   "timezone": "Asia/Tokyo",
   "timezoneLabel": "JST",
   "currency": "JPY",
@@ -34,7 +37,7 @@
     },
     {
       "title": "IC card (Suica / PASMO / ICOCA)",
-      "body": "Tap-and-go for trains, buses, konbini and vending machines. Add a Suica to Apple Wallet before you leave, or buy a physical card at the airport. Children 6+ pay child fares — under-6s ride free with an adult.",
+      "body": "Tap-and-go for trains, buses, konbini and vending machines. Add a Suica to Apple Wallet before you leave, or buy a physical card at the airport. Children 6+ pay child fares; under-6s ride free with an adult.",
       "links": [
         { "label": "Suica in Apple Wallet", "url": "https://www.jreast.co.jp/multi/en/pass/suica.html", "kind": "official" }
       ]
@@ -49,7 +52,7 @@
     },
     {
       "title": "Travelling with little ones",
-      "body": "A compact, fold-in-one-hand stroller is essential — stations have lifts but they can be a walk away. Most department stores have superb baby rooms. Konbini onigiri and bananas saved us more than once.",
+      "body": "A compact, fold-in-one-hand stroller is essential. Stations have lifts but they can be a walk away. Most department stores have superb baby rooms. Konbini onigiri and bananas saved us more than once.",
       "links": []
     },
     {

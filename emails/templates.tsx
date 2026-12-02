@@ -8,7 +8,7 @@ export function ConfirmEmail({ siteUrl, confirmUrl, kind }: { siteUrl: string; c
       <P>
         {kind === "trip"
           ? "Confirm your email to save your trip and switch on your ticket-release reminders. We'll email you the day before and an hour before each one opens."
-          : "Confirm your email and we'll send you our occasional letters — new trip planners, booking dates and the places worth the detour."}
+          : "Confirm your email and we'll send you our occasional emails: new trip planners, booking dates and places worth the detour."}
       </P>
       <Button href={confirmUrl}>Confirm my email</Button>
       <P>If you didn&rsquo;t ask for this, you can safely ignore this email.</P>
@@ -32,14 +32,14 @@ export function TripSavedEmail({
   return (
     <Layout preview={`Your ${destinationName} trip is saved`} siteUrl={siteUrl} unsubscribeUrl={unsubscribeUrl}>
       <H1>Your {destinationName} trip is saved</H1>
-      <P>Here&rsquo;s your private link — open it on any device to see and edit your plan.</P>
+      <P>Here&rsquo;s your private link. Open it on any device to see and edit your plan.</P>
       <Button href={tripUrl}>Open my trip</Button>
       {rows.length > 0 && (
         <Section>
           <Text style={{ fontFamily: serif, fontSize: 22, margin: "8px 0", color: colors.ink }}>Your booking dates</Text>
           {rows.map((r) => (
             <Text key={r.name} style={{ fontSize: 14, lineHeight: "22px", margin: "6px 0", color: colors.espresso }}>
-              <strong>{r.name}</strong> — {r.when}
+              <strong>{r.name}</strong>: {r.when}
             </Text>
           ))}
           <P>We&rsquo;ll remind you before each one.</P>
@@ -127,14 +127,14 @@ export function InquiryNotification(p: {
 
 export function InquiryAutoReply({ siteUrl, name }: { siteUrl: string; name: string }) {
   return (
-    <Layout preview="Thank you — we've received your note" siteUrl={siteUrl}>
+    <Layout preview="Thanks, we've got your note" siteUrl={siteUrl}>
       <H1>Thank you, {name.split(" ")[0]}</H1>
       <P>
         We&rsquo;ve received your note and will be in touch within a few working days. In the meantime, our media kit and recent work
         are on the site.
       </P>
       <Button href={`${siteUrl}/work-with-us`}>View our media kit</Button>
-      <P>— The November Couple</P>
+      <P>Olumide &amp; Tosin, The November Couple</P>
     </Layout>
   );
 }

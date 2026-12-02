@@ -66,8 +66,8 @@ export function renderGiveaway(ctx: CanvasRenderingContext2D, f: Format, d: Give
   const headLines = { lines: head.lines, size: head.size, lineHeight: 1, style: headStyle };
   const prize = measureLines(ctx, d.prize, { weight: 600, family: a.display, track: -0.015 }, 58 * k, maxW, 1.08, 3);
   const details = measureLines(ctx, d.details, { weight: 400, family: a.sans }, 30 * k, maxW, 1.35, 3);
-  if (prize.overflow) warnings.push("Prize is cut off — shorten it.");
-  if (details.overflow) warnings.push("Details are cut off — keep them to a line or two.");
+  if (prize.overflow) warnings.push("Prize is cut off. Shorten it.");
+  if (details.overflow) warnings.push("Details are cut off. Keep them to a line or two.");
 
   const steps = d.steps.map((s) => s.trim()).filter(Boolean).slice(0, 4);
   const inner = maxW - 80 * k;
@@ -128,7 +128,7 @@ export function renderGiveaway(ctx: CanvasRenderingContext2D, f: Format, d: Give
   );
 
   const avail = band.bottom - band.top;
-  if (block.h > avail) warnings.push("Too much text for this format — trim the details or steps.");
+  if (block.h > avail) warnings.push("Too much text for this format. Trim the details or steps.");
   const y0 = band.top + Math.max(0, (avail - block.h) / 2);
   block.draw(y0);
 

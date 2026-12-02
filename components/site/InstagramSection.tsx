@@ -35,9 +35,9 @@ export async function InstagramSection() {
   return (
     <section aria-labelledby="follow-along" className="mx-auto max-w-7xl px-5 text-center sm:px-8">
       <h2 id="follow-along" className="display text-3xl md:text-[2.6rem]">
-        Follow Along
+        Come hang out with us
       </h2>
-      <p className="mx-auto mt-3 max-w-md text-ink/70">The everyday moments, as they happen, on Instagram and YouTube.</p>
+      <p className="mx-auto mt-3 max-w-md text-ink/75">For more of the everyday bits and what we&rsquo;re up to, find us on Instagram and YouTube.</p>
       <ul className="mt-7 flex flex-wrap justify-center gap-3">
         {site.socials.map((s) => (
           <li key={s.href}>

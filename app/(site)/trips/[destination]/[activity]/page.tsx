@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ destinati
   const r = getActivity(p.destination, p.activity);
   if (!r) return {};
   const when = r.activity.booking.level !== "none" ? ` When tickets go on sale: ${describeRule(r.activity.booking.rule, r.destination.timezoneLabel)}.` : "";
-  return { title: `${r.activity.name} — tickets, tips & when to book`, description: `${r.activity.summary}${when}` };
+  return { title: `${r.activity.name}: tickets, tips and when to book`, description: `${r.activity.summary}${when}` };
 }
 
 export default async function ActivityPage({ params }: { params: Promise<{ destination: string; activity: string }> }) {
@@ -97,7 +97,7 @@ export default async function ActivityPage({ params }: { params: Promise<{ desti
           </div>
           {hasAffiliate && (
             <p className="mt-4 text-[0.7rem] text-stone">
-              Some links are affiliate links — we may earn a small commission at no extra cost to you.{" "}
+              Some links are affiliate links, so we may earn a small commission at no extra cost to you.{" "}
               <Link href="/disclosure" className="underline">Learn more</Link>
             </p>
           )}
@@ -120,7 +120,7 @@ export default async function ActivityPage({ params }: { params: Promise<{ desti
           )}
 
           <p className="mt-6 text-[0.7rem] text-stone">
-            Booking details last checked {formatYmd(a.lastVerified, { weekday: false, year: true })}. Release rules change — always confirm on the official site.
+            Booking details last checked {formatYmd(a.lastVerified, { weekday: false, year: true })}. Release rules change, so always confirm on the official site.
             {a.sourceUrl && (
               <>
                 {" "}

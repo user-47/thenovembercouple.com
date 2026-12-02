@@ -8,7 +8,7 @@ const TOOLS = [
   {
     href: "/admin/carousel",
     title: "Carousels",
-    body: "A whole Instagram carousel — cover, tips, Q&A, giveaway, end slide — numbered and downloaded in one go.",
+    body: "A whole Instagram carousel: cover, tips, Q&A, giveaway and end slide, numbered and downloaded in one go.",
     image: "/images/library/img-1421.jpg",
   },
   {

@@ -51,7 +51,7 @@ export function AddToTrip({
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        aria-label={item ? `${name} is in your trip — change day` : `Add ${name} to your trip`}
+        aria-label={item ? `${name} is in your trip. Change day` : `Add ${name} to your trip`}
         className={`btn btn-sm ${item ? "btn-primary" : "btn-ghost"} ${full ? "w-full" : ""}`}
       >
         {item ? "✓ In your trip" : "+ Add to trip"}

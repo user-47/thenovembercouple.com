@@ -149,13 +149,13 @@ export function renderThumbnail(ctx: CanvasRenderingContext2D, f: Format, d: Thu
   const titleBlock = d.title.trim()
     ? { h: title.size * (1 + (title.lines.length - 1) * 0.95), draw: (y: number) => drawLines(ctx, title, x, y, text) }
     : null;
-  if (titleFit.overflow) warnings.push("Title is too long for this format — shorten it.");
+  if (titleFit.overflow) warnings.push("Title is too long for this format. Shorten it.");
   if (d.title.trim().split(/\s+/).length > 6) warnings.push("Titles over 6 words are hard to read at thumbnail size.");
 
   const rule = d.accent ? { h: 6 * k, draw: (y: number) => accentRule(ctx, x, y, 72 * k, 6 * k) } : null;
   const sub = measureLines(ctx, d.subtitle, { weight: 500, family: a.display }, (landscape ? 30 : 38) * k, maxW, 1.2, 2);
   const subBlock = sub.lines.length ? { h: sub.size * (1 + (sub.lines.length - 1) * 1.2), draw: (y: number) => drawLines(ctx, sub, x, y, soft) } : null;
-  if (sub.overflow) warnings.push("Subtitle is cut off — keep it to one or two short lines.");
+  if (sub.overflow) warnings.push("Subtitle is cut off. Keep it to one or two short lines.");
 
   const block = stack([chip, titleBlock, rule, subBlock], 22 * k);
 
@@ -169,7 +169,7 @@ export function renderThumbnail(ctx: CanvasRenderingContext2D, f: Format, d: Thu
     // Panel starts at 58% of the height, or higher if the text needs the room.
     y = Math.min(H * 0.58 + pad * 0.9, band.bottom - block.h);
     panelTop = y - pad * 0.9;
-    if (panelTop < H * 0.4) warnings.push("Text takes over most of the photo — shorten the title or subtitle.");
+    if (panelTop < H * 0.4) warnings.push("Text covers most of the photo. Shorten the title or subtitle.");
   }
   if (y < band.top) warnings.push("Text runs into the top of the frame.");
   const widest = Math.max(

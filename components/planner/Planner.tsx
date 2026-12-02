@@ -57,7 +57,7 @@ export function Planner({
           savedAt: new Date().toISOString(),
         });
         setTab("calendar");
-        setNotice("Welcome back — your saved trip is loaded.");
+        setNotice("Welcome back. Your saved trip is loaded.");
       })
       .catch(() => setNotice("We couldn't find that saved trip. The link may have expired."));
   }, [hydrated, token, trip.token, d.slug, replace]);
@@ -94,7 +94,7 @@ export function Planner({
 
   function copyOurTrip() {
     if (!trip.startDate) {
-      setNotice(`Pick your arrival date first — we'll map our ${ourDays.length} days onto yours.`);
+      setNotice(`Pick your arrival date first, and we'll map our ${ourDays.length} days onto yours.`);
       startRef.current?.focus();
       return;
     }
@@ -217,7 +217,7 @@ export function Planner({
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-12 lg:items-center">
                 <label className="lg:col-span-4">
                   <span className="sr-only">Search activities</span>
-                  <input className="field" placeholder="Search — e.g. Pokémon, temple, aquarium" value={q} onChange={(e) => setQ(e.target.value)} />
+                  <input className="field" placeholder="Search, e.g. Pokémon, temple, aquarium" value={q} onChange={(e) => setQ(e.target.value)} />
                 </label>
                 <label className="lg:col-span-3">
                   <span className="sr-only">Category</span>

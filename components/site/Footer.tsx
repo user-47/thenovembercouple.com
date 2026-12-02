@@ -11,7 +11,7 @@ export function Footer() {
       <footer className="mt-16 rounded-t-panel bg-espresso text-linen md:mt-20">
         <div className="mx-auto flex max-w-7xl flex-col gap-8 px-5 py-10 sm:px-8 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-col gap-7 sm:flex-row sm:items-center sm:gap-10">
-            <Link href="/" aria-label={`${site.name} — home`} className="shrink-0">
+            <Link href="/" aria-label={`${site.name}, home`} className="shrink-0">
               <Emblem size={84} tone="light" />
             </Link>
             <span aria-hidden className="hidden h-14 w-px bg-linen/20 sm:block" />

@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ destinati
   const b = getDestination((await params).destination);
   if (!b) return {};
   return {
-    title: `${b.destination.name} — our family itinerary & trip planner`,
+    title: `${b.destination.name} with kids: our itinerary and trip planner`,
     description: `${b.destination.tagline} ${b.itinerary.days.length} days, every booking date, and a planner to make it yours.`,
   };
 }
@@ -37,7 +37,7 @@ export default async function DestinationPage({ params }: { params: Promise<{ de
     ["Where", tripCities(d.cities).join(", ")],
     ["Travelling with", site.kidsAges],
     ["Experiences", `${activities.length}, all with booking notes`],
-    ["Must pre-book", `${preBook} — dates in the planner`],
+    ["Must pre-book", `${preBook} (dates in the planner)`],
   ];
 
   return (
@@ -51,7 +51,6 @@ export default async function DestinationPage({ params }: { params: Promise<{ de
               {d.ourTrip.label} · {itinerary.days.length} days
             </p>
             <h1 className="display relative mt-6 text-7xl sm:text-8xl md:text-9xl">{d.name}</h1>
-            {d.nameLocal && <p className="display relative mt-5 text-3xl text-bronze">{d.nameLocal}</p>}
           </div>
           <p className="relative mx-auto mt-8 max-w-2xl text-lg leading-relaxed text-espresso/85">{d.intro}</p>
           <div className="relative mt-10 flex flex-col justify-center gap-3 sm:flex-row sm:items-center">
@@ -87,7 +86,7 @@ export default async function DestinationPage({ params }: { params: Promise<{ de
               <h2 className="display mt-4 text-5xl">In {d.name}, the best things sell out in minutes.</h2>
               <p className="mt-6 leading-relaxed text-paper/75">
                 Many tickets are released on a fixed day at a fixed time ({d.timezoneLabel}). Add them to your plan and we&rsquo;ll tell you the
-                exact moment — in your own time zone — and remind you.
+                exact moment, in your own time zone, and remind you.
               </p>
             </div>
             <ul className="divide-y divide-paper/15 border-y border-paper/15 md:col-span-8">
@@ -110,7 +109,7 @@ export default async function DestinationPage({ params }: { params: Promise<{ de
           align="center"
           eyebrow="Our itinerary"
           title={`Our ${itinerary.days.length} days`}
-          intro="Exactly what we planned — paced for a three- and five-year-old. Copy it into the planner and it maps onto your own dates."
+          intro="Exactly what we planned, paced for a three- and five-year-old. Copy it into the planner and it maps onto your own dates."
         />
 
         <ol className="mt-20 space-y-20">
