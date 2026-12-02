@@ -146,7 +146,7 @@ export function describeRule(rule: BookingRule, tzLabel: string): string {
     case "monthlyRelease":
       return `Whole month released on the ${ordinal(rule.dayOfMonth)} of the ${rule.monthsAhead === 1 ? "previous month" : `month ${rule.monthsAhead} months before`}${rule.time ? ` · ${fmt12(rule.time)} ${tzLabel}` : ""}`;
     case "lottery":
-      return `Lottery — enter ${rule.entryMonthsBefore} months before`;
+      return `Lottery: enter ${rule.entryMonthsBefore} months before`;
     case "recommended":
       return rule.daysBefore === 0 ? "Book ahead when you can" : `Book ~${rule.daysBefore} days ahead`;
   }

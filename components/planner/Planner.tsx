@@ -12,7 +12,7 @@ import { TicketCalendar } from "./TicketCalendar";
 import type { PlannerData } from "./shared";
 
 type Tab = "discover" | "trip" | "calendar";
-type Sort = "book-first" | "city" | "ours";
+type Sort = "book-first" | "city";
 
 export function Planner({
   data,
@@ -36,7 +36,6 @@ export function Planner({
   const [category, setCategory] = useState<string>("All");
   const [kids, setKids] = useState(false);
   const [mustBook, setMustBook] = useState(false);
-  const [ours, setOurs] = useState(false);
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<Sort>("book-first");
 
@@ -70,14 +69,17 @@ export function Planner({
         (category === "All" || a.categories.includes(category)) &&
         (!kids || a.kidFriendly) &&
         (!mustBook || a.booking.level === "essential") &&
-        (!ours || (a.tncDays?.length ?? 0) > 0) &&
         (!needle || `${a.name} ${a.nameLocal ?? ""} ${a.area ?? ""} ${a.summary}`.toLowerCase().includes(needle)),
     );
-    if (sort === "book-first") return [...list].sort(compareBookFirst);
-    if (sort === "city") return [...list].sort((a, b) => d.cities.indexOf(a.city) - d.cities.indexOf(b.city));
+    // What we did comes first, in the order we did it; everything else follows, sorted as chosen.
     const firstDay = (a: Activity) => a.tncDays?.[0] ?? Infinity;
-    return [...list].sort((a, b) => firstDay(a) - firstDay(b));
-  }, [activities, city, category, kids, mustBook, ours, q, sort, d.cities]);
+    const ours = list.filter((a) => a.tncDays?.length).sort((a, b) => firstDay(a) - firstDay(b));
+    const rest = list.filter((a) => !a.tncDays?.length);
+    if (sort === "book-first") rest.sort(compareBookFirst);
+    else rest.sort((a, b) => d.cities.indexOf(a.city) - d.cities.indexOf(b.city));
+    return { ours, rest, count: list.length };
+  }, [activities, city, category, kids, mustBook, q, sort, d.cities]);
+  const oursTotal = useMemo(() => activities.filter((a) => a.tncDays?.length).length, [activities]);
 
   const actionCount = useMemo(() => {
     if (!hydrated) return 0;
@@ -235,32 +237,65 @@ export function Planner({
                   <Toggle checked={mustBook} onChange={setMustBook}>
                     Must pre-book
                   </Toggle>
-                  <Toggle checked={ours} onChange={setOurs}>
-                    On our trip
-                  </Toggle>
                 </div>
               </div>
             </div>
 
-            <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
-              <p className="text-xs text-stone">
-                {filtered.length} of {activities.length} experiences
-              </p>
-              <label className="flex items-center gap-3 text-sm">
-                <span className="text-stone">Sort</span>
-                <select className="field w-auto py-1" value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
-                  <option value="book-first">Book first</option>
-                  <option value="city">By city</option>
-                  <option value="ours">Our itinerary order</option>
-                </select>
-              </label>
-            </div>
-            <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {filtered.map((a, i) => (
-                <ActivityCard key={a.slug} a={a} d={d} index={i} />
-              ))}
-            </div>
-            {filtered.length === 0 && <p className="display py-16 text-center text-2xl text-espresso/70">Nothing matches those filters.</p>}
+            <p className="mt-8 text-xs text-stone">
+              {filtered.count} of {activities.length} experiences
+            </p>
+
+            {filtered.count === 0 && <p className="display py-16 text-center text-2xl text-espresso/70">Nothing matches those filters.</p>}
+
+            {filtered.ours.length > 0 && (
+              <section aria-labelledby="what-we-did" className="mt-6">
+                <div className="flex flex-wrap items-end justify-between gap-4 border-b border-rule pb-5">
+                  <div>
+                    <p className="eyebrow text-bronze">Our trip · {filtered.ours.length === oursTotal ? oursTotal : `${filtered.ours.length} of ${oursTotal}`}</p>
+                    <h2 id="what-we-did" className="display mt-2 text-4xl">
+                      What we did
+                    </h2>
+                    <p className="mt-2 max-w-xl text-sm text-espresso/80">Everything from our {ourDays.length} days, in the order we did it.</p>
+                  </div>
+                  {filtered.rest.length > 0 && (
+                    <a href="#more-to-do" className="text-link text-sm">
+                      {filtered.rest.length} more things to do ↓
+                    </a>
+                  )}
+                </div>
+                <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                  {filtered.ours.map((a, i) => (
+                    <ActivityCard key={a.slug} a={a} d={d} index={i} />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {filtered.rest.length > 0 && (
+              <section aria-labelledby="more-to-do-title" id="more-to-do" className="mt-20 scroll-mt-36">
+                <div className="flex flex-wrap items-end justify-between gap-4 border-b border-rule pb-5">
+                  <div>
+                    <p className="eyebrow text-bronze">Everything else · {filtered.rest.length}</p>
+                    <h2 id="more-to-do-title" className="display mt-2 text-4xl">
+                      More to do in {d.name}
+                    </h2>
+                    <p className="mt-2 max-w-xl text-sm text-espresso/80">Not on our trip this time, with the same booking details so you can build your own.</p>
+                  </div>
+                  <label className="flex items-center gap-3 text-sm">
+                    <span className="text-stone">Sort</span>
+                    <select className="field w-auto py-1" value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+                      <option value="book-first">Book first</option>
+                      <option value="city">By city</option>
+                    </select>
+                  </label>
+                </div>
+                <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                  {filtered.rest.map((a, i) => (
+                    <ActivityCard key={a.slug} a={a} d={d} index={filtered.ours.length + i} />
+                  ))}
+                </div>
+              </section>
+            )}
           </>
         )}
 
