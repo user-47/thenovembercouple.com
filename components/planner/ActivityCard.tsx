@@ -11,6 +11,7 @@ export function ActivityCard({
   d,
   index,
   wide = false,
+  showDays = true,
   sizes,
 }: {
   a: Activity;
@@ -18,6 +19,8 @@ export function ActivityCard({
   index: number;
   /** Landscape photo, for the trip page's two- and three-up grids. */
   wide?: boolean;
+  /** The "On our trip · Day N" tag. Off on the trip page, which picks what we did by hand. */
+  showDays?: boolean;
   sizes?: string;
 }) {
   const href = `/trips/${d.slug}/${a.slug}`;
@@ -40,7 +43,7 @@ export function ActivityCard({
       <div className="flex flex-1 flex-col p-5">
         <div className="flex flex-wrap items-center gap-2">
           <LevelBadge level={a.booking.level} />
-          {a.tncDays?.length ? (
+          {showDays && a.tncDays?.length ? (
             <span className="eyebrow text-[0.6rem] text-bronze">On our trip · Day {a.tncDays.join(" & ")}</span>
           ) : null}
         </div>

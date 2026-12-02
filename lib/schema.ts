@@ -96,6 +96,8 @@ export const destinationSchema = z.object({
   coverCaption: z.string().optional(),
   cities: z.array(z.string()),
   categories: z.array(z.string()),
+  /** Activity slugs shown under "Some of what we did" on the trip page (four works best). */
+  weDid: z.array(z.string()).default([]),
   essentials: z
     .array(
       z.object({

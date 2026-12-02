@@ -5,10 +5,8 @@ import { Arc, Ring } from "@/components/brand/Arc";
 import { site } from "@/content/site";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { describeRule } from "@/lib/booking-rules";
-import { formatYmd } from "@/lib/dates";
 import { TripFaq } from "@/components/site/TripFaq";
 import { ActivityCard } from "@/components/planner/ActivityCard";
-import { ShowMore } from "@/components/ui/ShowMore";
 import { getAllDestinations, getTrip, tripCities, tripDateRange, type DestinationBundle } from "@/lib/destinations";
 
 // Live trips get the full page; coming-soon trips get a short page with their FAQ.
@@ -30,24 +28,17 @@ export async function generateMetadata({ params }: { params: Promise<{ destinati
   };
 }
 
-const statusLabel = { booked: "Booked", reserved: "Reserved", "to-book": "To book" } as const;
-
 export default async function DestinationPage({ params }: { params: Promise<{ destination: string }> }) {
   const b = getTrip((await params).destination);
   if (!b) notFound();
   if (b.destination.status !== "live") return <ComingSoonTripPage trip={b} />;
   const { destination: d, itinerary, activities } = b;
-  const bySlug = new Map(activities.map((a) => [a.slug, a]));
   const mustBook = activities.filter((a) => a.booking.sellOutRisk === "extreme" || a.booking.sellOutRisk === "high");
   const preBook = activities.filter((a) => a.booking.level === "essential").length;
-  // What we did, in the order we did it; then everything else, grouped by city in the trip's own city order.
-  // Trains go last so the first four cards are the highlights, not the airport transfer.
-  const isTransport = (a: (typeof activities)[number]) => a.categories.includes("Getting around");
-  const ours = activities
-    .filter((a) => a.tncDays?.length)
-    .sort((a, b) => Number(isTransport(a)) - Number(isTransport(b)) || a.tncDays![0] - b.tncDays![0]);
+  // A handful of things we did (picked in destination.json), then everything else, by city.
+  const ours = d.weDid.map((slug) => activities.find((a) => a.slug === slug)).filter((a) => a !== undefined);
   const more = activities
-    .filter((a) => !a.tncDays?.length)
+    .filter((a) => !d.weDid.includes(a.slug))
     .sort((a, b) => d.cities.indexOf(a.city) - d.cities.indexOf(b.city));
   const glance: [string, string][] = [
     ["When", tripDateRange(d.ourTrip)],
@@ -75,12 +66,14 @@ export default async function DestinationPage({ params }: { params: Promise<{ de
             <Link href={`/trips/${d.slug}/planner`} className="btn btn-primary btn-lg">
               Open the trip planner
             </Link>
-            <a href="#itinerary" className="text-link px-2 py-3 text-sm">
-              See what we did ↓
-            </a>
+            {ours.length > 0 && (
+              <a href="#what-we-did" className="text-link px-2 py-3 text-sm">
+                Some of what we did ↓
+              </a>
+            )}
             {more.length > 0 && (
               <a href="#more-to-do" className="text-link px-2 py-3 text-sm">
-                {more.length} more things to do ↓
+                {more.length} things to do ↓
               </a>
             )}
           </div>
@@ -126,83 +119,35 @@ export default async function DestinationPage({ params }: { params: Promise<{ de
         </div>
       </section>
 
-      {/* What we did: the activities from our trip, four at a time */}
-      <section id="itinerary" className="mx-auto max-w-5xl scroll-mt-24 px-5 pt-24 sm:px-8">
-        <SectionHeading
-          align="center"
-          eyebrow="What we did"
-          title={`Our ${itinerary.days.length} days`}
-          intro="Everything we did, in the order we did it, paced for a three- and five-year-old. Add anything to your own plan as you go."
-        />
-        <ShowMore initial={4} className="mt-14 grid gap-8 sm:grid-cols-2" moreLabel={`View all ${ours.length} things we did`}>
-          {ours.map((a, i) => (
-            <ActivityCard key={a.slug} a={a} d={d} index={i} wide sizes="(max-width: 640px) 100vw, 480px" />
-          ))}
-        </ShowMore>
-
-        <details className="group mt-12 border-t border-rule pt-8 text-center">
-          <summary className="text-link mx-auto w-fit cursor-pointer list-none text-sm [&::-webkit-details-marker]:hidden">
-            <span className="group-open:hidden">Prefer it hour by hour? See our full day-by-day plan ↓</span>
-            <span className="hidden group-open:inline">Hide the day-by-day plan ↑</span>
-          </summary>
-          <ol className="mt-14 space-y-20 text-left">
-            {itinerary.days.map((day) => (
-              <li key={day.day}>
-                {day.transfer && (
-                  <p className="mb-10 border-y border-bronze/40 py-4 text-center text-sm italic text-espresso">{day.transfer}</p>
-                )}
-                <div className="grid gap-6 md:grid-cols-12">
-                  <div className="md:col-span-4">
-                    <p className="eyebrow text-bronze">Day {day.day}</p>
-                    <p className="display mt-2 text-4xl">{formatYmd(day.date)}</p>
-                    <p className="eyebrow mt-3 text-stone">{day.location}</p>
-                  </div>
-                  <div className="md:col-span-8">
-                    <h3 className="display text-3xl italic">{day.title}</h3>
-                    <ul className="mt-6 divide-y divide-rule border-t border-rule">
-                      {day.entries.map((e, i) => {
-                        const a = e.activity ? bySlug.get(e.activity) : undefined;
-                        return (
-                          <li key={i} className="grid grid-cols-[5.5rem_1fr] gap-4 py-4 text-[0.95rem]">
-                            <span className="text-sm font-medium text-espresso">{e.time}</span>
-                            <span className="leading-relaxed">
-                              {a ? (
-                                <Link href={`/trips/${d.slug}/${a.slug}`} className="link-underline">
-                                  {e.title}
-                                </Link>
-                              ) : (
-                                e.title
-                              )}
-                              {e.status && (
-                                <span className={`eyebrow ml-3 inline-block px-2 py-0.5 text-[0.55rem] ${e.status === "to-book" ? "border border-alert text-alert" : "bg-ok text-paper"}`}>
-                                  {statusLabel[e.status]}
-                                </span>
-                              )}
-                            </span>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </div>
-                </div>
-              </li>
+      {/* Some of what we did */}
+      {ours.length > 0 && (
+        <section id="what-we-did" className="mx-auto max-w-5xl scroll-mt-24 px-5 pt-24 sm:px-8">
+          <SectionHeading
+            align="center"
+            eyebrow="Our trip"
+            title="Some of what we did"
+            intro="A few of the things we did with our three- and five-year-old. Add any of them to your own plan."
+          />
+          <div className="mt-14 grid gap-8 sm:grid-cols-2">
+            {ours.map((a, i) => (
+              <ActivityCard key={a.slug} a={a} d={d} index={i} wide showDays={false} sizes="(max-width: 640px) 100vw, 480px" />
             ))}
-          </ol>
-        </details>
-      </section>
+          </div>
+        </section>
+      )}
 
-      {/* Everything else */}
+      {/* Everything you can do */}
       {more.length > 0 && (
         <section id="more-to-do" className="mx-auto max-w-7xl scroll-mt-24 px-5 pt-28 sm:px-8">
           <SectionHeading
             align="center"
-            eyebrow="Everything else"
-            title={`More to do in ${d.name}`}
-            intro={`${more.length} things that weren't on our trip this time, with the same booking notes. Add any of them to your plan.`}
+            eyebrow="Plan your own"
+            title={`Everything to do in ${d.name}`}
+            intro={`${more.length} things to see, eat and book, each with booking notes. Add any of them to your plan.`}
           />
           <div className="mt-14 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {more.map((a, i) => (
-              <ActivityCard key={a.slug} a={a} d={d} index={ours.length + i} wide sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px" />
+              <ActivityCard key={a.slug} a={a} d={d} index={ours.length + i} wide showDays={false} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px" />
             ))}
           </div>
         </section>

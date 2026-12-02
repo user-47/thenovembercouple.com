@@ -38,6 +38,9 @@ export function getAllDestinations(): DestinationBundle[] {
         }
       }
     }
+    for (const slug of destination.weDid) {
+      if (!slugs.has(slug)) throw new Error(`[${destination.slug}] weDid references unknown activity "${slug}"`);
+    }
     return { destination, itinerary, activities };
   });
   return cache;
