@@ -47,7 +47,17 @@ export default async function ActivityPage({ params }: { params: Promise<{ desti
 
       <div className="mt-10 grid gap-12 lg:grid-cols-12">
         <div className="lg:col-span-6">
-          <Frame src={a.image} alt={a.name} label={a.name} sublabel={a.city} seed={a.slug.length} className="aspect-[4/5]" sizes="(max-width: 1024px) 100vw, 50vw" priority />
+          <Frame src={a.image} alt={a.imageAlt ?? a.name} label={a.name} sublabel={a.city} seed={a.slug.length} className="aspect-[4/5]" sizes="(max-width: 1024px) 100vw, 50vw" priority />
+          {a.image && a.imageCredit && (
+            <p className="mt-3 text-xs text-stone">
+              Photo:{" "}
+              <a href={a.imageCredit.source} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+                {a.imageCredit.author}
+              </a>
+              , {a.imageCredit.license}
+              {a.imageCredit.source.includes("wikimedia.org") ? ", via Wikimedia Commons" : ""}. Not taken on our trip.
+            </p>
+          )}
         </div>
 
         <div className="lg:col-span-6 lg:pt-6">

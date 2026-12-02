@@ -55,6 +55,9 @@ export const activitySchema = z.object({
   priceFrom: z.number().nonnegative().nullable().optional(), // destination currency, adult, approx.
   priceNote: z.string().optional(),
   image: z.string().optional(),
+  imageAlt: z.string().optional(),
+  /** Set for photos that aren't ours (e.g. Wikimedia Commons), so we credit them as the licence asks. */
+  imageCredit: z.object({ author: z.string(), license: z.string(), source: z.string().url() }).optional(),
   summary: z.string(),
   tncTip: z.string().optional(),
   tncDays: z.array(z.number().int().positive()).optional(), // days on the couple's itinerary

@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Arc, Ring } from "@/components/brand/Arc";
-import { Reveal } from "@/components/ui/Reveal";
 import { site } from "@/content/site";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { describeRule } from "@/lib/booking-rules";
 import { formatYmd } from "@/lib/dates";
 import { TripFaq } from "@/components/site/TripFaq";
+import { ActivityCard } from "@/components/planner/ActivityCard";
+import { ShowMore } from "@/components/ui/ShowMore";
 import { getAllDestinations, getTrip, tripCities, tripDateRange, type DestinationBundle } from "@/lib/destinations";
 
 // Live trips get the full page; coming-soon trips get a short page with their FAQ.
@@ -39,7 +40,12 @@ export default async function DestinationPage({ params }: { params: Promise<{ de
   const bySlug = new Map(activities.map((a) => [a.slug, a]));
   const mustBook = activities.filter((a) => a.booking.sellOutRisk === "extreme" || a.booking.sellOutRisk === "high");
   const preBook = activities.filter((a) => a.booking.level === "essential").length;
-  // Everything we didn't do on this trip, grouped by city in the trip's own city order.
+  // What we did, in the order we did it; then everything else, grouped by city in the trip's own city order.
+  // Trains go last so the first four cards are the highlights, not the airport transfer.
+  const isTransport = (a: (typeof activities)[number]) => a.categories.includes("Getting around");
+  const ours = activities
+    .filter((a) => a.tncDays?.length)
+    .sort((a, b) => Number(isTransport(a)) - Number(isTransport(b)) || a.tncDays![0] - b.tncDays![0]);
   const more = activities
     .filter((a) => !a.tncDays?.length)
     .sort((a, b) => d.cities.indexOf(a.city) - d.cities.indexOf(b.city));
@@ -120,19 +126,28 @@ export default async function DestinationPage({ params }: { params: Promise<{ de
         </div>
       </section>
 
-      {/* Itinerary */}
+      {/* What we did: the activities from our trip, four at a time */}
       <section id="itinerary" className="mx-auto max-w-5xl scroll-mt-24 px-5 pt-24 sm:px-8">
         <SectionHeading
           align="center"
           eyebrow="What we did"
           title={`Our ${itinerary.days.length} days`}
-          intro="Exactly what we planned, paced for a three- and five-year-old. Copy it into the planner and it maps onto your own dates."
+          intro="Everything we did, in the order we did it, paced for a three- and five-year-old. Add anything to your own plan as you go."
         />
+        <ShowMore initial={4} className="mt-14 grid gap-8 sm:grid-cols-2" moreLabel={`View all ${ours.length} things we did`}>
+          {ours.map((a, i) => (
+            <ActivityCard key={a.slug} a={a} d={d} index={i} wide sizes="(max-width: 640px) 100vw, 480px" />
+          ))}
+        </ShowMore>
 
-        <ol className="mt-20 space-y-20">
-          {itinerary.days.map((day) => (
-            <li key={day.day}>
-              <Reveal>
+        <details className="group mt-12 border-t border-rule pt-8 text-center">
+          <summary className="text-link mx-auto w-fit cursor-pointer list-none text-sm [&::-webkit-details-marker]:hidden">
+            <span className="group-open:hidden">Prefer it hour by hour? See our full day-by-day plan ↓</span>
+            <span className="hidden group-open:inline">Hide the day-by-day plan ↑</span>
+          </summary>
+          <ol className="mt-14 space-y-20 text-left">
+            {itinerary.days.map((day) => (
+              <li key={day.day}>
                 {day.transfer && (
                   <p className="mb-10 border-y border-bronze/40 py-4 text-center text-sm italic text-espresso">{day.transfer}</p>
                 )}
@@ -170,34 +185,26 @@ export default async function DestinationPage({ params }: { params: Promise<{ de
                     </ul>
                   </div>
                 </div>
-              </Reveal>
-            </li>
-          ))}
-        </ol>
-
+              </li>
+            ))}
+          </ol>
+        </details>
       </section>
 
       {/* Everything else */}
       {more.length > 0 && (
-        <section id="more-to-do" className="mx-auto max-w-5xl scroll-mt-24 px-5 pt-28 sm:px-8">
+        <section id="more-to-do" className="mx-auto max-w-7xl scroll-mt-24 px-5 pt-28 sm:px-8">
           <SectionHeading
             align="center"
             eyebrow="Everything else"
             title={`More to do in ${d.name}`}
-            intro={`${more.length} things that weren't on our trip this time, with the same booking notes. Add any of them to your plan in the planner.`}
+            intro={`${more.length} things that weren't on our trip this time, with the same booking notes. Add any of them to your plan.`}
           />
-          <ul className="mt-14 grid border-t border-rule md:grid-cols-2 md:gap-x-10">
-            {more.map((a) => (
-              <li key={a.slug} className="border-b border-rule">
-                <Link href={`/trips/${d.slug}/${a.slug}`} className="group block py-6">
-                  <p className="eyebrow text-[0.6rem] text-stone">{a.city}</p>
-                  <p className="display mt-2 text-2xl leading-tight group-hover:text-bronze">{a.name}</p>
-                  <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-espresso/80">{a.summary}</p>
-                  {a.booking.level !== "none" && <p className="mt-3 text-xs font-medium text-ink">{describeRule(a.booking.rule, d.timezoneLabel)}</p>}
-                </Link>
-              </li>
+          <div className="mt-14 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            {more.map((a, i) => (
+              <ActivityCard key={a.slug} a={a} d={d} index={ours.length + i} wide sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px" />
             ))}
-          </ul>
+          </div>
         </section>
       )}
 

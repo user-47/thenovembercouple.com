@@ -2,21 +2,30 @@ import type { ActivityLink } from "./schema";
 
 /**
  * Affiliate partners. Links in content carry the plain partner URL; the /go route
- * appends the tracking parameter from env so IDs never live in content files.
+ * adds the tracking ID from env so IDs never live in content files.
+ *
+ * Most partners take the ID as a query parameter. Klook instead wraps the page in its own
+ * redirect (the format its dashboard generates):
+ *   https://affiliate.klook.com/redirect?aid=<id>&k_site=<encoded klook.com URL>
  */
-export const partners: Record<string, { name: string; param: string; env: string }> = {
-  klook: { name: "Klook", param: "aid", env: "AFFILIATE_KLOOK_AID" },
+export const partners: Record<string, { name: string; env: string; param?: string; wrap?: (url: string, id: string) => string }> = {
+  klook: {
+    name: "Klook",
+    env: "AFFILIATE_KLOOK_AID",
+    wrap: (url, id) => `https://affiliate.klook.com/redirect?aid=${encodeURIComponent(id)}&k_site=${encodeURIComponent(url)}`,
+  },
   getyourguide: { name: "GetYourGuide", param: "partner_id", env: "AFFILIATE_GYG_PARTNER_ID" },
   viator: { name: "Viator", param: "pid", env: "AFFILIATE_VIATOR_PID" },
 };
 
-export function withAffiliate(url: string, partner?: string): string {
+export function withAffiliate(url: string, partner?: string, env: Record<string, string | undefined> = process.env): string {
   if (!partner) return url;
   const p = partners[partner];
-  const id = p ? process.env[p.env] : undefined;
+  const id = p ? env[p.env] : undefined;
   if (!p || !id) return url;
+  if (p.wrap) return p.wrap(url, id);
   const u = new URL(url);
-  u.searchParams.set(p.param, id);
+  if (p.param) u.searchParams.set(p.param, id);
   return u.toString();
 }
 
