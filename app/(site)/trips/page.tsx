@@ -59,7 +59,7 @@ function LiveTrip({ trip: { destination: d, itinerary, activities }, seed }: { t
         label={d.name}
         sublabel={d.ourTrip.label}
         seed={seed}
-        position="50% 62%"
+        position={d.coverPosition ?? "50% 50%"}
         className="aspect-[4/5] rounded-card sm:aspect-[5/6]"
         sizes="(max-width: 768px) 100vw, 50vw"
       />

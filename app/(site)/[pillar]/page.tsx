@@ -57,7 +57,7 @@ export default async function PillarPage({ params }: { params: Promise<{ pillar:
             {trips.map(({ destination: d, itinerary }) => (
               <li key={d.slug}>
                 <Link href={`/trips/${d.slug}`} className="group grid items-center gap-6 py-8 md:grid-cols-12">
-                  <Frame src={d.coverImage} alt={d.coverImageAlt ?? d.name} position="50% 62%" label={`${d.name}: trip cover`} seed={1} className="aspect-[4/3] rounded-2xl md:col-span-4" sizes="(max-width: 768px) 100vw, 33vw" />
+                  <Frame src={d.coverImage} alt={d.coverImageAlt ?? d.name} position={d.coverPosition ?? "50% 50%"} label={`${d.name}: trip cover`} seed={1} className="aspect-[4/3] rounded-2xl md:col-span-4" sizes="(max-width: 768px) 100vw, 33vw" />
                   <div className="md:col-span-7 md:col-start-6">
                     <p className="eyebrow text-[0.62rem] text-stone">
                       {tripDateRange(d.ourTrip)} · {itinerary.days.length} days
@@ -117,7 +117,7 @@ function LatestTripHero({ trip }: { trip: NonNullable<ReturnType<typeof getLates
   return (
     <HeroSlides
       label={`Our latest trip: ${d.name}`}
-      slides={d.coverImage ? [{ src: d.coverImage, alt: d.coverImageAlt ?? `Our ${d.name} trip`, caption: d.coverCaption ?? d.name, position: "50% 62%" }] : []}
+      slides={d.coverImage ? [{ src: d.coverImage, alt: d.coverImageAlt ?? `Our ${d.name} trip`, caption: d.coverCaption ?? d.name, position: d.coverPosition ?? "50% 50%" }] : []}
     >
       <div className="mx-auto flex min-h-[min(80svh,720px)] max-w-7xl items-end px-5 pb-24 pt-36 sm:px-8 lg:items-center lg:pb-20">
         <div className="max-w-xl on-photo">

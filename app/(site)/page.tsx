@@ -97,7 +97,7 @@ export default function Home() {
                 src={latest.destination.coverImage}
                 alt={latest.destination.coverImageAlt ?? `Our ${latest.destination.name} trip`}
                 label={`${latest.destination.name}: featured story image`}
-                position="50% 62%"
+                position={latest.destination.coverPosition ?? "50% 50%"}
                 seed={1}
                 className="h-full w-full"
                 sizes="(max-width: 1024px) 100vw, 42vw"

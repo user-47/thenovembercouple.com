@@ -94,6 +94,8 @@ export const destinationSchema = z.object({
   coverImageAlt: z.string().optional(),
   /** Place name shown on the cover photo, e.g. "Kaminarimon, Tokyo". */
   coverCaption: z.string().optional(),
+  /** CSS object-position for the cover crop, e.g. "50% 40%". */
+  coverPosition: z.string().optional(),
   cities: z.array(z.string()),
   categories: z.array(z.string()),
   /** Activity slugs shown under "Some of what we did" on the trip page (four works best). */
