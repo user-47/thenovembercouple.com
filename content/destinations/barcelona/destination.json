@@ -1,0 +1,15 @@
+{
+  "slug": "barcelona",
+  "name": "Barcelona",
+  "tagline": "Our Barcelona trip is on its way, with the plan and the planner to go with it.",
+  "intro": "Our Barcelona trip is on its way, with the plan and the planner to go with it.",
+  "status": "coming-soon",
+  "timezone": "Europe/Madrid",
+  "timezoneLabel": "CET",
+  "currency": "EUR",
+  "currencySymbol": "€",
+  "ourTrip": { "label": "Coming soon" },
+  "cities": ["Barcelona"],
+  "categories": [],
+  "essentials": []
+}

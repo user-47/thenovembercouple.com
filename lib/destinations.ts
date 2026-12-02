@@ -22,8 +22,9 @@ export function getAllDestinations(): DestinationBundle[] {
   if (cache) return cache;
   cache = rawDestinations.map((raw) => {
     const destination = destinationSchema.parse(raw.destination);
-    const itinerary = itinerarySchema.parse(raw.itinerary);
-    const activities = activitySchema.array().parse(raw.activities);
+    // Coming-soon trips may not have an itinerary or activities yet.
+    const itinerary = itinerarySchema.parse(raw.itinerary ?? { summary: "", days: [] });
+    const activities = activitySchema.array().parse(raw.activities ?? []);
 
     const slugs = new Set<string>();
     for (const a of activities) {
@@ -46,19 +47,30 @@ export function tripCities(cities: string[]) {
   return cities.filter((c) => c !== "Day trips");
 }
 
-export function tripDateRange(start: string, end: string) {
-  return `${formatYmd(start, { weekday: false })} – ${formatYmd(end, { weekday: false, year: true })}`;
+/** "Nov 24 – Dec 7, 2026", or the trip's label (e.g. "Coming soon") when it has no dates yet. */
+export function tripDateRange(trip: Destination["ourTrip"]) {
+  if (!trip.start || !trip.end) return trip.label;
+  return `${formatYmd(trip.start, { weekday: false })} – ${formatYmd(trip.end, { weekday: false, year: true })}`;
 }
 
-/** The live trip with the most recent start date — featured as "Latest trip". */
+/** Trips with their own pages, planner and reminders. Coming-soon trips are left out. */
+export function getLiveDestinations(): DestinationBundle[] {
+  return getAllDestinations().filter((b) => b.destination.status === "live");
+}
+
+/** Trips announced but not published yet: shown as cards on /trips only. */
+export function getComingSoonTrips(): DestinationBundle[] {
+  return getAllDestinations().filter((b) => b.destination.status === "coming-soon");
+}
+
+/** The live trip with the most recent start date, featured as "Latest trip". */
 export function getLatestTrip(): DestinationBundle | undefined {
-  return getAllDestinations()
-    .filter((b) => b.destination.status === "live")
-    .sort((a, b) => b.destination.ourTrip.start.localeCompare(a.destination.ourTrip.start))[0];
+  return getLiveDestinations().sort((a, b) => (b.destination.ourTrip.start ?? "").localeCompare(a.destination.ourTrip.start ?? ""))[0];
 }
 
+/** A live trip by slug. Coming-soon trips return undefined, so their URLs 404. */
 export function getDestination(slug: string): DestinationBundle | undefined {
-  return getAllDestinations().find((d) => d.destination.slug === slug);
+  return getLiveDestinations().find((d) => d.destination.slug === slug);
 }
 
 export function getActivity(destinationSlug: string, activitySlug: string) {

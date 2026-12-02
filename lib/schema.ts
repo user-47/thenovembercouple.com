@@ -81,7 +81,8 @@ export const destinationSchema = z.object({
   timezoneLabel: z.string(), // e.g. JST
   currency: z.string(), // ISO 4217
   currencySymbol: z.string(),
-  ourTrip: z.object({ start: isoDate, end: isoDate, label: z.string() }),
+  /** Dates can wait while a trip is coming soon; live trips must have them (checked below). */
+  ourTrip: z.object({ start: isoDate.optional(), end: isoDate.optional(), label: z.string() }),
   coverImage: z.string().optional(),
   /** Short, friendly title used on the homepage feature and the Travel hero. */
   headline: z.string().optional(),
@@ -101,6 +102,9 @@ export const destinationSchema = z.object({
       }),
     )
     .default([]),
+}).refine((d) => d.status !== "live" || (d.ourTrip.start && d.ourTrip.end), {
+  message: "A live trip needs ourTrip.start and ourTrip.end",
+  path: ["ourTrip"],
 });
 export type Destination = z.infer<typeof destinationSchema>;
 

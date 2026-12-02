@@ -3,10 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { withAffiliate } from "@/lib/affiliates";
-import { getAllDestinations, getDestination } from "@/lib/destinations";
+import { getLiveDestinations, getDestination } from "@/lib/destinations";
 
 export function generateStaticParams() {
-  return getAllDestinations().map((d) => ({ destination: d.destination.slug }));
+  return getLiveDestinations().map((d) => ({ destination: d.destination.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ destination: string }> }): Promise<Metadata> {

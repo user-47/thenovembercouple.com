@@ -7,10 +7,10 @@ import { site } from "@/content/site";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { describeRule } from "@/lib/booking-rules";
 import { formatYmd } from "@/lib/dates";
-import { getAllDestinations, getDestination, tripCities, tripDateRange } from "@/lib/destinations";
+import { getLiveDestinations, getDestination, tripCities, tripDateRange } from "@/lib/destinations";
 
 export function generateStaticParams() {
-  return getAllDestinations().map((d) => ({ destination: d.destination.slug }));
+  return getLiveDestinations().map((d) => ({ destination: d.destination.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ destination: string }> }): Promise<Metadata> {
@@ -31,8 +31,12 @@ export default async function DestinationPage({ params }: { params: Promise<{ de
   const bySlug = new Map(activities.map((a) => [a.slug, a]));
   const mustBook = activities.filter((a) => a.booking.sellOutRisk === "extreme" || a.booking.sellOutRisk === "high");
   const preBook = activities.filter((a) => a.booking.level === "essential").length;
+  // Everything we didn't do on this trip, grouped by city in the trip's own city order.
+  const more = activities
+    .filter((a) => !a.tncDays?.length)
+    .sort((a, b) => d.cities.indexOf(a.city) - d.cities.indexOf(b.city));
   const glance: [string, string][] = [
-    ["When", tripDateRange(d.ourTrip.start, d.ourTrip.end)],
+    ["When", tripDateRange(d.ourTrip)],
     ["Length", `${itinerary.days.length} days`],
     ["Where", tripCities(d.cities).join(", ")],
     ["Travelling with", site.kidsAges],
@@ -58,8 +62,13 @@ export default async function DestinationPage({ params }: { params: Promise<{ de
               Open the trip planner
             </Link>
             <a href="#itinerary" className="text-link px-2 py-3 text-sm">
-              See our itinerary ↓
+              See what we did ↓
             </a>
+            {more.length > 0 && (
+              <a href="#more-to-do" className="text-link px-2 py-3 text-sm">
+                {more.length} more things to do ↓
+              </a>
+            )}
           </div>
         </div>
       </section>
@@ -107,7 +116,7 @@ export default async function DestinationPage({ params }: { params: Promise<{ de
       <section id="itinerary" className="mx-auto max-w-5xl scroll-mt-24 px-5 pt-24 sm:px-8">
         <SectionHeading
           align="center"
-          eyebrow="Our itinerary"
+          eyebrow="What we did"
           title={`Our ${itinerary.days.length} days`}
           intro="Exactly what we planned, paced for a three- and five-year-old. Copy it into the planner and it maps onto your own dates."
         />
@@ -158,6 +167,33 @@ export default async function DestinationPage({ params }: { params: Promise<{ de
           ))}
         </ol>
 
+      </section>
+
+      {/* Everything else */}
+      {more.length > 0 && (
+        <section id="more-to-do" className="mx-auto max-w-5xl scroll-mt-24 px-5 pt-28 sm:px-8">
+          <SectionHeading
+            align="center"
+            eyebrow="Everything else"
+            title={`More to do in ${d.name}`}
+            intro={`${more.length} things that weren't on our trip this time, with the same booking notes. Add any of them to your plan in the planner.`}
+          />
+          <ul className="mt-14 grid border-t border-rule md:grid-cols-2 md:gap-x-10">
+            {more.map((a) => (
+              <li key={a.slug} className="border-b border-rule">
+                <Link href={`/trips/${d.slug}/${a.slug}`} className="group block py-6">
+                  <p className="eyebrow text-[0.6rem] text-stone">{a.city}</p>
+                  <p className="display mt-2 text-2xl leading-tight group-hover:text-bronze">{a.name}</p>
+                  <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-espresso/80">{a.summary}</p>
+                  {a.booking.level !== "none" && <p className="mt-3 text-xs font-medium text-ink">{describeRule(a.booking.rule, d.timezoneLabel)}</p>}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section className="mx-auto max-w-5xl px-5 sm:px-8">
         <div className="mt-24 text-center">
           <Arc className="mx-auto" width={180} />
           <p className="display mt-8 text-4xl">Make it yours.</p>

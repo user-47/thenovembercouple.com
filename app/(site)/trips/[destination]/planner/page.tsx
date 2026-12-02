@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Planner } from "@/components/planner/Planner";
-import { getAllDestinations, getDestination } from "@/lib/destinations";
+import { getLiveDestinations, getDestination } from "@/lib/destinations";
 
 export function generateStaticParams() {
-  return getAllDestinations().map((d) => ({ destination: d.destination.slug }));
+  return getLiveDestinations().map((d) => ({ destination: d.destination.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ destination: string }> }): Promise<Metadata> {

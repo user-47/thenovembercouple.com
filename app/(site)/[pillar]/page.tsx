@@ -7,7 +7,7 @@ import { StoryGrid } from "@/components/site/StoryCard";
 import { Icon } from "@/components/ui/Icon";
 import { getPillar, pillars } from "@/content/pillars";
 import { site } from "@/content/site";
-import { getAllDestinations, getLatestTrip, tripCities, tripDateRange } from "@/lib/destinations";
+import { getComingSoonTrips, getLatestTrip, getLiveDestinations, tripCities, tripDateRange } from "@/lib/destinations";
 import { getAllPosts } from "@/lib/journal";
 
 export const dynamicParams = false;
@@ -29,8 +29,9 @@ export default async function PillarPage({ params }: { params: Promise<{ pillar:
   const isTravel = p.slug === "travel";
   // Travel opens with the latest trip as its hero; the list below shows the others.
   const latest = isTravel ? getLatestTrip() : undefined;
-  const trips = isTravel ? getAllDestinations().filter((b) => b.destination.status === "live" && b.destination.slug !== latest?.destination.slug) : [];
-  const empty = posts.length === 0 && trips.length === 0 && !latest;
+  const trips = isTravel ? getLiveDestinations().filter((b) => b.destination.slug !== latest?.destination.slug) : [];
+  const soon = isTravel ? getComingSoonTrips() : [];
+  const empty = posts.length === 0 && trips.length === 0 && soon.length === 0 && !latest;
 
   return (
     <>
@@ -49,7 +50,7 @@ export default async function PillarPage({ params }: { params: Promise<{ pillar:
         )}
       </section>
 
-      {trips.length > 0 && (
+      {trips.length + soon.length > 0 && (
         <section className="mx-auto max-w-7xl px-5 pt-20 sm:px-8 md:pt-28">
           <p className="eyebrow text-bronze">{latest ? "More trips" : "Trips"}</p>
           <ul className="mt-8 divide-y divide-rule border-y border-rule">
@@ -59,7 +60,7 @@ export default async function PillarPage({ params }: { params: Promise<{ pillar:
                   <Frame src={d.coverImage} alt={d.coverImageAlt ?? d.name} position="50% 62%" label={`${d.name}: trip cover`} seed={1} className="aspect-[4/3] rounded-2xl md:col-span-4" sizes="(max-width: 768px) 100vw, 33vw" />
                   <div className="md:col-span-7 md:col-start-6">
                     <p className="eyebrow text-[0.62rem] text-stone">
-                      {tripDateRange(d.ourTrip.start, d.ourTrip.end)} · {itinerary.days.length} days
+                      {tripDateRange(d.ourTrip)} · {itinerary.days.length} days
                     </p>
                     <h2 className="display mt-3 text-4xl md:text-5xl">{d.name}</h2>
                     <p className="mt-3 text-ink/75">{tripCities(d.cities).join(" · ")}</p>
@@ -67,6 +68,18 @@ export default async function PillarPage({ params }: { params: Promise<{ pillar:
                     <span className="text-link mt-5 inline-block text-sm">Read the story →</span>
                   </div>
                 </Link>
+              </li>
+            ))}
+            {soon.map(({ destination: d }) => (
+              <li key={d.slug} className="grid items-center gap-6 py-8 md:grid-cols-12">
+                <div className="relative flex aspect-[4/3] items-end overflow-hidden rounded-2xl bg-espresso p-6 md:col-span-4">
+                  <span aria-hidden className="absolute -right-16 -top-16 h-48 w-48 rounded-full border border-champagne/40" />
+                  <span className="glass-dark relative rounded-full px-3 py-1 text-[0.7rem] font-medium tracking-wide text-white">{d.ourTrip.label}</span>
+                </div>
+                <div className="md:col-span-7 md:col-start-6">
+                  <h2 className="display text-4xl md:text-5xl">{d.name}</h2>
+                  <p className="mt-4 max-w-xl leading-relaxed text-ink/80">{d.tagline}</p>
+                </div>
               </li>
             ))}
           </ul>
@@ -112,7 +125,7 @@ function LatestTripHero({ trip }: { trip: NonNullable<ReturnType<typeof getLates
           <span className="accent-rule mt-6" />
           <p className="mt-6 max-w-md text-lg leading-relaxed text-white/85">{d.teaser ?? d.tagline}</p>
           <p className="mt-4 text-sm text-white/80">
-            {tripDateRange(d.ourTrip.start, d.ourTrip.end)} · {trip.itinerary.days.length} days · {tripCities(d.cities).join(", ")}
+            {tripDateRange(d.ourTrip)} · {trip.itinerary.days.length} days · {tripCities(d.cities).join(", ")}
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4">
             <Link href={`/trips/${d.slug}`} className="btn btn-gloss btn-lg">

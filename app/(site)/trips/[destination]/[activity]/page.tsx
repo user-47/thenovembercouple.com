@@ -6,12 +6,12 @@ import { AddToTrip } from "@/components/planner/AddToTrip";
 import { LevelBadge } from "@/components/planner/shared";
 import { describeRule } from "@/lib/booking-rules";
 import { formatYmd } from "@/lib/dates";
-import { getActivity, getAllDestinations } from "@/lib/destinations";
+import { getActivity, getLiveDestinations } from "@/lib/destinations";
 import { goHref, linkLabel, orderedLinks } from "@/lib/affiliates";
 import { durationLabel, price } from "@/lib/format";
 
 export function generateStaticParams() {
-  return getAllDestinations().flatMap((b) => b.activities.map((a) => ({ destination: b.destination.slug, activity: a.slug })));
+  return getLiveDestinations().flatMap((b) => b.activities.map((a) => ({ destination: b.destination.slug, activity: a.slug })));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ destination: string; activity: string }> }): Promise<Metadata> {
