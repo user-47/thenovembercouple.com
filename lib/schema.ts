@@ -102,6 +102,16 @@ export const destinationSchema = z.object({
       }),
     )
     .default([]),
+  /** Questions families ask about this trip; shown on the trip page and as FAQPage structured data. */
+  faqs: z
+    .array(
+      z.object({
+        q: z.string(),
+        a: z.string(),
+        links: z.array(linkSchema).default([]),
+      }),
+    )
+    .default([]),
 }).refine((d) => d.status !== "live" || (d.ourTrip.start && d.ourTrip.end), {
   message: "A live trip needs ourTrip.start and ourTrip.end",
   path: ["ourTrip"],

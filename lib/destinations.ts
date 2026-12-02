@@ -68,6 +68,11 @@ export function getLatestTrip(): DestinationBundle | undefined {
   return getLiveDestinations().sort((a, b) => (b.destination.ourTrip.start ?? "").localeCompare(a.destination.ourTrip.start ?? ""))[0];
 }
 
+/** Any trip by slug, coming-soon included: for the trip page itself, which has a coming-soon version. */
+export function getTrip(slug: string): DestinationBundle | undefined {
+  return getAllDestinations().find((d) => d.destination.slug === slug);
+}
+
 /** A live trip by slug. Coming-soon trips return undefined, so their URLs 404. */
 export function getDestination(slug: string): DestinationBundle | undefined {
   return getLiveDestinations().find((d) => d.destination.slug === slug);

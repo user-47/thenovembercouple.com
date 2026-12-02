@@ -78,10 +78,10 @@ function LiveTrip({ trip: { destination: d, itinerary, activities }, seed }: { t
   );
 }
 
-/** Announced, not published: no link, no dates, just the name and a promise. */
+/** Announced, not published: no dates yet. Links to its short page with the FAQ. */
 function ComingSoonTrip({ trip: { destination: d } }: { trip: DestinationBundle }) {
   return (
-    <div aria-label={`${d.name}, coming soon`} role="group">
+    <Link href={`/trips/${d.slug}`} className="group block">
       <div className="relative flex aspect-[4/5] flex-col justify-between overflow-hidden rounded-card bg-espresso p-8 sm:aspect-[5/6] sm:p-10">
         {d.coverImage && (
           <Frame src={d.coverImage} alt={d.coverImageAlt ?? d.name} className="absolute inset-0 opacity-60" sizes="(max-width: 768px) 100vw, 50vw" />
@@ -94,7 +94,10 @@ function ComingSoonTrip({ trip: { destination: d } }: { trip: DestinationBundle 
           <span className="accent-rule mt-6" />
         </div>
       </div>
-      <p className="mt-6 max-w-md text-espresso/85">{d.tagline}</p>
-    </div>
+      <div className="mt-6 flex items-start justify-between gap-6">
+        <p className="max-w-md text-espresso/85">{d.tagline}</p>
+        <span className="eyebrow link-underline mt-1 shrink-0">Read the FAQ →</span>
+      </div>
+    </Link>
   );
 }

@@ -7,15 +7,22 @@ import { site } from "@/content/site";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { describeRule } from "@/lib/booking-rules";
 import { formatYmd } from "@/lib/dates";
-import { getLiveDestinations, getDestination, tripCities, tripDateRange } from "@/lib/destinations";
+import { TripFaq } from "@/components/site/TripFaq";
+import { getAllDestinations, getTrip, tripCities, tripDateRange, type DestinationBundle } from "@/lib/destinations";
 
+// Live trips get the full page; coming-soon trips get a short page with their FAQ.
 export function generateStaticParams() {
-  return getLiveDestinations().map((d) => ({ destination: d.destination.slug }));
+  return getAllDestinations().map((d) => ({ destination: d.destination.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ destination: string }> }): Promise<Metadata> {
-  const b = getDestination((await params).destination);
+  const b = getTrip((await params).destination);
   if (!b) return {};
+  if (b.destination.status !== "live")
+    return {
+      title: `${b.destination.name} with kids: what to know before you go`,
+      description: `Our ${b.destination.name} trip is coming soon. Until then, answers to the questions families ask most.`,
+    };
   return {
     title: `${b.destination.name} with kids: our itinerary and trip planner`,
     description: `${b.destination.tagline} ${b.itinerary.days.length} days, every booking date, and a planner to make it yours.`,
@@ -25,8 +32,9 @@ export async function generateMetadata({ params }: { params: Promise<{ destinati
 const statusLabel = { booked: "Booked", reserved: "Reserved", "to-book": "To book" } as const;
 
 export default async function DestinationPage({ params }: { params: Promise<{ destination: string }> }) {
-  const b = getDestination((await params).destination);
+  const b = getTrip((await params).destination);
   if (!b) notFound();
+  if (b.destination.status !== "live") return <ComingSoonTripPage trip={b} />;
   const { destination: d, itinerary, activities } = b;
   const bySlug = new Map(activities.map((a) => [a.slug, a]));
   const mustBook = activities.filter((a) => a.booking.sellOutRisk === "extreme" || a.booking.sellOutRisk === "high");
@@ -193,6 +201,8 @@ export default async function DestinationPage({ params }: { params: Promise<{ de
         </section>
       )}
 
+      <TripFaq d={d} intro={`The questions families ask most about ${d.name} with little ones, answered.`} />
+
       <section className="mx-auto max-w-5xl px-5 sm:px-8">
         <div className="mt-24 text-center">
           <Arc className="mx-auto" width={180} />
@@ -212,6 +222,37 @@ export default async function DestinationPage({ params }: { params: Promise<{ de
           </div>
         </div>
       </section>
+    </>
+  );
+}
+
+/** A trip we've announced but not published: the name, a promise, and the FAQ in the meantime. */
+function ComingSoonTripPage({ trip: { destination: d } }: { trip: DestinationBundle }) {
+  return (
+    <>
+      <section className="mx-auto max-w-7xl px-5 pt-10 sm:px-8 sm:pt-16">
+        <div className="relative overflow-hidden rounded-panel bg-espresso px-8 py-20 text-center sm:px-16 sm:py-28">
+          <span aria-hidden className="absolute -right-24 -top-24 h-80 w-80 rounded-full border border-champagne/40" />
+          <span aria-hidden className="absolute -right-8 -top-8 h-48 w-48 rounded-full border border-champagne/25" />
+          <span aria-hidden className="absolute -bottom-32 -left-20 h-80 w-80 rounded-full border border-champagne/20" />
+          <div className="relative on-photo">
+            <span className="glass-dark inline-block rounded-full px-4 py-1.5 text-xs font-medium tracking-wide text-white">{d.ourTrip.label}</span>
+            <h1 className="display mt-8 text-7xl sm:text-8xl md:text-9xl">{d.name}</h1>
+            <span className="accent-rule mx-auto mt-8" />
+            <p className="mx-auto mt-8 max-w-xl text-lg leading-relaxed text-white/85">{d.intro}</p>
+            <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
+              <a href="#faq" className="btn btn-gloss btn-lg">
+                Read the FAQ
+              </a>
+              <a href={site.instagram} target="_blank" rel="noopener noreferrer" className="btn btn-glass btn-lg">
+                Follow along on Instagram
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+      <TripFaq d={d} intro={`Our ${d.name} plan and planner are on the way. In the meantime, here's what families usually want to know.`} />
+      <div className="pb-8" />
     </>
   );
 }

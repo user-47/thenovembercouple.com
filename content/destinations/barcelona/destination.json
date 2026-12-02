@@ -11,5 +11,81 @@
   "ourTrip": { "label": "Coming soon" },
   "cities": ["Barcelona"],
   "categories": [],
-  "essentials": []
+  "essentials": [],
+  "faqs": [
+    {
+      "q": "Is Barcelona good with young kids?",
+      "a": "Yes. There are beaches right in the city, big parks like Ciutadella with playgrounds and the zoo, the aquarium at Port Vell, the CosmoCaixa science museum and the Tibidabo amusement park on the hill above the city. Distances are short and most of the sights are easy to pair with a play break."
+    },
+    {
+      "q": "Do we need to book Sagrada Família ahead?",
+      "a": "Yes. Entry is by timed ticket and the good slots go days or weeks ahead in busy months. Book online on the official site. Park Güell's monumental zone also works on timed tickets, so book that too.",
+      "links": [
+        {
+          "label": "Sagrada Família tickets (official)",
+          "url": "https://sagradafamilia.org/en/tickets",
+          "kind": "official"
+        }
+      ]
+    },
+    {
+      "q": "Is Barcelona stroller friendly?",
+      "a": "Mostly. The Eixample has wide, flat sidewalks. The Gothic Quarter is narrow, busy and partly cobbled, and Park Güell and Montjuïc are hilly. Many metro stations have lifts, but not all, so check the station before you rely on it."
+    },
+    {
+      "q": "Do kids pay on public transport?",
+      "a": "Children under 4 ride free on the metro and buses. Older kids need a ticket. A multi-trip card usually works out cheaper than buying single tickets.",
+      "links": [
+        {
+          "label": "TMB tickets and fares",
+          "url": "https://www.tmb.cat/en/barcelona-fares-metro-bus",
+          "kind": "official"
+        }
+      ]
+    },
+    {
+      "q": "What time do people eat?",
+      "a": "Later than at home. Lunch runs from about 1:30 to 3:30, and many kitchens don't open for dinner until 8 or 8:30. Children are welcome in restaurants in the evening. Making lunch the main meal and snacking on tapas later is an easy way to fit in with little ones."
+    },
+    {
+      "q": "Is it safe?",
+      "a": "Generally, yes. The thing to watch for is pickpocketing, which is common around La Rambla, on the metro and on the beaches. Keep bags zipped and in front of you, and don't leave phones on café tables."
+    },
+    {
+      "q": "Which beach is best for kids?",
+      "a": "Barceloneta is the closest and the busiest. Nova Icària and Bogatell, a little further along, are usually calmer and easier with children, with lifeguards in the summer season."
+    },
+    {
+      "q": "When should we go with kids?",
+      "a": "May, June, September and October are warm without the peak crowds. July and August are hot and very busy. Winter is mild for walking around, but it's not beach weather."
+    },
+    {
+      "q": "Do we tip?",
+      "a": "It isn't expected. Rounding up or leaving a little extra for good service is appreciated, but there's no set percentage."
+    },
+    {
+      "q": "What language is spoken?",
+      "a": "Catalan and Spanish are both official, and English is common in the tourist areas. A hola and a gràcies go a long way."
+    },
+    {
+      "q": "Will our plugs and chargers work?",
+      "a": "Spain uses round two-pin plugs at 230 volts, so bring an adapter. Phone, tablet and laptop chargers handle the voltage. Check anything that heats up before you plug it in."
+    },
+    {
+      "q": "Do Canadians need a visa?",
+      "a": "Canadians can visit the Schengen area, which includes Spain, without a visa for up to 90 days in any 180-day period. The EU is bringing in new entry checks and an online travel authorization called ETIAS, so check the official pages before you book.",
+      "links": [
+        {
+          "label": "Spain travel advice (Government of Canada)",
+          "url": "https://travel.gc.ca/destinations/spain",
+          "kind": "official"
+        },
+        {
+          "label": "ETIAS (official EU site)",
+          "url": "https://travel-europe.europa.eu/etias_en",
+          "kind": "official"
+        }
+      ]
+    }
+  ]
 }
