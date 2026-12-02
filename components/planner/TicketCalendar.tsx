@@ -140,7 +140,7 @@ export function TicketCalendar({ data, trip }: { data: PlannerData; trip: Trip }
       <aside className="lg:col-span-4">
         <div className="sticky top-28 space-y-6">
           <div className="bg-ink p-7 text-paper">
-            <p className="eyebrow text-bronze-light">Never miss a release</p>
+            <p className="eyebrow text-bronze-light">Never miss a ticket release</p>
             <p className="display mt-3 text-3xl">Add every date to your calendar</p>
             <p className="mt-3 text-sm leading-relaxed text-paper/75">
               One file with all {upcoming.length} booking dates, each with an alert the day before and 15 minutes before.
