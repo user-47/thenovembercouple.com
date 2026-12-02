@@ -60,5 +60,73 @@
       "body": "Send big suitcases hotel-to-hotel between Tokyo and Kyoto and ride the Shinkansen with just a day bag. Book at your hotel front desk the day before.",
       "links": []
     }
+  ],
+  "faqs": [
+    {
+      "q": "Is Japan a good trip with young kids?",
+      "a": "Yes. It's safe, very clean and easy to get around. Public toilets are everywhere, department stores and big stations have baby rooms, and there's a convenience store on almost every corner for snacks, drinks and diapers. The main thing to plan around is the walking, so keep days short and build in rest."
+    },
+    {
+      "q": "Do kids pay on trains?",
+      "a": "On JR and most other lines, children under 6 ride free with a paying adult, and kids aged 6 to 11 pay a child fare, roughly half the adult price. On the Shinkansen, under-6s are free if they sit on your lap; if you want them in their own reserved seat, you buy a child ticket."
+    },
+    {
+      "q": "Should we bring a stroller?",
+      "a": "Yes, a compact one that folds with one hand. Stations have lifts, but they can be a walk from the platform you need. Some temples have steep paths, steps or gravel, so a carrier helps there. Avoid packed trains at rush hour, roughly 7:30 to 9:30 in the morning."
+    },
+    {
+      "q": "Do we need car seats in taxis?",
+      "a": "Taxis in Japan are exempt from car seat rules and most don't carry them. Most of the time you'll be on trains anyway. If you want a seat for a longer drive, book a private transfer that provides one or bring a light travel booster."
+    },
+    {
+      "q": "What can picky eaters eat?",
+      "a": "More than you'd think. Convenience stores sell rice balls, sandwiches, fruit and yogurt. Family restaurant chains have picture menus and kids' meals, and department store food halls have something for everyone. Plain rice, noodles, karaage and gyoza tend to go down well."
+    },
+    {
+      "q": "What about food allergies?",
+      "a": "Packaged food in Japan is labelled for the major allergens, but the labels are in Japanese and restaurant kitchens can't always guarantee anything. Carry a written allergy card in Japanese, and bring any medication you need from home."
+    },
+    {
+      "q": "Cash or card?",
+      "a": "Cards and phone payments work in most hotels, shops and restaurants in the cities. Keep some cash for small restaurants, temples, shrines and market stalls. 7-Eleven ATMs accept foreign cards. A Suica or other IC card covers trains, buses, vending machines and convenience stores.",
+      "links": [
+        {
+          "label": "Suica in Apple Wallet",
+          "url": "https://www.jreast.co.jp/multi/en/pass/suica.html",
+          "kind": "official"
+        }
+      ]
+    },
+    {
+      "q": "Do we tip?",
+      "a": "No. Tipping isn't part of the culture and staff may try to give the money back. Good service is simply the standard."
+    },
+    {
+      "q": "Will our plugs and chargers work?",
+      "a": "Japan uses the same two flat-pin plugs as Canada, at 100 volts instead of 120. Phone, tablet and laptop chargers are fine. Check anything that heats up, like hair tools, before you plug it in."
+    },
+    {
+      "q": "Do Canadians need a visa?",
+      "a": "Canadian passport holders don't need a visa for a short holiday in Japan. Entry rules can change, so check the Government of Canada travel advice page before you go.",
+      "links": [
+        {
+          "label": "Japan travel advice (Government of Canada)",
+          "url": "https://travel.gc.ca/destinations/japan",
+          "kind": "official"
+        }
+      ]
+    },
+    {
+      "q": "When should we go with kids?",
+      "a": "Spring (late March to April) and autumn (October to November) are the most comfortable, and also the busiest. June and July bring the rainy season, and summer is hot and humid. Winter is cold but often clear, with smaller crowds in the cities."
+    },
+    {
+      "q": "Which tickets sell out fastest?",
+      "a": "Tokyo Disney tickets go on sale 60 days ahead at 2 PM Japan time, Pokémon Café opens bookings 31 days ahead, and the Ghibli Museum releases a whole month at once on the 10th of the month before. Add them to the planner and it will give you the exact time in your own time zone, then remind you."
+    },
+    {
+      "q": "How do we manage luggage with kids?",
+      "a": "Use luggage forwarding. Your hotel front desk can send big suitcases on to your next hotel, usually arriving the next day, so you only carry a day bag on the train. It makes moving between cities with children much easier."
+    }
   ]
 }

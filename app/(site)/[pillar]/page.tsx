@@ -71,15 +71,18 @@ export default async function PillarPage({ params }: { params: Promise<{ pillar:
               </li>
             ))}
             {soon.map(({ destination: d }) => (
-              <li key={d.slug} className="grid items-center gap-6 py-8 md:grid-cols-12">
-                <div className="relative flex aspect-[4/3] items-end overflow-hidden rounded-2xl bg-espresso p-6 md:col-span-4">
-                  <span aria-hidden className="absolute -right-16 -top-16 h-48 w-48 rounded-full border border-champagne/40" />
-                  <span className="glass-dark relative rounded-full px-3 py-1 text-[0.7rem] font-medium tracking-wide text-white">{d.ourTrip.label}</span>
-                </div>
-                <div className="md:col-span-7 md:col-start-6">
-                  <h2 className="display text-4xl md:text-5xl">{d.name}</h2>
-                  <p className="mt-4 max-w-xl leading-relaxed text-ink/80">{d.tagline}</p>
-                </div>
+              <li key={d.slug}>
+                <Link href={`/trips/${d.slug}`} className="group grid items-center gap-6 py-8 md:grid-cols-12">
+                  <div className="relative flex aspect-[4/3] items-end overflow-hidden rounded-2xl bg-espresso p-6 md:col-span-4">
+                    <span aria-hidden className="absolute -right-16 -top-16 h-48 w-48 rounded-full border border-champagne/40" />
+                    <span className="glass-dark relative rounded-full px-3 py-1 text-[0.7rem] font-medium tracking-wide text-white">{d.ourTrip.label}</span>
+                  </div>
+                  <div className="md:col-span-7 md:col-start-6">
+                    <h2 className="display text-4xl md:text-5xl">{d.name}</h2>
+                    <p className="mt-4 max-w-xl leading-relaxed text-ink/80">{d.tagline}</p>
+                    <span className="text-link mt-5 inline-block text-sm">Read the FAQ →</span>
+                  </div>
+                </Link>
               </li>
             ))}
           </ul>
