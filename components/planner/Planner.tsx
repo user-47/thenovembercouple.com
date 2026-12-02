@@ -122,7 +122,7 @@ export function Planner({
       <div className="border-y border-rule bg-paper">
         <div className="mx-auto grid max-w-7xl gap-6 px-5 py-8 sm:px-8 md:grid-cols-12 md:items-end">
           <label className="md:col-span-3">
-            <span className="eyebrow text-stone">Arrive</span>
+            <span className="eyebrow text-stone">Arrive in Japan</span>
             <input
               ref={startRef}
               type="date"
@@ -132,7 +132,7 @@ export function Planner({
             />
           </label>
           <label className="md:col-span-3">
-            <span className="eyebrow text-stone">Leave</span>
+            <span className="eyebrow text-stone">Leaving Japan</span>
             <input
               type="date"
               className="field"
