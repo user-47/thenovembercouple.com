@@ -20,7 +20,7 @@
       "howTo": "Dated tickets open 60 days ahead at 2 PM Japan time and are sold online only. There are no tickets at the gate. Weekends and holidays can sell out. The official site can reject some foreign cards; Klook is a reliable fallback.",
       "links": [
         { "label": "Official tickets", "url": "https://www.tokyodisneyresort.jp/en/ticket/index.html", "kind": "official" },
-        { "label": "Klook", "url": "https://www.klook.com/search/result/?query=Tokyo%20Disneyland", "kind": "affiliate", "partner": "klook" }
+        { "label": "Klook", "url": "https://www.klook.com/en-US/activity/695-tokyo-disney-resort-1-day-pass-tokyo", "kind": "affiliate", "partner": "klook" }
       ]
     },
     "lastVerified": "2026-11-27",
@@ -46,7 +46,7 @@
       "howTo": "Same release as Disneyland: 60 days ahead at 2 PM Japan time, online only. No tickets at the gate.",
       "links": [
         { "label": "Official tickets", "url": "https://www.tokyodisneyresort.jp/en/ticket/index.html", "kind": "official" },
-        { "label": "Klook", "url": "https://www.klook.com/search/result/?query=Tokyo%20DisneySea", "kind": "affiliate", "partner": "klook" }
+        { "label": "Klook", "url": "https://www.klook.com/en-US/activity/695-tokyo-disney-resort-1-day-pass-tokyo", "kind": "affiliate", "partner": "klook" }
       ]
     },
     "lastVerified": "2026-11-27",
@@ -73,7 +73,7 @@
       "howTo": "No fixed release date. Tickets come out in batches roughly 2–3 months ahead. Book 3–4 weeks out for weekends and holidays. No tickets at the door.",
       "links": [
         { "label": "Official tickets", "url": "https://teamlabplanets.dmm.com/en", "kind": "official" },
-        { "label": "Klook", "url": "https://www.klook.com/search/result/?query=teamLab%20Planets", "kind": "affiliate", "partner": "klook" },
+        { "label": "Klook", "url": "https://www.klook.com/en-US/activity/25300-teamlab-planets-toyosu-tokyo-ticket", "kind": "affiliate", "partner": "klook" },
         { "label": "GetYourGuide", "url": "https://www.getyourguide.com/s/?q=teamLab%20Planets", "kind": "affiliate", "partner": "getyourguide" }
       ]
     },
@@ -127,7 +127,7 @@
       "howTo": "Adult web tickets open two weeks ahead at midnight Japan time, and sunset slots can vanish within hours. Children’s tickets are counter-only, so a child can’t be booked online.",
       "links": [
         { "label": "Official tickets", "url": "https://www.shibuya-scramble-square.com/sky/ticket/", "kind": "official" },
-        { "label": "Klook", "url": "https://www.klook.com/search/result/?query=Shibuya%20Sky", "kind": "affiliate", "partner": "klook" }
+        { "label": "Klook", "url": "https://www.klook.com/en-US/activity/70672-shibuya-sky-tokyo", "kind": "affiliate", "partner": "klook" }
       ]
     },
     "lastVerified": "2026-11-27",
@@ -277,7 +277,7 @@
       "sellOutRisk": "low",
       "links": [
         { "label": "Official site", "url": "https://www.sumida-aquarium.com/en/", "kind": "official" },
-        { "label": "Klook", "url": "https://www.klook.com/search/result/?query=Sumida%20Aquarium", "kind": "affiliate", "partner": "klook" }
+        { "label": "Klook", "url": "https://www.klook.com/en-US/activity/59360-tokyo-skytree-sumida-aquarium-combo-ticket", "kind": "affiliate", "partner": "klook" }
       ]
     },
     "lastVerified": "2026-11-14",
@@ -301,7 +301,7 @@
       "sellOutRisk": "low",
       "links": [
         { "label": "Official tickets", "url": "https://www.tokyo-skytree.jp/en/", "kind": "official" },
-        { "label": "Klook", "url": "https://www.klook.com/search/result/?query=Tokyo%20Skytree", "kind": "affiliate", "partner": "klook" }
+        { "label": "Klook", "url": "https://www.klook.com/en-US/activity/41352-tokyo-skytree", "kind": "affiliate", "partner": "klook" }
       ]
     },
     "lastVerified": "2026-11-14",
