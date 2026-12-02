@@ -54,7 +54,8 @@ export default async function ActivityPage({ params }: { params: Promise<{ desti
               <a href={a.imageCredit.source} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
                 {a.imageCredit.author}
               </a>
-              , {a.imageCredit.license}, via Wikimedia Commons. Not taken on our trip.
+              , {a.imageCredit.license}
+              {a.imageCredit.source.includes("wikimedia.org") ? ", via Wikimedia Commons" : ""}. Not taken on our trip.
             </p>
           )}
         </div>

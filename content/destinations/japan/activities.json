@@ -308,6 +308,47 @@
     "sourceUrl": "https://www.tokyo-skytree.jp/en/"
   },
   {
+    "slug": "shibuya-go-karting",
+    "image": "/images/klook/shibuya-go-karting.jpg",
+    "imageAlt": "Go-karts driving past the Shibuya 109 building at night",
+    "imageCredit": {
+      "author": "Klook",
+      "license": "used with permission",
+      "source": "https://www.klook.com/en-US/activity/116875-shibuya-go-karting-experience-by-akiba-kart-shibuya"
+    },
+    "name": "Street go-karting in Shibuya",
+    "city": "Tokyo",
+    "area": "Shibuya",
+    "categories": [
+      "Experiences"
+    ],
+    "kidFriendly": false,
+    "kidNotes": "Every driver needs a full licence plus an International Driving Permit, so this one is for the grown-ups. Plan it as a date night, or take turns while the other parent has the kids.",
+    "durationHrs": 1,
+    "priceFrom": null,
+    "priceNote": "From about US$63 per driver on Klook",
+    "summary": "Drive a go-kart on real Tokyo streets, under Shibuya's neon. A grown-ups-only thrill.",
+    "booking": {
+      "level": "recommended",
+      "rule": {
+        "type": "recommended",
+        "daysBefore": 7
+      },
+      "sellOutRisk": "medium",
+      "howTo": "Book a time slot online. Bring your original driver's licence, a paper International Driving Permit (1949 Geneva Convention type; Canadians get one from CAA before leaving) and your passport. Digital permits aren't accepted. Arrive about 20 minutes early for the safety briefing.",
+      "links": [
+        {
+          "label": "Klook",
+          "url": "https://www.klook.com/en-US/activity/116875-shibuya-go-karting-experience-by-akiba-kart-shibuya",
+          "kind": "affiliate",
+          "partner": "klook"
+        }
+      ]
+    },
+    "lastVerified": "2026-12-02",
+    "sourceUrl": "https://www.klook.com/en-US/activity/116875-shibuya-go-karting-experience-by-akiba-kart-shibuya"
+  },
+  {
     "slug": "sensoji-kimono-photoshoot",
     "image": "/images/library/img-0745-2.jpg",
     "imageAlt": "Kaminarimon gate and its giant red lantern at Sensō-ji",
