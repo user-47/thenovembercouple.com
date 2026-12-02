@@ -48,13 +48,13 @@ export default function Home() {
               We&rsquo;re {site.couple}. From exploring new cities to finding a good spot to eat closer to home, we share what we enjoy, where we go
               and what we learn along the way.
             </p>
-            <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4">
+            <div className="mt-9 flex flex-wrap items-center gap-3">
               <Link href="/journal" className="btn btn-gloss btn-lg">
                 Explore our stories <Icon name="arrow" className="h-4 w-4" strokeWidth={1.8} />
               </Link>
               {latest && (
-                <Link href={`/trips/${latest.destination.slug}/planner`} className="text-sm font-medium underline decoration-champagne underline-offset-[0.35em] hover:decoration-white">
-                  Plan a trip
+                <Link href={`/trips/${latest.destination.slug}/planner`} className="btn btn-glass btn-lg">
+                  Plan your {latest.destination.name} trip
                 </Link>
               )}
             </div>
