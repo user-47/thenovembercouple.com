@@ -14,6 +14,7 @@ import {
   shade,
   SCRIM,
   measureLines,
+  media,
   onLight,
   snapshot,
   stack,
@@ -177,7 +178,7 @@ export function renderQuestion(ctx: CanvasRenderingContext2D, f: Format, d: Ques
             ctx.beginPath();
             ctx.roundRect(tx, ty, tileW, tileH, 36 * k);
             ctx.clip();
-            const img = p ? a.images.get(p.src) : undefined;
+            const img = p ? media(a, p) : undefined;
             if (img && p) cover(ctx, img, tx, ty, tileW, tileH, p);
             else emptySlot(ctx, tx, ty, tileW, tileH);
             const g = ctx.createLinearGradient(0, ty + tileH * 0.5, 0, ty + tileH);

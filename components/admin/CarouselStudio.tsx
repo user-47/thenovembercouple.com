@@ -15,10 +15,12 @@ import {
   newId,
   renderSlide,
   slidePhotos,
+  slideVideo,
   type CarouselDraft,
   type Slide,
   type SlideKind,
 } from "@/lib/studio/templates/carousel";
+import { renderVideo } from "@/lib/studio/video";
 import { createZip } from "@/lib/studio/zip";
 
 const KIND_LABEL = Object.fromEntries(SLIDE_KINDS.map((k) => [k.kind, k.label])) as Record<SlideKind, string>;
@@ -107,6 +109,7 @@ export function CarouselStudio() {
               formats={[c.format]}
               render={(ctx, _f, a) => renderSlide(ctx, c, i, a)}
               photos={slidePhotos(s, c)}
+              video={slideVideo(s, c)}
               onDrag={draggable ? (dx, dy) => update((cur) => ({ slides: cur.slides.map((x, j) => (j === i && "photo" in x.d ? ({ ...x, d: { ...x.d, photo: nudge(x.d.photo, dx, dy) } } as Slide) : x)) })) : undefined}
               deps={c}
               caption={
@@ -128,7 +131,7 @@ export function CarouselStudio() {
 function SlideEditor({ slide: s, theme, patch }: { slide: Slide; theme: CarouselDraft["theme"]; patch: (p: object) => void }) {
   switch (s.kind) {
     case "cover":
-      return <ThumbnailEditor d={s.d} update={patch} />;
+      return <ThumbnailEditor d={s.d} update={patch} allowVideo />;
     case "text":
       return <TextEditor d={s.d} update={patch} theme={theme} />;
     case "photo":
@@ -276,6 +279,8 @@ function ExportAll({ c }: { c: CarouselDraft }) {
   const [canShare, setCanShare] = useState(false);
   const [ready, setReady] = useState<File[] | null>(null);
   const [error, setError] = useState("");
+  const [status, setStatus] = useState("");
+  const videos = c.slides.filter((s) => slideVideo(s, c)).length;
 
   useEffect(() => {
     try {
@@ -287,13 +292,32 @@ function ExportAll({ c }: { c: CarouselDraft }) {
   // Any edit invalidates prepared files.
   useEffect(() => setReady(null), [c]);
 
+  /** Photo slides become PNGs and video slides MP4s, numbered in carousel order. */
   async function renderAll(): Promise<File[]> {
     const f = FORMATS[c.format];
     const base = `tnc-${slug(c.name)}`;
     const files: File[] = [];
-    for (let j = 0; j < c.slides.length; j++) {
-      const blob = await renderToBlob(f, (ctx, _f, a) => renderSlide(ctx, c, j, a), slidePhotos(c.slides[j], c));
-      files.push(new File([blob], `${base}-${String(j + 1).padStart(2, "0")}.png`, { type: "image/png" }));
+    const notes = new Set<string>();
+    let done = 0;
+    try {
+      for (let j = 0; j < c.slides.length; j++) {
+        const name = `${base}-${String(j + 1).padStart(2, "0")}`;
+        const draw = (ctx: CanvasRenderingContext2D, _f: unknown, a: Parameters<typeof renderSlide>[3]) => renderSlide(ctx, c, j, a);
+        const clip = slideVideo(c.slides[j], c);
+        if (clip) {
+          done++;
+          const label = videos > 1 ? `Making video ${done} of ${videos}` : "Making the video";
+          setStatus(`${label}…`);
+          const { blob, notes: n } = await renderVideo(f, draw, slidePhotos(c.slides[j], c), clip, (p) => setStatus(`${label}… ${Math.round(p * 100)}%`));
+          n.forEach((x) => notes.add(x));
+          files.push(new File([blob], `${name}.mp4`, { type: "video/mp4" }));
+        } else {
+          const blob = await renderToBlob(f, draw, slidePhotos(c.slides[j], c));
+          files.push(new File([blob], `${name}.png`, { type: "image/png" }));
+        }
+      }
+    } finally {
+      setStatus([...notes].join(" "));
     }
     return files;
   }
@@ -347,6 +371,11 @@ function ExportAll({ c }: { c: CarouselDraft }) {
             Prepare for Photos
           </button>
         ))}
+      {(status || (videos > 0 && !busy)) && (
+        <span className="w-full text-[0.75rem] text-stone" aria-live="polite">
+          {status || `${videos} video slide${videos > 1 ? "s" : ""} download${videos > 1 ? "" : "s"} as MP4. Making ${videos > 1 ? "them" : "it"} takes a little while.`}
+        </span>
+      )}
       {error && <span className="w-full text-[0.75rem] text-alert">{error}</span>}
     </>
   );

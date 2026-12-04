@@ -29,23 +29,90 @@ export const SCRIM = scrim;
 
 export type Theme = "photo" | "espresso" | "ivory";
 
-/** A photo placed in a frame: focal point (0–1) and zoom (1 = just covers). */
+/** The part of an uploaded video a slide uses, in seconds. */
+export interface VideoClip {
+  start: number;
+  length: number;
+  /** Length of the whole source video. */
+  duration: number;
+  sound: boolean;
+}
+
+/** A photo (or video) placed in a frame: focal point (0–1) and zoom (1 = just covers). */
 export interface Photo {
   src: string;
   x: number;
   y: number;
   zoom: number;
+  /** Set when the background is a video: the still frame shown is the clip's first. */
+  video?: VideoClip;
 }
+
+/** Anything a template can draw as a photo: a photo, a video frame, or a playing video. */
+export type Drawable = HTMLImageElement | HTMLCanvasElement | HTMLVideoElement;
 
 export interface Assets {
   display: string;
   sans: string;
-  images: Map<string, HTMLImageElement>;
+  /** Keyed by mediaKey(photo). */
+  images: Map<string, Drawable>;
   emblemLight: HTMLImageElement;
   emblemDark: HTMLImageElement;
 }
 
 const cache = new Map<string, Promise<HTMLImageElement>>();
+
+/** Asset key for a photo. Videos are keyed by their clip start, so the still frame follows the trim. */
+export const mediaKey = (p: Photo) => (p.video ? `${p.src}#t=${p.video.start.toFixed(2)}` : p.src);
+const VIDEO_KEY = /#t=([\d.]+)$/;
+
+/** The loaded image (or video frame) for a photo. */
+export const media = (a: Assets, p: Photo | null | undefined) => (p ? a.images.get(mediaKey(p)) : undefined);
+
+const frames = new Map<string, Promise<HTMLCanvasElement>>();
+
+/** One frame of a video, as a canvas, for previews and thumbnails. */
+export function loadVideoFrame(key: string): Promise<HTMLCanvasElement> {
+  if (!frames.has(key)) {
+    const [, t] = key.match(VIDEO_KEY) ?? [, "0"];
+    const src = key.replace(VIDEO_KEY, "");
+    frames.set(
+      key,
+      new Promise((resolve, reject) => {
+        const v = document.createElement("video");
+        v.muted = true;
+        v.playsInline = true;
+        v.preload = "auto";
+        const fail = () => {
+          frames.delete(key);
+          reject(new Error("Couldn't read that video in this browser. Try an MP4, or use Safari or Chrome."));
+        };
+        v.onerror = fail;
+        v.onloadeddata = () => {
+          v.onseeked = () => {
+            const c = document.createElement("canvas");
+            c.width = v.videoWidth;
+            c.height = v.videoHeight;
+            c.getContext("2d")!.drawImage(v, 0, 0);
+            v.removeAttribute("src");
+            v.load();
+            resolve(c);
+          };
+          v.currentTime = Math.min(Number(t), Math.max(0, v.duration - 0.05));
+        };
+        v.src = src;
+      }),
+    );
+  }
+  return frames.get(key)!;
+}
+
+/** Pixel size of anything drawable. */
+export function dims(img: Drawable) {
+  if (img instanceof HTMLImageElement) return { w: img.naturalWidth, h: img.naturalHeight };
+  if (img instanceof HTMLVideoElement) return { w: img.videoWidth, h: img.videoHeight };
+  return { w: img.width, h: img.height };
+}
 
 export function loadImage(src: string): Promise<HTMLImageElement> {
   if (!cache.has(src)) {
@@ -90,8 +157,13 @@ export async function loadAssets(srcs: (string | undefined | null)[]): Promise<A
     ),
   );
   const unique = [...new Set(srcs.filter((s): s is string => Boolean(s)))];
-  const images = new Map<string, HTMLImageElement>();
-  await Promise.all(unique.map(async (s) => images.set(s, await loadImage(s).catch(() => null as never))));
+  const images = new Map<string, Drawable>();
+  await Promise.all(
+    unique.map(async (s) => {
+      const img = await (VIDEO_KEY.test(s) ? loadVideoFrame(s) : loadImage(s)).catch(() => null);
+      if (img) images.set(s, img);
+    }),
+  );
   const [emblemLight, emblemDark] = await Promise.all([loadSvg("/brand/tnc-emblem-light.svg"), loadSvg("/brand/tnc-emblem.svg")]);
   return { display, sans, images, emblemLight, emblemDark };
 }
@@ -105,10 +177,12 @@ export function tracking(ctx: CanvasRenderingContext2D, px: number) {
 const supportsFilter = () => typeof CanvasRenderingContext2D !== "undefined" && "filter" in CanvasRenderingContext2D.prototype;
 
 /** Draw an image to cover a rectangle, honouring focal point and zoom (like object-position). */
-export function cover(ctx: CanvasRenderingContext2D, img: HTMLImageElement, x: number, y: number, w: number, h: number, p: Pick<Photo, "x" | "y" | "zoom">) {
-  const s = Math.max(w / img.naturalWidth, h / img.naturalHeight) * Math.max(1, p.zoom);
-  const dw = img.naturalWidth * s;
-  const dh = img.naturalHeight * s;
+export function cover(ctx: CanvasRenderingContext2D, img: Drawable, x: number, y: number, w: number, h: number, p: Pick<Photo, "x" | "y" | "zoom">) {
+  const { w: iw, h: ih } = dims(img);
+  if (!iw || !ih) return;
+  const s = Math.max(w / iw, h / ih) * Math.max(1, p.zoom);
+  const dw = iw * s;
+  const dh = ih * s;
   ctx.save();
   ctx.beginPath();
   ctx.rect(x, y, w, h);
@@ -353,7 +427,7 @@ export function emblem(ctx: CanvasRenderingContext2D, a: Assets, tone: "light" |
 
 /** Full-canvas background for a theme. Photo themes get an espresso wash for legibility. */
 export function background(ctx: CanvasRenderingContext2D, W: number, H: number, theme: Theme, photo: Photo | null, a: Assets, wash: number = scrim.wash) {
-  const img = photo ? a.images.get(photo.src) : undefined;
+  const img = media(a, photo);
   if (theme === "photo" && img && photo) {
     cover(ctx, img, 0, 0, W, H, photo);
     ctx.fillStyle = shade(Math.max(wash, scrim.wash));

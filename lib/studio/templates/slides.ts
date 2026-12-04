@@ -12,6 +12,7 @@ import {
   gloss,
   ink,
   measureLines,
+  media,
   shade,
   SCRIM,
   onLight,
@@ -56,7 +57,7 @@ export function renderText(ctx: CanvasRenderingContext2D, f: Format, d: TextDraf
   background(ctx, W, H, d.theme, d.photo, a, 0.68);
   const backdrop = snapshot(ctx);
 
-  const insetImg = d.inset ? a.images.get(d.inset.src) : undefined;
+  const insetImg = d.inset ? media(a, d.inset) : undefined;
   const insetH = d.inset ? Math.round((band.bottom - band.top) * (H > W ? 0.4 : 0.34)) : 0;
 
   const chipSt = { weight: 600, family: a.sans, track: 0.16, upper: true };
@@ -170,7 +171,7 @@ export function renderPhoto(ctx: CanvasRenderingContext2D, f: Format, d: PhotoDr
   const pad = 84 * k;
   const band = safeBand(f);
   const warnings: string[] = [];
-  const img = d.photo ? a.images.get(d.photo.src) : undefined;
+  const img = d.photo ? media(a, d.photo) : undefined;
   if (img && d.photo) cover(ctx, img, 0, 0, W, H, d.photo);
   else {
     emptySlot(ctx, 0, 0, W, H);

@@ -24,11 +24,12 @@ export const THEMES: { value: Theme; label: string }[] = [
   { value: "ivory", label: "Ivory" },
 ];
 
-export function ThumbnailEditor({ d, update }: Editor<ThumbnailDraft>) {
+/** `allowVideo` is set in the carousel, where a slide can export as an MP4. */
+export function ThumbnailEditor({ d, update, allowVideo = false }: Editor<ThumbnailDraft> & { allowVideo?: boolean }) {
   return (
     <>
-      <Section title="Photo">
-        <PhotoPicker label="Background photo" value={d.photo} onChange={(photo) => update({ photo })} />
+      <Section title={allowVideo ? "Photo or video" : "Photo"}>
+        <PhotoPicker label={allowVideo ? "Background photo or video" : "Background photo"} value={d.photo} onChange={(photo) => update({ photo })} allowVideo={allowVideo} />
       </Section>
       <Section title="Text">
         <TextField label="Label chip" value={d.eyebrow} onChange={(eyebrow) => update({ eyebrow })} placeholder="e.g. Japan" max={24} />
@@ -71,7 +72,15 @@ function BackgroundSection({ d, update, theme }: Editor<{ theme: Theme; photo: P
   return (
     <Section title="Look">
       {!theme && <Segmented label="Background" value={d.theme} onChange={(v) => update({ theme: v })} options={THEMES} />}
-      {t === "photo" && <PhotoPicker label={theme ? "Background photo (leave empty to reuse the carousel's first photo)" : "Background photo"} value={d.photo} onChange={(photo) => update({ photo })} allowNone={Boolean(theme)} />}
+      {t === "photo" && (
+        <PhotoPicker
+          label={theme ? "Background photo or video (leave empty to reuse the carousel's first photo)" : "Background photo"}
+          value={d.photo}
+          onChange={(photo) => update({ photo })}
+          allowNone={Boolean(theme)}
+          allowVideo={Boolean(theme)}
+        />
+      )}
     </Section>
   );
 }
@@ -126,7 +135,9 @@ export function QuestionEditor({ d, update, theme, inCarousel = false }: Editor<
           ]}
         />
         {!theme && <Segmented label="Background" value={d.theme} onChange={(v) => update({ theme: v })} options={THEMES} />}
-        {(theme ?? d.theme) === "photo" && <PhotoPicker label="Background photo" value={d.photo} onChange={(photo) => update({ photo })} />}
+        {(theme ?? d.theme) === "photo" && (
+          <PhotoPicker label={inCarousel ? "Background photo or video" : "Background photo"} value={d.photo} onChange={(photo) => update({ photo })} allowVideo={inCarousel} />
+        )}
       </Section>
       <Section title="Words">
         <TextField label={d.variant === "answer" ? "Label" : "Headline"} value={d.eyebrow} onChange={(eyebrow) => update({ eyebrow })} max={28} />
@@ -175,8 +186,8 @@ export function TextEditor({ d, update, theme }: Editor<TextDraft> & Themed) {
 export function PhotoSlideEditor({ d, update }: Editor<PhotoDraft>) {
   return (
     <>
-      <Section title="Photo">
-        <PhotoPicker label="Photo" value={d.photo} onChange={(photo) => update({ photo })} />
+      <Section title="Photo or video">
+        <PhotoPicker label="Photo or video" value={d.photo} onChange={(photo) => update({ photo })} allowVideo />
       </Section>
       <Section title="Words">
         <TextField label="Place or label" value={d.label} onChange={(label) => update({ label })} max={30} hint="optional" />

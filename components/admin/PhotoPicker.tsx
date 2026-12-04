@@ -2,20 +2,49 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { Range } from "@/components/admin/controls";
+import { Range, Toggle } from "@/components/admin/controls";
 import type { Photo } from "@/lib/studio/draw";
 import { library } from "@/lib/studio/library";
+import { DEFAULT_CLIP, MAX_CLIP, videoDuration } from "@/lib/studio/video";
 
-/** Choose a photo from the library or upload one, then fine-tune zoom and position. */
-export function PhotoPicker({ label, value, onChange, allowNone = false }: { label: string; value: Photo | null; onChange: (p: Photo | null) => void; allowNone?: boolean }) {
+const secs = (v: number) => `${v.toFixed(1)} s`;
+
+/**
+ * Choose a photo from the library or upload one, then fine-tune zoom and position.
+ * With `allowVideo`, an uploaded video works too, with trim and sound controls.
+ */
+export function PhotoPicker({
+  label,
+  value,
+  onChange,
+  allowNone = false,
+  allowVideo = false,
+}: {
+  label: string;
+  value: Photo | null;
+  onChange: (p: Photo | null) => void;
+  allowNone?: boolean;
+  allowVideo?: boolean;
+}) {
   const [open, setOpen] = useState(false);
+  const [error, setError] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
+  const v = value?.video;
 
-  function onFile(e: React.ChangeEvent<HTMLInputElement>) {
+  async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
-    if (!file) return;
-    onChange({ src: URL.createObjectURL(file), x: 0.5, y: 0.5, zoom: 1 });
     e.target.value = "";
+    if (!file) return;
+    setError("");
+    const src = URL.createObjectURL(file);
+    if (!file.type.startsWith("video/")) return onChange({ src, x: 0.5, y: 0.5, zoom: 1 });
+    try {
+      const duration = await videoDuration(src);
+      onChange({ src, x: 0.5, y: 0.5, zoom: 1, video: { start: 0, length: Math.min(duration, DEFAULT_CLIP), duration, sound: true } });
+    } catch (err) {
+      URL.revokeObjectURL(src);
+      setError((err as Error).message);
+    }
   }
 
   return (
@@ -23,10 +52,14 @@ export function PhotoPicker({ label, value, onChange, allowNone = false }: { lab
       <p className="text-[0.8rem] font-medium text-ink/80">{label}</p>
       <div className="flex items-center gap-3">
         <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-taupe/60 ring-1 ring-white">
-          {value && (
-            // eslint-disable-next-line @next/next/no-img-element -- may be a local upload (blob: URL)
-            <img src={value.src} alt="" className="h-full w-full object-cover" />
-          )}
+          {value &&
+            (v ? (
+              <video src={`${value.src}#t=${v.start}`} muted playsInline preload="metadata" className="h-full w-full object-cover" aria-hidden />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element -- may be a local upload (blob: URL)
+              <img src={value.src} alt="" className="h-full w-full object-cover" />
+            ))}
+          {v && <span className="absolute bottom-1 left-1 rounded bg-espresso/75 px-1 text-[0.6rem] font-medium text-white">Video</span>}
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" className="btn btn-outline btn-sm" onClick={() => setOpen(true)}>
@@ -40,9 +73,45 @@ export function PhotoPicker({ label, value, onChange, allowNone = false }: { lab
               Remove
             </button>
           )}
-          <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={onFile} />
+          <input
+            ref={fileRef}
+            type="file"
+            accept={allowVideo ? "image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm" : "image/jpeg,image/png,image/webp"}
+            className="hidden"
+            onChange={onFile}
+          />
         </div>
       </div>
+      {allowVideo && !value && <p className="text-[0.72rem] text-stone">Upload a photo or a video (MP4 or iPhone MOV).</p>}
+      {error && <p className="text-[0.75rem] text-alert">{error}</p>}
+      {value && v && (
+        <div className="space-y-3 rounded-xl bg-white/50 p-3 ring-1 ring-white">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Range
+              label="Starts at"
+              value={v.start}
+              min={0}
+              max={Math.max(0, v.duration - 1)}
+              step={0.1}
+              onChange={(start) => onChange({ ...value, video: { ...v, start, length: Math.min(v.length, v.duration - start) } })}
+              format={secs}
+            />
+            <Range
+              label="Length"
+              value={v.length}
+              min={Math.min(1, v.duration)}
+              max={Math.min(MAX_CLIP, v.duration - v.start)}
+              step={0.1}
+              onChange={(length) => onChange({ ...value, video: { ...v, length } })}
+              format={secs}
+            />
+          </div>
+          <Toggle label="Keep the video's sound" checked={v.sound} onChange={(sound) => onChange({ ...value, video: { ...v, sound } })} />
+          <p className="text-[0.72rem] text-stone">
+            Uses {secs(v.start)} to {secs(v.start + v.length)} of {secs(v.duration)}. This slide downloads as an MP4. Uploaded videos stay on this device and are cleared when you reload.
+          </p>
+        </div>
+      )}
       {value && (
         <div className="grid gap-3 sm:grid-cols-3">
           <Range label="Zoom" value={value.zoom} min={1} max={2.5} step={0.01} onChange={(zoom) => onChange({ ...value, zoom })} format={(v) => `${v.toFixed(2)}×`} />

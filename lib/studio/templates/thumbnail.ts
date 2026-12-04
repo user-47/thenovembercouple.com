@@ -1,4 +1,4 @@
-import { COLORS, accentRule, light, shade, cover, drawLines, emblem, emptySlot, fit, glass, measureLines, snapshot, stack, textWidth, type Assets, type Photo } from "../draw";
+import { COLORS, accentRule, light, shade, cover, media, drawLines, emblem, emptySlot, fit, glass, measureLines, snapshot, stack, textWidth, type Assets, type Photo } from "../draw";
 import { safeBand, type Format, type FormatId } from "../formats";
 
 export interface ThumbnailDraft {
@@ -34,7 +34,7 @@ export function renderThumbnail(ctx: CanvasRenderingContext2D, f: Format, d: Thu
   const k = Math.min(W, H) / 720; // 1 on YouTube
   const pad = 64 * k;
   const band = safeBand(f);
-  const img = d.photo ? a.images.get(d.photo.src) : undefined;
+  const img = d.photo ? media(a, d.photo) : undefined;
   const ivoryPanel = d.layout === "split" && d.panel === "ivory";
 
   // Photo region

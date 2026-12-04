@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { checkContrast, loadAssets, type Assets, type ContrastIssue } from "@/lib/studio/draw";
+import { checkContrast, loadAssets, mediaKey, type Assets, type ContrastIssue, type Photo } from "@/lib/studio/draw";
+import { renderVideo } from "@/lib/studio/video";
 
 /** Turns measured contrast problems into one or two plain-language warnings. */
 export function contrastWarnings(issues: ContrastIssue[]): string[] {
@@ -131,6 +132,7 @@ export function Workspace({
   caption,
   singleLabel = "Download PNG",
   reserve = "15rem",
+  video = null,
 }: {
   tool: string;
   /** Used in exported file names. */
@@ -149,6 +151,8 @@ export function Workspace({
   singleLabel?: string;
   /** Vertical space taken by other UI, so tall previews still fit the screen. */
   reserve?: string;
+  /** The design's background video, if any: the preview can play it, and the download is an MP4. */
+  video?: Photo | null;
 }) {
   const [chosen, setFormatId] = useState<FormatId>(formats[0]);
   // Follows the parent if the allowed formats change (e.g. a carousel switches to square).
@@ -157,7 +161,14 @@ export function Workspace({
   const [safe, setSafe] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [note, setNote] = useState("");
+  const [progress, setProgress] = useState<number | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const isPlaying = playing && Boolean(video);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  // The playback loop reads the latest render, so edits show while the video plays.
+  const renderRef = useRef(render);
+  renderRef.current = render;
   const tinyRef = useRef<HTMLCanvasElement>(null);
   const drag = useRef<{ x: number; y: number } | null>(null);
   const f = FORMATS[formatId];
@@ -192,7 +203,76 @@ export function Workspace({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deps, formatId]);
 
+  // Play the background video in the preview, drawing the design over every frame.
+  const clip = isPlaying ? video : null;
+  useEffect(() => {
+    if (!clip?.video) return;
+    const { start, length, sound } = clip.video;
+    let stopped = false;
+    const el = document.createElement("video");
+    el.playsInline = true;
+    el.muted = !sound;
+    el.src = clip.src;
+    const key = mediaKey(clip);
+    let assets: Assets | null = null;
+    const draw = () => {
+      if (stopped) return;
+      if (el.currentTime >= start + length || el.ended) el.currentTime = start;
+      const c = canvasRef.current;
+      if (assets && c && el.readyState >= 2) {
+        const ctx = c.getContext("2d")!;
+        ctx.clearRect(0, 0, f.w, f.h);
+        renderRef.current(ctx, f, { ...assets, images: new Map(assets.images).set(key, el) });
+      }
+      if ("requestVideoFrameCallback" in el) el.requestVideoFrameCallback(draw);
+      else requestAnimationFrame(draw);
+    };
+    loadAssets(photos)
+      .then(async (a) => {
+        assets = a;
+        el.currentTime = start;
+        await el.play().catch(async () => {
+          el.muted = true; // the browser blocked sound; play silently
+          await el.play();
+        });
+        draw();
+      })
+      .catch((e: Error) => {
+        if (!stopped) {
+          setError(e.message);
+          setPlaying(false);
+        }
+      });
+    return () => {
+      stopped = true;
+      el.pause();
+      el.removeAttribute("src");
+      el.load();
+    };
+    // Restart when the clip or format changes; edits to the text come through renderRef.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clip?.src, clip?.video?.start, clip?.video?.length, clip?.video?.sound, formatId]);
+
+  async function exportVideo() {
+    if (!video) return;
+    setBusy(true);
+    setNote("");
+    setError("");
+    setProgress(0);
+    try {
+      const { blob, notes } = await renderVideo(f, render, photos, video, setProgress);
+      download(blob, `tnc-${tool}-${slug(name)}-${f.w}x${f.h}.mp4`);
+      setNote(notes.join(" "));
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+      setProgress(null);
+    }
+  }
+
   async function exportFormats(ids: FormatId[]) {
+    if (video) return exportVideo();
     setBusy(true);
     try {
       for (const id of ids) {
@@ -291,10 +371,15 @@ export function Workspace({
             ))}
         </div>
       </div>
-      {onDrag && (
-        <p className="text-center text-[0.72rem] text-stone">
-          Drag the preview to reposition the photo.
-        </p>
+      {(onDrag || video) && (
+        <div className="flex flex-wrap items-center justify-center gap-3 text-[0.72rem] text-stone">
+          {video && (
+            <button type="button" className="btn btn-outline btn-sm" onClick={() => setPlaying((p) => !p)} aria-pressed={isPlaying}>
+              {isPlaying ? "Pause video" : "Play video"}
+            </button>
+          )}
+          {onDrag && <span>Drag the preview to reposition the {video ? "video" : "photo"}.</span>}
+        </div>
       )}
 
       <div className="grid gap-4 rounded-2xl bg-white/60 p-4 ring-1 ring-white sm:grid-cols-[auto_1fr]">
@@ -328,6 +413,15 @@ export function Workspace({
             </p>
           )}
           {error && <p className="text-[0.8rem] text-alert">{error}</p>}
+          {note && <p className="text-[0.8rem] text-ink/85">{note}</p>}
+          {progress !== null && (
+            <div className="space-y-1" aria-live="polite">
+              <div className="h-1.5 overflow-hidden rounded-full bg-taupe/60">
+                <div className="h-full rounded-full bg-champagne-lo transition-[width]" style={{ width: `${Math.round(progress * 100)}%` }} />
+              </div>
+              <p className="text-[0.72rem] text-stone">Making the video… {Math.round(progress * 100)}%. Keep this tab open.</p>
+            </div>
+          )}
           <div className="flex flex-wrap items-center gap-2 pt-1">
             <button
               type="button"
@@ -335,7 +429,7 @@ export function Workspace({
               disabled={busy}
               onClick={() => exportFormats([formatId])}
             >
-              {busy ? "Exporting…" : singleLabel}
+              {busy ? "Exporting…" : video ? `${singleLabel === "Download PNG" ? "Download" : singleLabel} (MP4)` : singleLabel}
             </button>
             {actions}
             {formats.length > 1 && (
