@@ -4,7 +4,6 @@ import {
   background,
   cover,
   drawLines,
-  emblem,
   emptySlot,
   fit,
   glass,
@@ -25,8 +24,11 @@ import {
   placeY,
   bandWarning,
   resolveLayout,
+  resolveLogo,
+  placeLogo,
   withFont,
   type TextLayout,
+  type LogoLayout,
 } from "../draw";
 import { safeBand, type Format, type FormatId } from "../formats";
 
@@ -46,6 +48,8 @@ export interface QuestionDraft {
   footer: string;
   /** Size and position of the main block (the footer stays put). */
   textLayout?: TextLayout;
+  /** The emblem sits bottom-left beside the handle unless moved, resized or hidden here. */
+  logo?: LogoLayout;
 }
 
 export const questionFormats: FormatId[] = ["post", "square", "story"];
@@ -265,7 +269,8 @@ export function renderQuestion(ctx: CanvasRenderingContext2D, f: Format, d: Ques
 
   // Footer: emblem + handle
   const fy = band.bottom - footH;
-  emblem(ctx, a, light ? "dark" : "light", pad, fy, footH);
+  const logo = resolveLogo(d.logo, { show: true, place: "bottom-left" });
+  if (logo.show) placeLogo(ctx, a, light ? "dark" : "light", { left: pad, right: W - pad, top: band.top, bottom: band.bottom }, footH * logo.size, logo.place);
   if (d.footer.trim()) {
     drawLines(ctx, { lines: [d.footer.trim()], size: 26 * k0, lineHeight: 1, style: { weight: 500, family: a.sans } }, W - pad, fy + (footH - 26 * k0) / 2, ink(d.theme, 0.8), "right");
   }

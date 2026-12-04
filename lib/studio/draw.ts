@@ -525,7 +525,7 @@ export interface TextLayout {
   align?: TextAlign;
 }
 
-export const TEXT_SIZE = { min: 0.7, max: 1.4 };
+export const TEXT_SIZE = { min: 0.5, max: 1.5 };
 export const NUDGE_MAX = 0.2;
 
 export function resolveLayout(l: TextLayout | undefined, def: { position: TextPosition; align?: TextAlign }) {
@@ -549,4 +549,36 @@ export function bandWarning(band: { top: number; bottom: number }, y: number, h:
   if (y < band.top - 2) return "Text runs into the top edge. Move it down or make it smaller.";
   if (y + h > band.bottom + 2) return "Text runs into the bottom edge. Move it up or make it smaller.";
   return null;
+}
+
+/* ───────── Logo (the TNC emblem): visibility, size and position set per design ───────── */
+
+/** "inline" = the design's own spot inside the text block (end and giveaway slides). */
+export type LogoPlace = "inline" | "top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-right";
+
+export interface LogoLayout {
+  show?: boolean;
+  /** Multiplies the design's logo size (1 = as designed). */
+  size?: number;
+  place?: LogoPlace;
+}
+
+export const LOGO_SIZE = { min: 0.5, max: 2 };
+
+export function resolveLogo(l: LogoLayout | undefined, def: { show: boolean; place: LogoPlace }) {
+  return {
+    show: l?.show ?? def.show,
+    size: Math.min(LOGO_SIZE.max, Math.max(LOGO_SIZE.min, l?.size ?? 1)),
+    place: l?.place ?? def.place,
+    /** True when nothing was changed, so the design can keep its exact original placement. */
+    isDefault: (l?.place ?? def.place) === def.place && (l?.size ?? 1) === 1,
+  };
+}
+
+/** Draws the emblem at one of the corner / edge spots of `area` (usually the safe band and side margins). */
+export function placeLogo(ctx: CanvasRenderingContext2D, a: Assets, tone: "light" | "dark", area: { left: number; right: number; top: number; bottom: number }, size: number, place: LogoPlace) {
+  if (place === "inline") return;
+  const x = place.endsWith("left") ? area.left : place.endsWith("right") ? area.right - size : (area.left + area.right - size) / 2;
+  const y = place.startsWith("top") ? area.top : area.bottom - size;
+  emblem(ctx, a, tone, x, y, size);
 }

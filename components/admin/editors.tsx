@@ -2,7 +2,7 @@
 
 import { DateField, ListField, Range, Section, Segmented, TextArea, TextField, Toggle } from "@/components/admin/controls";
 import { PhotoPicker } from "@/components/admin/PhotoPicker";
-import { NUDGE_MAX, TEXT_SIZE, type Photo, type TextAlign, type TextLayout, type TextPosition, type Theme } from "@/lib/studio/draw";
+import { LOGO_SIZE, NUDGE_MAX, TEXT_SIZE, type LogoLayout, type LogoPlace, type Photo, type TextAlign, type TextLayout, type TextPosition, type Theme } from "@/lib/studio/draw";
 import { FONT_SETS, type FontId } from "@/lib/studio/fonts";
 import { PLATFORM_LINE, SKILL_LINE, type GiveawayDraft } from "@/lib/studio/templates/giveaway";
 import { VARIANT_EYEBROW, type QuestionDraft, type QuestionVariant } from "@/lib/studio/templates/question";
@@ -121,6 +121,71 @@ export function TextLayoutSection({
   );
 }
 
+const LOGO_SPOTS: { value: LogoPlace; label: string }[] = [
+  { value: "top-left", label: "Top left" },
+  { value: "top-center", label: "Top centre" },
+  { value: "top-right", label: "Top right" },
+  { value: "bottom-left", label: "Bottom left" },
+  { value: "inline", label: "With the text" },
+  { value: "bottom-right", label: "Bottom right" },
+];
+
+/**
+ * The TNC emblem on a design: show or hide, size, and where it sits.
+ * `show`/`onShow` are separate because some designs already keep their own on/off setting.
+ */
+export function LogoSection({
+  value,
+  onChange,
+  show,
+  onShow,
+  defaultPlace,
+  allowInline = false,
+}: {
+  value: LogoLayout | undefined;
+  onChange: (v: LogoLayout) => void;
+  show: boolean;
+  onShow: (v: boolean) => void;
+  defaultPlace: LogoPlace;
+  allowInline?: boolean;
+}) {
+  const v = value ?? {};
+  const place = v.place ?? defaultPlace;
+  const spots = LOGO_SPOTS.filter((o) => allowInline || o.value !== "inline");
+  return (
+    <Section title="Logo">
+      <Toggle label="Show the TNC logo" checked={show} onChange={onShow} />
+      {show && (
+        <>
+          <Range label="Logo size" value={v.size ?? 1} min={LOGO_SIZE.min} max={LOGO_SIZE.max} step={0.05} onChange={(size) => onChange({ ...v, size })} format={(x) => `${Math.round(x * 100)}%`} />
+          <div className="space-y-1.5" role="radiogroup" aria-label="Logo position">
+            <p className="text-[0.8rem] font-medium text-ink/80">Position</p>
+            <div className="grid grid-cols-3 gap-2">
+              {spots.map((o) => (
+                <button
+                  key={o.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={place === o.value}
+                  onClick={() => onChange({ ...v, place: o.value })}
+                  className={`rounded-xl px-2 py-2 text-[0.75rem] font-medium ring-1 transition-shadow ${place === o.value ? "bg-white text-ink ring-2 ring-champagne" : "bg-white/60 text-ink/80 ring-ink/15 hover:ring-champagne/70"}`}
+                >
+                  {o.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          {(v.size !== undefined || v.place !== undefined) && (
+            <button type="button" className="text-[0.78rem] text-stone underline underline-offset-4 hover:text-ink" onClick={() => onChange({ show: v.show })}>
+              Reset logo size and position
+            </button>
+          )}
+        </>
+      )}
+    </Section>
+  );
+}
+
 export const THEMES: { value: Theme; label: string }[] = [
   { value: "photo", label: "Photo" },
   { value: "espresso", label: "Espresso" },
@@ -163,8 +228,8 @@ export function ThumbnailEditor({ d, update, allowVideo = false }: Editor<Thumbn
         )}
         {d.layout !== "split" && <Range label="Shade behind text" value={d.shade} min={0.3} max={1} step={0.01} onChange={(shade) => update({ shade })} format={(v) => `${Math.round(v * 100)}%`} />}
         <Toggle label="Champagne accent line" checked={d.accent} onChange={(accent) => update({ accent })} />
-        <Toggle label="TNC emblem" checked={d.emblem} onChange={(emblem) => update({ emblem })} />
       </Section>
+      <LogoSection value={d.logo} onChange={(logo) => update({ logo })} show={d.emblem} onShow={(emblem) => update({ emblem })} defaultPlace="top-right" />
       <TextLayoutSection
         value={d.textLayout}
         onChange={(textLayout) => update({ textLayout })}
@@ -224,6 +289,7 @@ export function GiveawayEditor({ d, update, theme, ownBackground }: Editor<Givea
         <Toggle label="Paid or gifted partnership (#ad)" checked={d.partnered} onChange={(partnered) => update({ partnered })} />
       </Section>
       <TextLayoutSection value={d.textLayout} onChange={(textLayout) => update({ textLayout })} defaultPosition="middle" inCarousel={Boolean(theme)} />
+      <LogoSection value={d.logo} onChange={(logo) => update({ logo })} show={d.logo?.show ?? true} onShow={(show) => update({ logo: { ...d.logo, show } })} defaultPlace="inline" allowInline />
       <p className="px-1 text-[0.72rem] leading-relaxed text-stone">
         Not legal advice. Contest rules differ by province (Quebec has extra requirements); check the full rules with a lawyer before your first giveaway.
       </p>
@@ -277,6 +343,7 @@ export function QuestionEditor({ d, update, theme, inCarousel = false }: Editor<
         </Section>
       )}
       <TextLayoutSection value={d.textLayout} onChange={(textLayout) => update({ textLayout })} defaultPosition="middle" inCarousel={inCarousel} />
+      <LogoSection value={d.logo} onChange={(logo) => update({ logo })} show={d.logo?.show ?? true} onShow={(show) => update({ logo: { ...d.logo, show } })} defaultPlace="bottom-left" />
     </>
   );
 }
@@ -294,6 +361,7 @@ export function TextEditor({ d, update, theme, ownBackground }: Editor<TextDraft
         <PhotoPicker label="Optional photo above the text" value={d.inset} onChange={(inset) => update({ inset })} allowNone />
       </Section>
       <TextLayoutSection value={d.textLayout} onChange={(textLayout) => update({ textLayout })} defaultPosition="middle" align inCarousel={Boolean(theme)} />
+      <LogoSection value={d.logo} onChange={(logo) => update({ logo })} show={d.logo?.show ?? false} onShow={(show) => update({ logo: { ...d.logo, show } })} defaultPlace="top-right" />
     </>
   );
 }
@@ -307,9 +375,9 @@ export function PhotoSlideEditor({ d, update }: Editor<PhotoDraft>) {
       <Section title="Words">
         <TextField label="Place or label" value={d.label} onChange={(label) => update({ label })} max={30} hint="optional" />
         <TextArea label="Caption" value={d.caption} onChange={(caption) => update({ caption })} rows={2} hint="optional" />
-        <Toggle label="TNC emblem" checked={d.emblem} onChange={(emblem) => update({ emblem })} />
       </Section>
       <TextLayoutSection value={d.textLayout} onChange={(textLayout) => update({ textLayout })} defaultPosition="bottom" align inCarousel />
+      <LogoSection value={d.logo} onChange={(logo) => update({ logo })} show={d.emblem} onShow={(emblem) => update({ emblem })} defaultPlace="top-right" />
     </>
   );
 }
@@ -324,6 +392,7 @@ export function EndEditor({ d, update, theme, ownBackground }: Editor<EndDraft> 
         <TextField label="Button" value={d.cta} onChange={(cta) => update({ cta })} max={32} hint="optional" />
       </Section>
       <TextLayoutSection value={d.textLayout} onChange={(textLayout) => update({ textLayout })} defaultPosition="middle" defaultAlign="center" align inCarousel={Boolean(theme)} />
+      <LogoSection value={d.logo} onChange={(logo) => update({ logo })} show={d.logo?.show ?? true} onShow={(show) => update({ logo: { ...d.logo, show } })} defaultPlace="inline" allowInline />
     </>
   );
 }

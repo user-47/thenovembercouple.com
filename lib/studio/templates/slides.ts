@@ -19,6 +19,8 @@ import {
   placeY,
   bandWarning,
   resolveLayout,
+  resolveLogo,
+  placeLogo,
   withFont,
   snapshot,
   stack,
@@ -27,6 +29,7 @@ import {
   type Block,
   type Photo,
   type TextLayout,
+  type LogoLayout,
   type Theme,
 } from "../draw";
 import { safeBand, type Format } from "../formats";
@@ -41,6 +44,8 @@ export interface TextDraft {
   heading: string;
   body: string; // lines starting with "- " become bullets
   textLayout?: TextLayout;
+  /** Text slides have no logo unless it's switched on here. */
+  logo?: LogoLayout;
 }
 
 export const textDefaults: TextDraft = {
@@ -166,6 +171,9 @@ export function renderText(ctx: CanvasRenderingContext2D, f: Format, d: TextDraf
     if (out) warnings.push(out);
   }
   block.draw(y);
+  const logo = resolveLogo(d.logo, { show: false, place: "top-right" });
+  // Light emblem on dark backgrounds, dark on ivory.
+  if (logo.show) placeLogo(ctx, a, onLight(d.theme) ? "dark" : "light", { left: pad, right: W - pad, top: band.top * 0.7, bottom: band.bottom }, 110 * k0 * logo.size, logo.place);
   return warnings;
 }
 
@@ -177,6 +185,8 @@ export interface PhotoDraft {
   caption: string;
   emblem: boolean;
   textLayout?: TextLayout;
+  /** Size and position of the emblem; `emblem` says whether it shows. */
+  logo?: LogoLayout;
 }
 
 export const photoDefaults: PhotoDraft = {
@@ -242,7 +252,8 @@ export function renderPhoto(ctx: CanvasRenderingContext2D, f: Format, d: PhotoDr
   const out = bandWarning(band, y, block.h);
   if (out && hasText) warnings.push(out);
   block.draw(y);
-  if (d.emblem) emblem(ctx, a, "light", W - pad - 110 * k0, band.top * 0.7, 110 * k0);
+  const logo = resolveLogo({ ...d.logo, show: d.emblem }, { show: false, place: "top-right" });
+  if (logo.show) placeLogo(ctx, a, "light", { left: pad, right: W - pad, top: band.top * 0.7, bottom: band.bottom }, 110 * k0 * logo.size, logo.place);
   return warnings;
 }
 
@@ -255,6 +266,8 @@ export interface EndDraft {
   body: string;
   cta: string;
   textLayout?: TextLayout;
+  /** The emblem sits above the headline ("inline") unless moved or hidden here. */
+  logo?: LogoLayout;
 }
 
 export const endDefaults: EndDraft = {
@@ -280,6 +293,9 @@ export function renderEnd(ctx: CanvasRenderingContext2D, f: Format, d: EndDraft,
   const center = L.align === "center";
   const cx = center ? W / 2 : pad;
   const talign = center ? "center" : "left";
+  const logo = resolveLogo(d.logo, { show: true, place: "inline" });
+  const inlineLogo = logo.show && logo.place === "inline";
+  const emblemH = 200 * k * logo.size;
 
   const headSt = { weight: 700, family: a.display, upper: true, track: 0.005 };
   const head = fit(ctx, d.headline || " ", { ...headSt, max: 104 * k, min: 56 * k, maxW, maxLines: 3 });
@@ -292,7 +308,7 @@ export function renderEnd(ctx: CanvasRenderingContext2D, f: Format, d: EndDraft,
 
   const block = stack(
     [
-      { h: 200 * k, draw: (y) => emblem(ctx, a, light ? "dark" : "light", center ? cx - 100 * k : cx, y, 200 * k) },
+      inlineLogo && { h: emblemH, draw: (y: number) => emblem(ctx, a, light ? "dark" : "light", center ? cx - emblemH / 2 : cx, y, emblemH) },
       { h: headH, draw: (y) => drawLines(ctx, { lines: head.lines, size: head.size, lineHeight: 0.95, style: headSt }, cx, y, light ? COLORS.espresso : gloss(ctx, y, y + headH), talign) },
       body.lines.length > 0 && { h: body.size * (1 + (body.lines.length - 1) * 1.4), draw: (y) => drawLines(ctx, body, cx, y, ink(d.theme, 0.85), talign) },
       d.cta.trim() && {
@@ -311,5 +327,6 @@ export function renderEnd(ctx: CanvasRenderingContext2D, f: Format, d: EndDraft,
   const out = bandWarning(band, y, block.h);
   if (out) warnings.push(out);
   block.draw(y);
+  if (logo.show && !inlineLogo) placeLogo(ctx, a, light ? "dark" : "light", { left: pad, right: W - pad, top: band.top, bottom: band.bottom }, 120 * k0 * logo.size, logo.place);
   return warnings;
 }
