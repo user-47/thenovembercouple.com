@@ -321,7 +321,7 @@ export function NewsletterStudio() {
                   {busy === "send" ? "Sending…" : `Send to ${audience} subscriber${audience === 1 ? "" : "s"}`}
                 </button>
                 {!hasAddress ? (
-                  <span className="text-[0.75rem] text-ink/80">Add your mailing address in content/site.ts before sending to the list. Canada&rsquo;s anti-spam law requires one. Tests still work.</span>
+                  <span className="text-[0.75rem] text-ink/80">Set the MAILING_ADDRESS environment variable (in Netlify) before sending to the list. Canada&rsquo;s anti-spam law requires one. Tests still work.</span>
                 ) : audience === 0 ? (
                   <span className="text-[0.75rem] text-stone">Nobody has confirmed a subscription yet.</span>
                 ) : problems.length > 0 ? (

@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
-import { site } from "@/content/site";
 import { draftProblems } from "@/lib/newsletter";
 import { sendBatch } from "@/lib/server/email";
-import { SETUP_MESSAGE, TOKEN, audience, missingTable, renderNewsletter, toDraft, unsubscribeUrl, type NewsletterRow } from "@/lib/server/newsletter";
+import { SETUP_MESSAGE, TOKEN, audience, mailingAddress, missingTable, renderNewsletter, toDraft, unsubscribeUrl, type NewsletterRow } from "@/lib/server/newsletter";
 import { db } from "@/lib/server/supabase";
 
 const BATCH = 100; // Resend's batch limit
@@ -17,8 +16,8 @@ export async function POST(req: Request) {
   if (!supabase) return NextResponse.json({ error: "The database isn't connected." }, { status: 503 });
   const id = (await req.json().catch(() => null))?.id;
   if (typeof id !== "string") return NextResponse.json({ error: "Missing id." }, { status: 400 });
-  if (!site.mailingAddress.trim()) {
-    return NextResponse.json({ error: "Add a mailing address in content/site.ts first. Canada's anti-spam law requires one in every newsletter." }, { status: 400 });
+  if (!mailingAddress()) {
+    return NextResponse.json({ error: "Set the MAILING_ADDRESS environment variable first. Canada's anti-spam law requires a mailing address in every newsletter." }, { status: 400 });
   }
 
   const { data, error } = await supabase.from("newsletters").select("*").eq("id", id).maybeSingle();
