@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { ConfirmEmail, TripSavedEmail } from "@/emails/templates";
+import { TripSavedEmail } from "@/emails/templates";
 import { getDestination } from "@/lib/destinations";
 import { isoDate } from "@/lib/schema";
 import { sendEmail, siteUrl } from "@/lib/server/email";
@@ -37,16 +37,27 @@ export async function POST(req: Request) {
     );
   }
 
-  // 1 · Subscriber
+  // 1 · Subscriber. Single opt-in: saving with their email is the consent, so they're confirmed straight away.
+  const now = new Date().toISOString();
   let { data: sub } = await supabase.from("subscribers").select("*").eq("email", body.email).maybeSingle();
   if (!sub) {
-    const ins = await supabase.from("subscribers").insert({ email: body.email, newsletter_opt_in: body.newsletter }).select().single();
+    const ins = await supabase
+      .from("subscribers")
+      .insert({ email: body.email, newsletter_opt_in: body.newsletter, confirmed: true, confirmed_at: now })
+      .select()
+      .single();
     if (ins.error) return fail(ins.error);
     sub = ins.data;
-  } else if (body.newsletter || sub.unsubscribed_at) {
+  } else if (body.newsletter || sub.unsubscribed_at || !sub.confirmed) {
+    const optingIn = body.newsletter && !sub.newsletter_opt_in;
     const upd = await supabase
       .from("subscribers")
-      .update({ newsletter_opt_in: sub.newsletter_opt_in || body.newsletter, unsubscribed_at: null })
+      .update({
+        newsletter_opt_in: sub.newsletter_opt_in || body.newsletter,
+        unsubscribed_at: null,
+        confirmed: true,
+        confirmed_at: optingIn || sub.unsubscribed_at || !sub.confirmed_at ? now : sub.confirmed_at,
+      })
       .eq("id", sub.id)
       .select()
       .single();
@@ -96,24 +107,19 @@ export async function POST(req: Request) {
   // 4 · Email
   const base = siteUrl();
   const tripUrl = `${base}/trips/${bundle.destination.slug}/planner?trip=${trip.share_token}`;
-  if (sub.confirmed) {
-    await sendEmail({
-      to: sub.email,
-      subject: `Your ${bundle.destination.name} trip is saved`,
-      react: TripSavedEmail({
-        siteUrl: base,
-        tripUrl,
-        destinationName: bundle.destination.name,
-        rows: summary.map((s) => ({ name: s.name, when: whenText(s.window, bundle, body.timezone) })),
-        unsubscribeUrl: `${base}/api/unsubscribe?token=${sub.unsubscribe_token}`,
-      }),
-    });
-  } else {
-    const confirmUrl = `${base}/api/confirm?token=${sub.confirm_token}&trip=${trip.share_token}&d=${bundle.destination.slug}`;
-    await sendEmail({ to: sub.email, subject: "Confirm your email to switch on reminders", react: ConfirmEmail({ siteUrl: base, confirmUrl, kind: "trip" }) });
-  }
+  await sendEmail({
+    to: sub.email,
+    subject: `Your ${bundle.destination.name} trip is saved`,
+    react: TripSavedEmail({
+      siteUrl: base,
+      tripUrl,
+      destinationName: bundle.destination.name,
+      rows: summary.map((s) => ({ name: s.name, when: whenText(s.window, bundle, body.timezone) })),
+      unsubscribeUrl: `${base}/api/unsubscribe?token=${sub.unsubscribe_token}`,
+    }),
+  });
 
-  return NextResponse.json({ token: trip.share_token, confirmed: Boolean(sub.confirmed) });
+  return NextResponse.json({ token: trip.share_token, confirmed: true });
 }
 
 function fail(error: unknown) {

@@ -225,7 +225,7 @@ export function NewsletterStudio() {
         <div>
           <h1 className="display text-3xl md:text-4xl">Newsletter</h1>
           <p className="mt-2 max-w-xl text-[0.92rem] text-ink/70">
-            Write it, send yourself a test, then send it to everyone who confirmed their subscription. Each email has a one-click unsubscribe.
+            Write it, send yourself a test, then send it to everyone who subscribed. Each email has a one-click unsubscribe.
           </p>
         </div>
         <p className="text-[0.85rem] text-ink/80">
@@ -323,7 +323,7 @@ export function NewsletterStudio() {
                 {!hasAddress ? (
                   <span className="text-[0.75rem] text-ink/80">Set the MAILING_ADDRESS environment variable (in Netlify) before sending to the list. Canada&rsquo;s anti-spam law requires one. Tests still work.</span>
                 ) : audience === 0 ? (
-                  <span className="text-[0.75rem] text-stone">Nobody has confirmed a subscription yet.</span>
+                  <span className="text-[0.75rem] text-stone">Nobody has subscribed yet.</span>
                 ) : problems.length > 0 ? (
                   <span className="text-[0.75rem] text-stone">{problems.join(" ")}</span>
                 ) : null}
