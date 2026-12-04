@@ -1,4 +1,4 @@
-import { COLORS, accentRule, light, shade, cover, media, drawLines, emblem, emptySlot, fit, glass, measureLines, placeY, bandWarning, resolveLayout, withFont, snapshot, stack, textWidth, type Assets, type Photo, type TextLayout } from "../draw";
+import { COLORS, accentRule, light, shade, cover, media, drawLines, emptySlot, fit, glass, measureLines, placeY, bandWarning, resolveLayout, resolveLogo, placeLogo, withFont, snapshot, stack, textWidth, type Assets, type Photo, type TextLayout, type LogoLayout } from "../draw";
 import { safeBand, type Format, type FormatId } from "../formats";
 
 export interface ThumbnailDraft {
@@ -13,6 +13,8 @@ export interface ThumbnailDraft {
   accent: boolean;
   /** Size and fine-tune for every layout; position for Left and Bottom; alignment for Bottom. */
   textLayout?: TextLayout;
+  /** Size and position of the emblem; `emblem` above says whether it shows. */
+  logo?: LogoLayout;
 }
 
 export const thumbnailFormats: FormatId[] = ["youtube", "post", "story", "pin", "square"];
@@ -39,6 +41,7 @@ export function renderThumbnail(ctx: CanvasRenderingContext2D, f: Format, d: Thu
   const k = k0 * L.size; // text and its spacing
   const pad = 64 * k0;
   const center = d.layout === "bottom" && L.align === "center";
+  const logo = resolveLogo({ ...d.logo, show: d.emblem }, { show: true, place: "top-right" });
   const band = safeBand(f);
   const img = d.photo ? media(a, d.photo) : undefined;
   const ivoryPanel = d.layout === "split" && d.panel === "ivory";
@@ -109,7 +112,7 @@ export function renderThumbnail(ctx: CanvasRenderingContext2D, f: Format, d: Thu
       ctx.restore();
     }
     // Soft top vignette so the emblem reads on bright skies
-    if (d.emblem) {
+    if (logo.show && logo.place.startsWith("top")) {
       const g = ctx.createLinearGradient(0, 0, 0, H * 0.25);
       g.addColorStop(0, shade(0.35));
       g.addColorStop(1, shade(0));
@@ -201,10 +204,11 @@ export function renderThumbnail(ctx: CanvasRenderingContext2D, f: Format, d: Thu
     warnings.push("Text may sit under YouTube's duration badge (bottom right).");
   }
 
-  if (d.emblem) {
-    const size = (landscape ? 104 : 132) * k0 * (f.id === "story" ? 0.8 : 1);
-    const ey = f.id === "story" ? 270 : pad * 0.6;
-    emblem(ctx, a, "light", W - size - pad * 0.6, ey, size);
+  if (logo.show) {
+    const size = (landscape ? 104 : 132) * k0 * (f.id === "story" ? 0.8 : 1) * logo.size;
+    const top = f.id === "story" ? 270 : pad * 0.6;
+    const tone = ivoryPanel && logo.place.startsWith("bottom") ? "dark" : "light";
+    placeLogo(ctx, a, tone, { left: pad * 0.6, right: W - pad * 0.6, top, bottom: band.bottom }, size, logo.place);
   }
   return warnings;
 }

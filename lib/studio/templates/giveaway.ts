@@ -1,4 +1,4 @@
-import { COLORS, background, bandWarning, drawLines, emblem, fit, glass, glossPill, gloss, ink, measureLines, onLight, placeY, resolveLayout, withFont, snapshot, stack, textWidth, type Assets, type Photo, type TextLayout, type Theme } from "../draw";
+import { COLORS, background, bandWarning, drawLines, emblem, fit, glass, glossPill, gloss, ink, measureLines, onLight, placeY, resolveLayout, resolveLogo, placeLogo, withFont, snapshot, stack, textWidth, type Assets, type Photo, type TextLayout, type LogoLayout, type Theme } from "../draw";
 import { safeBand, type Format, type FormatId } from "../formats";
 
 export interface GiveawayDraft {
@@ -17,6 +17,8 @@ export interface GiveawayDraft {
   rules: string;
   platformLine: boolean;
   textLayout?: TextLayout;
+  /** The emblem sits at the top of the text ("inline") unless moved, resized or hidden here. */
+  logo?: LogoLayout;
 }
 
 export const giveawayFormats: FormatId[] = ["post", "square", "story"];
@@ -89,7 +91,12 @@ export function renderGiveaway(ctx: CanvasRenderingContext2D, f: Format, d: Give
   const fine = [d.eligibility.trim(), d.skillTesting ? SKILL_LINE : "", d.rules.trim(), d.platformLine ? PLATFORM_LINE : ""].filter(Boolean).join(" ");
   const fineLines = measureLines(ctx, fine, { weight: 400, family: a.sans }, 22 * k, maxW, 1.4, 7);
 
-  const topH = 112 * k;
+  const logo = resolveLogo(d.logo, { show: true, place: "inline" });
+  const inlineLogo = logo.show && logo.place === "inline";
+  const hasPartner = d.partnered || Boolean(d.partner.trim());
+  const emblemH = 104 * k * logo.size;
+  // The top row holds the inline emblem and the partnership label; drop it when neither is there.
+  const topH = inlineLogo ? Math.max(112 * k, emblemH + 8 * k) : hasPartner ? 112 * k : 0;
   const block = stack(
     [
       { h: topH, draw: () => {} },
@@ -141,7 +148,8 @@ export function renderGiveaway(ctx: CanvasRenderingContext2D, f: Format, d: Give
   block.draw(y0);
 
   // Top row: emblem and partnership label, drawn at the top of the block
-  emblem(ctx, a, light ? "dark" : "light", pad, y0, 104 * k);
+  if (inlineLogo) emblem(ctx, a, light ? "dark" : "light", pad, y0, emblemH);
+  else if (logo.show) placeLogo(ctx, a, light ? "dark" : "light", { left: pad, right: W - pad, top: band.top, bottom: band.bottom }, 104 * k0 * logo.size, logo.place);
   if (d.partnered || d.partner.trim()) {
     const label = [d.partnered ? "#ad" : "", d.partner.trim() ? `With ${d.partner.trim()}` : ""].filter(Boolean).join(" · ");
     const st = { weight: 600, family: a.sans, track: 0.06 };

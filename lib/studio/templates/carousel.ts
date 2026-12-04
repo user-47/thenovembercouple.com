@@ -39,7 +39,7 @@ export const MAX_SLIDES = 20; // Instagram's limit
 
 export const SLIDE_KINDS: { kind: SlideKind; label: string; hint: string }[] = [
   { kind: "cover", label: "Cover", hint: "Photo with a big title" },
-  { kind: "text", label: "Text", hint: "A tip, step or list" },
+  { kind: "text", label: "Text", hint: "A headline and text, no label" },
   { kind: "photo", label: "Photo", hint: "One full photo" },
   { kind: "question", label: "Question", hint: "Ask, poll, this or that, answer" },
   { kind: "giveaway", label: "Giveaway", hint: "Prize and how to enter" },
@@ -56,7 +56,7 @@ export function makeSlide(kind: SlideKind): Slide {
     case "cover":
       return { id, kind, d: { ...coverDefaults } };
     case "text":
-      return { id, kind, d: { ...textDefaults } };
+      return { id, kind, d: { ...plainText } };
     case "photo":
       return { id, kind, d: { ...photoDefaults } };
     case "question":
@@ -68,7 +68,23 @@ export function makeSlide(kind: SlideKind): Slide {
   }
 }
 
+/** A text slide with no label chip: just a headline and text. */
+const plainText: TextDraft = { ...textDefaults, eyebrow: "", heading: "Your headline", body: "Your text. Start a line with - for a bullet point." };
+
 export const PRESETS: { id: string; label: string; build: () => Pick<CarouselDraft, "name" | "slides"> }[] = [
+  {
+    // No Q&A, tips or end slide: a cover and plain slides to build from.
+    id: "blank",
+    label: "Blank",
+    build: () => ({
+      name: "Carousel",
+      slides: [
+        { id: newId(), kind: "cover", d: { ...coverDefaults, eyebrow: "", title: "Your title", subtitle: "" } },
+        { id: newId(), kind: "text", d: { ...plainText } },
+        { id: newId(), kind: "text", d: { ...plainText } },
+      ],
+    }),
+  },
   {
     id: "qa",
     label: "Q&A",
