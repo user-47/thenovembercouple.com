@@ -4,7 +4,7 @@
     {
       "day": 1, "date": "2026-11-25", "location": "Tokyo", "title": "Arrival & an early night",
       "entries": [
-        { "time": "4:30 PM", "title": "Land at Narita: airport limousine bus to the hotel (or the Narita Express and a taxi), about 75–90 min", "activity": "narita-express" },
+        { "time": "4:30 PM", "title": "Land at Narita: airport limousine bus to the hotel, about 75–90 min" },
         { "time": "6:30 PM", "title": "Check in, konbini dinner + a first look around the neighbourhood" },
         { "time": "8:30 PM", "title": "Early night to get ahead of the jet lag before it hits the kids" }
       ]
@@ -12,7 +12,7 @@
     {
       "day": 2, "date": "2026-11-26", "location": "Tokyo", "title": "Akihabara, Asakusa & the aquarium",
       "entries": [
-        { "time": "10:00 AM", "title": "Akihabara: anime deep dive: figures, retro arcades, Gundam Base, Mandarake", "activity": "akihabara" },
+        { "time": "10:00 AM", "title": "Akihabara: anime deep dive: figures, retro arcades, Mandarake", "activity": "akihabara" },
         { "time": "11:00 AM", "title": "Brunch / lunch (a themed café if the kids are game)" },
         { "time": "12:00 PM", "title": "Kimono photoshoot at Senso-ji", "activity": "sensoji-kimono-photoshoot", "status": "reserved" },
         { "time": "2:30 PM", "title": "Sumida Aquarium at Tokyo Skytree: penguins & jellyfish", "activity": "sumida-aquarium", "status": "booked" }
@@ -28,48 +28,38 @@
       ]
     },
     {
-      "day": 4, "date": "2026-11-28", "location": "Tokyo", "title": "teamLab & the Unicorn Gundam",
+      "day": 4, "date": "2026-11-28", "location": "Tokyo", "title": "teamLab Planets",
       "entries": [
         { "time": "9:30 AM", "title": "teamLab Planets: first slot; calmest right at open", "activity": "teamlab-planets", "status": "booked" },
-        { "time": "12:00 PM", "title": "Lunch around Toyosu / Odaiba" },
-        { "time": "3:00 PM", "title": "Unicorn Gundam at DiverCity: Gundam Base + the 3:00 statue transformation", "activity": "unicorn-gundam-odaiba" },
-        { "time": "7:30 PM", "title": "Optional: stay for the illuminated night show" }
+        { "time": "12:00 PM", "title": "Lunch around Toyosu / Odaiba" }
       ]
     },
     {
-      "day": 5, "date": "2026-11-29", "location": "Tokyo", "title": "Harajuku, Shibuya & sunset from the sky",
+      "day": 5, "date": "2026-11-29", "location": "Tokyo", "title": "Shibuya & sunset from the sky",
       "entries": [
-        { "time": "10:00 AM", "title": "Harajuku: Takeshita & Omotesando: sneakers, @cosme skincare", "activity": "harajuku-omotesando" },
         { "time": "1:00 PM", "title": "Shibuya: 109 & Parco for clothes, the Pokémon Center", "activity": "shibuya-pokemon-center" },
-        { "time": "3:30 PM", "title": "Shibuya Crossing + Hachiko: the world's busiest scramble at street level" },
         { "time": "4:00 PM", "title": "Shibuya Sky for sunset: the view down onto the crossing", "activity": "shibuya-sky", "status": "booked" }
       ]
     },
     {
-      "day": 6, "date": "2026-11-30", "location": "Kyoto", "title": "Bullet train & Gion at dusk",
+      "day": 6, "date": "2026-11-30", "location": "Kyoto", "title": "Bullet train & Nishiki Market",
       "transfer": "Shinkansen · Tokyo → Kyoto · ~10:00 AM · 2h15m · reserve a full row · Mt Fuji on the right ~40 min in",
       "entries": [
         { "time": "10:00 AM", "title": "Shinkansen Tokyo → Kyoto", "activity": "shinkansen-tokyo-kyoto", "status": "booked" },
         { "time": "12:30 PM", "title": "Arrive Kyoto, drop bags at the hotel" },
-        { "time": "3:00 PM", "title": "Nishiki Market snacks + a Kamo River stroll", "activity": "nishiki-market" },
-        { "time": "4:30 PM", "title": "Gion at dusk: lantern-lit lanes as the light drops early", "activity": "gion" }
+        { "time": "3:00 PM", "title": "Nishiki Market snacks + a Kamo River stroll", "activity": "nishiki-market" }
       ]
     },
     {
-      "day": 7, "date": "2026-12-01", "location": "Kyoto", "title": "Kiyomizu-dera & the old lanes",
+      "day": 7, "date": "2026-12-01", "location": "Kyoto", "title": "Kiyomizu-dera",
       "entries": [
-        { "time": "8:00 AM", "title": "Kiyomizu-dera: 'early' means 8:00: buses land ~9:30, the stage jams by 10:30", "activity": "kiyomizu-dera" },
-        { "time": "9:30 AM", "title": "Sannenzaka & Ninenzaka: the old lanes downhill before they clog", "activity": "sannenzaka-ninenzaka" },
-        { "time": "11:30 AM", "title": "Yasaka Shrine + lunch back in Gion", "activity": "yasaka-shrine" }
+        { "time": "8:00 AM", "title": "Kiyomizu-dera: 'early' means 8:00: buses land ~9:30, the stage jams by 10:30", "activity": "kiyomizu-dera" }
       ]
     },
     {
-      "day": 8, "date": "2026-12-02", "location": "Kyoto", "title": "Arashiyama in kimono",
+      "day": 8, "date": "2026-12-02", "location": "Kyoto", "title": "Arashiyama Bamboo Grove",
       "entries": [
-        { "time": "8:00 AM", "title": "Bamboo Grove: empty at 8:00, a river of people by 10:00", "activity": "arashiyama-bamboo-grove" },
-        { "time": "8:45 AM", "title": "Tenryu-ji garden (opens 8:30): right beside the grove", "activity": "tenryu-ji" },
-        { "time": "10:30 AM", "title": "Daytime kimono shoot: rent near the Kimono Forest, shoot the riverside & Nonomiya lanes", "activity": "arashiyama-kimono-rental" },
-        { "time": "1:00 PM", "title": "Lunch in kimono + a relaxed riverside afternoon" }
+        { "time": "8:00 AM", "title": "Bamboo Grove: empty at 8:00, a river of people by 10:00", "activity": "arashiyama-bamboo-grove" }
       ]
     },
     {
@@ -77,39 +67,33 @@
       "entries": []
     },
     {
-      "day": 10, "date": "2026-12-04", "location": "Osaka (day trip)", "title": "Osaka: sneakers, castle & Dotonbori",
+      "day": 10, "date": "2026-12-04", "location": "Osaka (day trip)", "title": "Osaka: Dotonbori",
       "entries": [
         { "time": "10:00 AM", "title": "Train from Kyoto (~40–55 min) for a slower start" },
-        { "time": "11:00 AM", "title": "Shinsaibashi arcade + Amerimura: sneakers, streetwear", "activity": "shinsaibashi-amerimura" },
-        { "time": "2:00 PM", "title": "Optional: Osaka Castle Park for the foliage", "activity": "osaka-castle" },
         { "time": "5:00 PM", "title": "Dotonbori: Glico sign, takoyaki, Don Quijote for a tax-free skincare haul", "activity": "dotonbori" }
       ]
     },
     {
-      "day": 11, "date": "2026-12-05", "location": "Kyoto / Nara", "title": "Ten thousand gates & the deer of Nara",
+      "day": 11, "date": "2026-12-05", "location": "Kyoto", "title": "Fushimi Inari's thousand gates",
       "entries": [
-        { "time": "7:30 AM", "title": "Fushimi Inari at the gates: 5 min from Kyoto; beat the Saturday crowds", "activity": "fushimi-inari" },
-        { "time": "10:00 AM", "title": "Stay on the same JR Nara line straight down to Nara (~45 min)" },
-        { "time": "10:45 AM", "title": "Nara Park deer: feed before they're overfed; then Todai-ji's Great Buddha", "activity": "nara-park-todaiji" },
-        { "time": "3:00 PM", "title": "Back to Kyoto for last souvenirs" }
+        { "time": "7:30 AM", "title": "Fushimi Inari at the gates: 5 min from Kyoto; beat the Saturday crowds", "activity": "fushimi-inari" }
       ]
     },
     {
-      "day": 12, "date": "2026-12-06", "location": "Tokyo", "title": "Back to Tokyo & a taste of home",
+      "day": 12, "date": "2026-12-06", "location": "Tokyo", "title": "Back to Tokyo",
       "transfer": "Shinkansen · Kyoto → Tokyo · ~1:00 PM · 2h15m · looping back for the buffer night before the flight home",
       "entries": [
         { "time": "10:00 AM", "title": "Last easy Kyoto morning, relaxed checkout" },
         { "time": "1:00 PM", "title": "Shinkansen to Tokyo (~2h15)", "activity": "shinkansen-tokyo-kyoto" },
         { "time": "3:30 PM", "title": "Back to the same Tokyo hotel we started at, ready for the airport run" },
-        { "time": "5:00 PM", "title": "Final shopping in Ginza: Uniqlo/GU, ABC-Mart, skincare" },
-        { "time": "7:00 PM", "title": "Nigerian dinner at Esogie: jollof, egusi & a taste of home to close the trip", "activity": "esogie-nigerian-dinner" }
+        { "time": "5:00 PM", "title": "Final shopping in Ginza: Uniqlo/GU, ABC-Mart, skincare" }
       ]
     },
     {
       "day": 13, "date": "2026-12-07", "location": "Tokyo", "title": "Sayonara",
       "entries": [
         { "time": "Morning", "title": "Unhurried: the flight's in the evening, so pack slowly and grab one last thing" },
-        { "time": "3:00 PM", "title": "To Narita on the Narita Express or an airport limousine bus for the ~6:35 PM flight", "activity": "narita-express" }
+        { "time": "3:00 PM", "title": "Airport limousine bus to Narita for the ~6:35 PM flight" }
       ]
     }
   ]

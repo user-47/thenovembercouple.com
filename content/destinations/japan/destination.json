@@ -15,7 +15,7 @@
   "currency": "JPY",
   "currencySymbol": "¥",
   "ourTrip": { "start": "2026-11-24", "end": "2026-12-07", "label": "November 2026" },
-  "cities": ["Tokyo", "Kyoto", "Osaka", "Nara", "Awaji", "Day trips"],
+  "cities": ["Tokyo", "Kyoto", "Osaka", "Awaji", "Day trips"],
   "weDid": ["tokyo-disneyland", "teamlab-planets", "shibuya-sky", "kiyomizu-dera"],
   "categories": [
     "Theme parks",
