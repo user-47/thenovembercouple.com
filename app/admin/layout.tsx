@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { studioFontVars } from "./studio-fonts";
 
 /** Private studio: never indexed, never cached, no analytics (the public site layout isn't used here). */
 export const metadata: Metadata = {
@@ -9,5 +10,9 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default function AdminRoot({ children }: { children: React.ReactNode }) {
-  return <div className="min-h-screen bg-studio">{children}</div>;
+  return (
+    <div data-studio-fonts className={`min-h-screen bg-studio ${studioFontVars}`}>
+      {children}
+    </div>
+  );
 }

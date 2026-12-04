@@ -22,6 +22,11 @@ import {
   type Assets,
   type Photo,
   type Theme,
+  placeY,
+  bandWarning,
+  resolveLayout,
+  withFont,
+  type TextLayout,
 } from "../draw";
 import { safeBand, type Format, type FormatId } from "../formats";
 
@@ -39,6 +44,8 @@ export interface QuestionDraft {
   answer: string;
   slide: string;
   footer: string;
+  /** Size and position of the main block (the footer stays put). */
+  textLayout?: TextLayout;
 }
 
 export const questionFormats: FormatId[] = ["post", "square", "story"];
@@ -66,8 +73,11 @@ export const questionDefaults: QuestionDraft = {
 
 export function renderQuestion(ctx: CanvasRenderingContext2D, f: Format, d: QuestionDraft, a: Assets): string[] {
   const { w: W, h: H } = f;
-  const k = W / 1080;
-  const pad = 84 * k;
+  const L = resolveLayout(d.textLayout, { position: "middle" });
+  a = withFont(a, d.textLayout?.font);
+  const k0 = W / 1080;
+  const k = k0 * L.size; // text and its spacing
+  const pad = 84 * k0;
   const band = safeBand(f);
   const warnings: string[] = [];
   const light = onLight(d.theme);
@@ -242,16 +252,22 @@ export function renderQuestion(ctx: CanvasRenderingContext2D, f: Format, d: Ques
   }
 
   const block = stack(blocks, 40 * k);
-  const footH = 96 * k;
-  const avail = band.bottom - band.top - footH - 40 * k;
-  if (block.h > avail) warnings.push("Too much content for this format.");
-  block.draw(band.top + Math.max(0, (avail - block.h) / 2));
+  const footH = 96 * k0;
+  const area = { top: band.top, bottom: band.bottom - footH - 40 * k0 };
+  const avail = area.bottom - area.top;
+  const y = placeY(area, block.h, L, H);
+  if (block.h > avail) warnings.push("Too much content for this format. Shorten it or make the text smaller.");
+  else {
+    const out = bandWarning(area, y, block.h);
+    if (out) warnings.push(out);
+  }
+  block.draw(y);
 
   // Footer: emblem + handle
   const fy = band.bottom - footH;
   emblem(ctx, a, light ? "dark" : "light", pad, fy, footH);
   if (d.footer.trim()) {
-    drawLines(ctx, { lines: [d.footer.trim()], size: 26 * k, lineHeight: 1, style: { weight: 500, family: a.sans } }, W - pad, fy + (footH - 26 * k) / 2, ink(d.theme, 0.8), "right");
+    drawLines(ctx, { lines: [d.footer.trim()], size: 26 * k0, lineHeight: 1, style: { weight: 500, family: a.sans } }, W - pad, fy + (footH - 26 * k0) / 2, ink(d.theme, 0.8), "right");
   }
   return warnings;
 }

@@ -68,6 +68,18 @@ The website and all content (Instagram posts and carousels, Reels covers, YouTub
 
 Both are free on Google Fonts. Highlight words in headings with colour (bronze/champagne), not italics.
 
+**Studio typefaces (social graphics only).** The studio's carousels and cards can switch the heading typeface for variety; body text stays DM Sans and the website stays on Outfit + DM Sans. The sets are defined in `lib/studio/fonts.ts`:
+
+| Set | Headings | Use for |
+|---|---|---|
+| Signature (default) | Outfit | Everything, unless there's a reason not to |
+| Editorial | Fraunces | Story-led posts, food, home |
+| Elegant | Cormorant Garamond | Quiet, luxe moments; keep titles short |
+| Clean | DM Sans | Dense tips and lists |
+| Modern | Montserrat | Bold, punchy titles |
+| Classic | Playfair Display | Elegant headlines, travel stories |
+| Statement | DM Serif Display | Big, short headlines (one weight only) |
+
 ## 4. Shape and materials
 
 - **Corners:** cards and photos 20 px · large panels and bands 32 px · buttons, inputs and chips fully rounded (pill).

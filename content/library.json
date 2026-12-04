@@ -619,5 +619,23 @@
     "takenAt": "2026-12-01",
     "alt": "",
     "tags": []
+  },
+  {
+    "id": "img-1542",
+    "src": "/images/library/img-1542.jpg",
+    "width": 921,
+    "height": 2000,
+    "takenAt": "2026-12-01",
+    "alt": "Snow-capped Mount Fuji above town rooftops under a clear blue sky, seen from the bullet train",
+    "tags": []
+  },
+  {
+    "id": "img-1543",
+    "src": "/images/library/img-1543.jpg",
+    "width": 1126,
+    "height": 2000,
+    "takenAt": "2026-12-01",
+    "alt": "Mount Fuji rising behind houses and harvested rice fields, seen from the bullet train window",
+    "tags": []
   }
 ]

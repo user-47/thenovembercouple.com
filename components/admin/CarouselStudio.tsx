@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Section, Segmented, TextField, Toggle } from "@/components/admin/controls";
-import { EndEditor, GiveawayEditor, PhotoSlideEditor, QuestionEditor, THEMES, TextEditor, ThumbnailEditor, nudge } from "@/components/admin/editors";
+import { EndEditor, FontPicker, GiveawayEditor, PhotoSlideEditor, QuestionEditor, THEMES, TextEditor, ThumbnailEditor, nudge } from "@/components/admin/editors";
 import { ToolLayout, Workspace, download, renderToBlob, slug, useDraft } from "@/components/admin/Workspace";
 import { loadAssets, type Theme } from "@/lib/studio/draw";
 import { FORMATS } from "@/lib/studio/formats";
@@ -72,6 +72,8 @@ export function CarouselStudio() {
             />
             <Segmented label="Default background" value={c.theme} onChange={(theme) => update({ theme })} options={THEMES} />
             <p className="-mt-2 text-[0.72rem] text-stone">For card slides. Any slide can pick its own background instead.</p>
+            <FontPicker label="Typeface (all slides)" value={c.font} onChange={(font) => update({ font })} />
+            <p className="-mt-2 text-[0.72rem] text-stone">Any slide can pick its own in its Text style settings.</p>
             <Toggle label="Slide numbers" hint="“2 / 6” at the bottom of each slide" checked={c.numbers} onChange={(numbers) => update({ numbers })} />
             <Toggle label="“Swipe” hint on the first slide" checked={c.swipe} onChange={(swipe) => update({ swipe })} />
             <TextField label="Handle on question slides" value={c.handle} onChange={(handle) => update({ handle })} />
@@ -226,7 +228,8 @@ function SlideStrip({
 
   return (
     <div className="rounded-2xl bg-white/60 p-4 ring-1 ring-white">
-      <ol className="no-scrollbar flex gap-3 overflow-x-auto pb-1" aria-label="Slides">
+      {/* Wraps onto more rows rather than scrolling, so every slide stays visible (up to 20). */}
+      <ol className="flex flex-wrap gap-3" aria-label="Slides">
         {c.slides.map((slide, j) => (
           <li key={slide.id} className="shrink-0">
             <button

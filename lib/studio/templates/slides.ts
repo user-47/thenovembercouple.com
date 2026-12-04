@@ -16,12 +16,17 @@ import {
   shade,
   SCRIM,
   onLight,
+  placeY,
+  bandWarning,
+  resolveLayout,
+  withFont,
   snapshot,
   stack,
   textWidth,
   type Assets,
   type Block,
   type Photo,
+  type TextLayout,
   type Theme,
 } from "../draw";
 import { safeBand, type Format } from "../formats";
@@ -35,6 +40,7 @@ export interface TextDraft {
   eyebrow: string;
   heading: string;
   body: string; // lines starting with "- " become bullets
+  textLayout?: TextLayout;
 }
 
 export const textDefaults: TextDraft = {
@@ -48,8 +54,14 @@ export const textDefaults: TextDraft = {
 
 export function renderText(ctx: CanvasRenderingContext2D, f: Format, d: TextDraft, a: Assets): string[] {
   const { w: W, h: H } = f;
-  const k = W / 1080;
-  const pad = 84 * k;
+  const L = resolveLayout(d.textLayout, { position: "middle" });
+  a = withFont(a, d.textLayout?.font);
+  const k0 = W / 1080;
+  const k = k0 * L.size; // text and its spacing
+  const pad = 84 * k0;
+  const center = L.align === "center";
+  const tx = center ? W / 2 : pad; // text anchor
+  const talign = center ? "center" : "left";
   const band = safeBand(f);
   const warnings: string[] = [];
   const tone = onLight(d.theme) ? "light" : "dark";
@@ -66,8 +78,9 @@ export function renderText(ctx: CanvasRenderingContext2D, f: Format, d: TextDraf
         h: 52 * k,
         draw: (y) => {
           const w = textWidth(ctx, d.eyebrow, chipSt, 20 * k) + 44 * k;
-          glass(ctx, pad, y, w, 52 * k, 26 * k, tone, backdrop);
-          drawLines(ctx, { lines: [d.eyebrow], size: 20 * k, lineHeight: 1, style: chipSt }, pad + 22 * k, y + 16 * k, ink(d.theme));
+          const cx = center ? (W - w) / 2 : pad;
+          glass(ctx, cx, y, w, 52 * k, 26 * k, tone, backdrop);
+          drawLines(ctx, { lines: [d.eyebrow], size: 20 * k, lineHeight: 1, style: chipSt }, cx + 22 * k, y + 16 * k, ink(d.theme));
         },
       }
     : null;
@@ -83,8 +96,10 @@ export function renderText(ctx: CanvasRenderingContext2D, f: Format, d: TextDraf
     .map((l) => l.trim())
     .filter(Boolean)
     .map((l) => {
-      const bullet = /^[-•*]\s+/.test(l);
-      const m = measureLines(ctx, l.replace(/^[-•*]\s+/, ""), { weight: 400, family: a.sans }, bodySize, bullet ? maxW - 40 * k : maxW, 1.42);
+      // Centred text can't hang bullets, so they become an inline "•".
+      const bullet = !center && /^[-•*]\s+/.test(l);
+      const text = center ? l.replace(/^[-•*]\s+/, "• ") : l.replace(/^[-•*]\s+/, "");
+      const m = measureLines(ctx, text, { weight: 400, family: a.sans }, bodySize, bullet ? maxW - 40 * k : maxW, 1.42);
       return { bullet, m, h: m.size * (1 + (m.lines.length - 1) * 1.42) };
     });
   const bodyH = items.reduce((t, i) => t + i.h, 0) + Math.max(0, items.length - 1) * 18 * k;
@@ -102,7 +117,7 @@ export function renderText(ctx: CanvasRenderingContext2D, f: Format, d: TextDraf
               ctx.fill();
               ctx.restore();
             }
-            drawLines(ctx, it.m, it.bullet ? pad + 40 * k : pad, cy, ink(d.theme, 0.86));
+            drawLines(ctx, it.m, it.bullet ? pad + 40 * k : tx, cy, ink(d.theme, 0.86), talign);
             cy += it.h + 18 * k;
           }
         },
@@ -137,15 +152,20 @@ export function renderText(ctx: CanvasRenderingContext2D, f: Format, d: TextDraf
     [
       photoBlock,
       chip,
-      { h: headL.size * (1 + (headL.lines.length - 1) * 1.08), draw: (y) => drawLines(ctx, headL, pad, y, ink(d.theme)) },
-      { h: 6 * k, draw: (y) => accentRule(ctx, pad, y, 72 * k, 6 * k) },
+      { h: headL.size * (1 + (headL.lines.length - 1) * 1.08), draw: (y) => drawLines(ctx, headL, tx, y, ink(d.theme), talign) },
+      { h: 6 * k, draw: (y) => accentRule(ctx, center ? W / 2 - 36 * k : pad, y, 72 * k, 6 * k) },
       body,
     ],
     30 * k,
   );
   const avail = band.bottom - band.top;
-  if (block.h > avail) warnings.push("Too much text for one slide. Split it across two.");
-  block.draw(band.top + Math.max(0, (avail - block.h) / 2));
+  const y = placeY(band, block.h, L, H);
+  if (block.h > avail) warnings.push("Too much text for one slide. Split it across two, or make the text smaller.");
+  else {
+    const out = bandWarning(band, y, block.h);
+    if (out) warnings.push(out);
+  }
+  block.draw(y);
   return warnings;
 }
 
@@ -156,6 +176,7 @@ export interface PhotoDraft {
   label: string;
   caption: string;
   emblem: boolean;
+  textLayout?: TextLayout;
 }
 
 export const photoDefaults: PhotoDraft = {
@@ -167,8 +188,12 @@ export const photoDefaults: PhotoDraft = {
 
 export function renderPhoto(ctx: CanvasRenderingContext2D, f: Format, d: PhotoDraft, a: Assets): string[] {
   const { w: W, h: H } = f;
-  const k = W / 1080;
-  const pad = 84 * k;
+  const L = resolveLayout(d.textLayout, { position: "bottom" });
+  a = withFont(a, d.textLayout?.font);
+  const k0 = W / 1080;
+  const k = k0 * L.size;
+  const pad = 84 * k0;
+  const center = L.align === "center";
   const band = safeBand(f);
   const warnings: string[] = [];
   const img = d.photo ? media(a, d.photo) : undefined;
@@ -179,11 +204,17 @@ export function renderPhoto(ctx: CanvasRenderingContext2D, f: Format, d: PhotoDr
   }
   const hasText = d.label.trim() || d.caption.trim();
   if (hasText) {
-    const g = ctx.createLinearGradient(0, H, 0, H * 0.45);
-    g.addColorStop(0, shade(SCRIM.behindText));
-    g.addColorStop(1, shade(0));
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, H);
+    // Shade on the side the text sits.
+    if (L.position === "middle") {
+      ctx.fillStyle = shade(SCRIM.behindText * 0.75);
+      ctx.fillRect(0, 0, W, H);
+    } else {
+      const g = L.position === "top" ? ctx.createLinearGradient(0, 0, 0, H * 0.55) : ctx.createLinearGradient(0, H, 0, H * 0.45);
+      g.addColorStop(0, shade(SCRIM.behindText));
+      g.addColorStop(1, shade(0));
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+    }
   }
   const backdrop = snapshot(ctx);
   const chipSt = { weight: 600, family: a.sans, track: 0.16, upper: true };
@@ -195,16 +226,23 @@ export function renderPhoto(ctx: CanvasRenderingContext2D, f: Format, d: PhotoDr
         h: 52 * k,
         draw: (y: number) => {
           const w = textWidth(ctx, d.label, chipSt, 20 * k) + 44 * k;
-          glass(ctx, pad, y, w, 52 * k, 26 * k, "dark", backdrop);
-          drawLines(ctx, { lines: [d.label], size: 20 * k, lineHeight: 1, style: chipSt }, pad + 22 * k, y + 16 * k, COLORS.white);
+          const cx = center ? (W - w) / 2 : pad;
+          glass(ctx, cx, y, w, 52 * k, 26 * k, "dark", backdrop);
+          drawLines(ctx, { lines: [d.label], size: 20 * k, lineHeight: 1, style: chipSt }, cx + 22 * k, y + 16 * k, COLORS.white);
         },
       },
-      cap.lines.length > 0 && { h: cap.size * (1 + (cap.lines.length - 1) * 1.12), draw: (y: number) => drawLines(ctx, cap, pad, y, COLORS.white) },
+      cap.lines.length > 0 && {
+        h: cap.size * (1 + (cap.lines.length - 1) * 1.12),
+        draw: (y: number) => drawLines(ctx, cap, center ? W / 2 : pad, y, COLORS.white, center ? "center" : "left"),
+      },
     ],
     22 * k,
   );
-  block.draw(band.bottom - block.h);
-  if (d.emblem) emblem(ctx, a, "light", W - pad - 110 * k, band.top * 0.7, 110 * k);
+  const y = placeY(band, block.h, L, H);
+  const out = bandWarning(band, y, block.h);
+  if (out && hasText) warnings.push(out);
+  block.draw(y);
+  if (d.emblem) emblem(ctx, a, "light", W - pad - 110 * k0, band.top * 0.7, 110 * k0);
   return warnings;
 }
 
@@ -216,6 +254,7 @@ export interface EndDraft {
   headline: string;
   body: string;
   cta: string;
+  textLayout?: TextLayout;
 }
 
 export const endDefaults: EndDraft = {
@@ -228,14 +267,19 @@ export const endDefaults: EndDraft = {
 
 export function renderEnd(ctx: CanvasRenderingContext2D, f: Format, d: EndDraft, a: Assets): string[] {
   const { w: W, h: H } = f;
-  const k = W / 1080;
-  const pad = 96 * k;
+  const L = resolveLayout(d.textLayout, { position: "middle", align: "center" });
+  a = withFont(a, d.textLayout?.font);
+  const k0 = W / 1080;
+  const k = k0 * L.size;
+  const pad = 96 * k0;
   const band = safeBand(f);
   const warnings: string[] = [];
   const light = onLight(d.theme);
   background(ctx, W, H, d.theme, d.photo, a, 0.65);
   const maxW = W - pad * 2;
-  const cx = W / 2;
+  const center = L.align === "center";
+  const cx = center ? W / 2 : pad;
+  const talign = center ? "center" : "left";
 
   const headSt = { weight: 700, family: a.display, upper: true, track: 0.005 };
   const head = fit(ctx, d.headline || " ", { ...headSt, max: 104 * k, min: 56 * k, maxW, maxLines: 3 });
@@ -248,21 +292,24 @@ export function renderEnd(ctx: CanvasRenderingContext2D, f: Format, d: EndDraft,
 
   const block = stack(
     [
-      { h: 200 * k, draw: (y) => emblem(ctx, a, light ? "dark" : "light", cx - 100 * k, y, 200 * k) },
-      { h: headH, draw: (y) => drawLines(ctx, { lines: head.lines, size: head.size, lineHeight: 0.95, style: headSt }, cx, y, light ? COLORS.espresso : gloss(ctx, y, y + headH), "center") },
-      body.lines.length > 0 && { h: body.size * (1 + (body.lines.length - 1) * 1.4), draw: (y) => drawLines(ctx, body, cx, y, ink(d.theme, 0.85), "center") },
+      { h: 200 * k, draw: (y) => emblem(ctx, a, light ? "dark" : "light", center ? cx - 100 * k : cx, y, 200 * k) },
+      { h: headH, draw: (y) => drawLines(ctx, { lines: head.lines, size: head.size, lineHeight: 0.95, style: headSt }, cx, y, light ? COLORS.espresso : gloss(ctx, y, y + headH), talign) },
+      body.lines.length > 0 && { h: body.size * (1 + (body.lines.length - 1) * 1.4), draw: (y) => drawLines(ctx, body, cx, y, ink(d.theme, 0.85), talign) },
       d.cta.trim() && {
         h: pillH,
         draw: (y) => {
           const w = textWidth(ctx, d.cta, ctaSt, 32 * k) + 80 * k;
-          glossPill(ctx, cx - w / 2, y, w, pillH);
-          drawLines(ctx, { lines: [d.cta], size: 32 * k, lineHeight: 1, style: ctaSt }, cx, y + (pillH - 32 * k) / 2 + 1, COLORS.espresso, "center");
+          const px = center ? cx - w / 2 : cx;
+          glossPill(ctx, px, y, w, pillH);
+          drawLines(ctx, { lines: [d.cta], size: 32 * k, lineHeight: 1, style: ctaSt }, px + w / 2, y + (pillH - 32 * k) / 2 + 1, COLORS.espresso, "center");
         },
       },
     ],
     44 * k,
   );
-  const avail = band.bottom - band.top;
-  block.draw(band.top + Math.max(0, (avail - block.h) / 2));
+  const y = placeY(band, block.h, L, H);
+  const out = bandWarning(band, y, block.h);
+  if (out) warnings.push(out);
+  block.draw(y);
   return warnings;
 }
