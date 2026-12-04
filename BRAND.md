@@ -76,6 +76,9 @@ Both are free on Google Fonts. Highlight words in headings with colour (bronze/c
 | Editorial | Fraunces | Story-led posts, food, home |
 | Elegant | Cormorant Garamond | Quiet, luxe moments; keep titles short |
 | Clean | DM Sans | Dense tips and lists |
+| Modern | Montserrat | Bold, punchy titles |
+| Classic | Playfair Display | Elegant headlines, travel stories |
+| Statement | DM Serif Display | Big, short headlines (one weight only) |
 
 ## 4. Shape and materials
 
