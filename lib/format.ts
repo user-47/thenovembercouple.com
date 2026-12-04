@@ -1,3 +1,5 @@
+import { dollars } from "./currency";
+
 export function fmtInstant(d: Date, timeZone: string, opts: Intl.DateTimeFormatOptions = {}): string {
   return new Intl.DateTimeFormat("en-US", { timeZone, ...opts }).format(d);
 }
@@ -37,10 +39,11 @@ export function countdown(target: Date, now: Date): string {
   return ms >= 0 ? `in ${v}` : `${v} ago`;
 }
 
-export function price(n: number | null | undefined, symbol: string): string | null {
+/** "from US$49 / CA$70". Amounts are stored in the destination's currency and shown in dollars. */
+export function price(n: number | null | undefined, d: { currency: string; currencySymbol: string }): string | null {
   if (n === null || n === undefined) return null;
   if (n === 0) return "Free";
-  return `from ${symbol}${n.toLocaleString("en-US")}`;
+  return `from ${dollars(n, d.currency, d.currencySymbol)}`;
 }
 
 export function durationLabel(h?: number): string | null {

@@ -9,6 +9,7 @@ import { formatYmd } from "@/lib/dates";
 import { getActivity, getLiveDestinations } from "@/lib/destinations";
 import { goHref, linkLabel, orderedLinks } from "@/lib/affiliates";
 import { durationLabel, price } from "@/lib/format";
+import { RATES_AS_OF, canConvert, convertText } from "@/lib/currency";
 
 export function generateStaticParams() {
   return getLiveDestinations().flatMap((b) => b.activities.map((a) => ({ destination: b.destination.slug, activity: a.slug })));
@@ -33,7 +34,7 @@ export default async function ActivityPage({ params }: { params: Promise<{ desti
   const facts = [
     ["Where", [a.area, a.city].filter(Boolean).join(", ")],
     ["Time needed", durationLabel(a.durationHrs)],
-    ["Price", [price(a.priceFrom, d.currencySymbol), a.priceNote].filter(Boolean).join(" · ") || null],
+    ["Price", [price(a.priceFrom, d), a.priceNote && convertText(a.priceNote, d.currency, d.currencySymbol)].filter(Boolean).join(" · ") || null],
     ["Booking", a.booking.level === "none" ? "No booking needed" : describeRule(a.booking.rule, d.timezoneLabel)],
   ].filter(([, v]) => v) as [string, string][];
 
@@ -67,7 +68,6 @@ export default async function ActivityPage({ params }: { params: Promise<{ desti
             {a.tncDays?.length ? <span className="eyebrow text-[0.6rem] text-bronze">On our trip · Day {a.tncDays.join(" & ")}</span> : null}
           </div>
           <h1 className="display mt-5 text-5xl sm:text-6xl">{a.name}</h1>
-          {a.nameLocal && <p className="display mt-2 text-2xl text-bronze">{a.nameLocal}</p>}
           <p className="mt-6 text-lg leading-relaxed text-espresso/90">{a.summary}</p>
 
           <dl className="mt-8 divide-y divide-rule border-y border-rule">
@@ -78,6 +78,7 @@ export default async function ActivityPage({ params }: { params: Promise<{ desti
               </div>
             ))}
           </dl>
+          {a.priceFrom && canConvert(d.currency) ? <p className="mt-3 text-xs text-stone">Dollar prices are approximate, converted at the {RATES_AS_OF} exchange rate.</p> : null}
 
           {a.booking.howTo && <p className="mt-6 text-sm leading-relaxed text-espresso/80">{a.booking.howTo}</p>}
 

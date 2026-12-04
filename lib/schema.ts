@@ -45,14 +45,13 @@ export type ActivityLink = z.infer<typeof linkSchema>;
 export const activitySchema = z.object({
   slug: z.string().regex(/^[a-z0-9-]+$/),
   name: z.string(),
-  nameLocal: z.string().optional(),
   city: z.string(),
   area: z.string().optional(),
   categories: z.array(z.string()).min(1),
   kidFriendly: z.boolean(),
   kidNotes: z.string().optional(),
   durationHrs: z.number().positive().optional(),
-  priceFrom: z.number().nonnegative().nullable().optional(), // destination currency, adult, approx.
+  priceFrom: z.number().nonnegative().nullable().optional(), // destination currency, adult, approx. Shown in US and Canadian dollars (lib/currency.ts).
   priceNote: z.string().optional(),
   image: z.string().optional(),
   imageAlt: z.string().optional(),
@@ -76,7 +75,6 @@ export type Activity = z.infer<typeof activitySchema>;
 export const destinationSchema = z.object({
   slug: z.string(),
   name: z.string(),
-  nameLocal: z.string().optional(),
   tagline: z.string(),
   intro: z.string(),
   status: z.enum(["live", "coming-soon"]),

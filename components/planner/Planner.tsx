@@ -69,7 +69,7 @@ export function Planner({
         (category === "All" || a.categories.includes(category)) &&
         (!kids || a.kidFriendly) &&
         (!mustBook || a.booking.level === "essential") &&
-        (!needle || `${a.name} ${a.nameLocal ?? ""} ${a.area ?? ""} ${a.summary}`.toLowerCase().includes(needle)),
+        (!needle || `${a.name} ${a.area ?? ""} ${a.summary}`.toLowerCase().includes(needle)),
     );
     // What we did comes first, in the order we did it; everything else follows, sorted as chosen.
     const firstDay = (a: Activity) => a.tncDays?.[0] ?? Infinity;

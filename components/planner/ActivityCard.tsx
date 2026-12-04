@@ -25,7 +25,7 @@ export function ActivityCard({
 }) {
   const href = `/trips/${d.slug}/${a.slug}`;
   const meta = [a.city, durationLabel(a.durationHrs)].filter(Boolean);
-  const cost = price(a.priceFrom, d.currencySymbol);
+  const cost = price(a.priceFrom, d);
   return (
     <article className="group flex flex-col bg-paper">
       <Link href={href} className="block" tabIndex={-1} aria-hidden>
