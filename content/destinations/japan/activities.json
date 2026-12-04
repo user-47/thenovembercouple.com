@@ -373,7 +373,7 @@
     "durationHrs": 3, "priceFrom": 0,
     "summary": "Electric Town. Figures, retro games, multi-storey arcades and Mandarake's maze of collectibles.",
     "tncTip": "Go mid-morning on a weekday. Super Potato for retro games, Radio Kaikan for figures, and Sega/GiGO arcades for UFO catchers.",
-    "tncDays": [2, 12],
+    "tncDays": [2],
     "booking": { "level": "none", "rule": { "type": "none" }, "sellOutRisk": "low", "links": [] },
     "lastVerified": "2026-11-14"
   },
@@ -475,8 +475,8 @@
   },
   {
     "slug": "shinkansen-tokyo-kyoto",
-    "image": "/images/library/img-1369.jpg",
-    "imageAlt": "The Shinkansen screen reading Arriving at Kyōto",
+    "image": "/images/library/img-1543.jpg",
+    "imageAlt": "Mount Fuji rising behind houses and harvested rice fields, seen from the bullet train window",
     "name": "Shinkansen Tokyo ⇄ Kyoto",
     "city": "Day trips",
     "categories": ["Getting around"],
@@ -865,7 +865,6 @@
     "durationHrs": 2.5, "priceFrom": null,
     "summary": "Ninja trials through a hidden-leaf village, Ichiraku Ramen and the Hokage Rock. Inside Awaji's Nijigen no Mori anime park.",
     "tncTip": "Get there for opening and do this first while energy is high, then ease into the Crayon Shin-chan park after lunch.",
-    "tncDays": [9],
     "booking": {
       "level": "recommended",
       "rule": { "type": "recommended", "daysBefore": 7 },
@@ -888,7 +887,6 @@
     "kidNotes": "Kid-scaled obstacle courses and ziplines, built for little ones around 3 to 6.",
     "durationHrs": 2, "priceFrom": null,
     "summary": "Outdoor adventure courses themed on the beloved anime family. Built for small adventurers.",
-    "tncDays": [9],
     "booking": {
       "level": "recommended",
       "rule": { "type": "recommended", "daysBefore": 3 },
@@ -906,7 +904,6 @@
     "kidNotes": "Zipline into Godzilla's mouth has weight/height limits; the life-size Godzilla is the photo for little ones.",
     "durationHrs": 1.5, "priceFrom": null,
     "summary": "A life-size Godzilla, a zipline straight into its jaws, and a Godzilla museum. Dragon Quest Island next door is the alternative.",
-    "tncDays": [9],
     "booking": {
       "level": "recommended",
       "rule": { "type": "recommended", "daysBefore": 3 },

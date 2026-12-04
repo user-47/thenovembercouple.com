@@ -43,7 +43,7 @@ export default async function DestinationPage({ params }: { params: Promise<{ de
   const glance: [string, string][] = [
     ["When", tripDateRange(d.ourTrip)],
     ["Length", `${itinerary.days.length} days`],
-    ["Where", tripCities(d.cities).join(", ")],
+    ["Where", tripCities(d.cities, itinerary).join(", ")],
     ["Travelling with", site.kidsAges],
     ["Experiences", `${activities.length}, all with booking notes`],
     ["Must pre-book", `${preBook} (dates in the planner)`],
