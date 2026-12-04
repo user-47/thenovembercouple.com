@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Range, Toggle } from "@/components/admin/controls";
 import type { Photo } from "@/lib/studio/draw";
 import { library } from "@/lib/studio/library";
+import { HEIC_ACCEPT, heicToJpeg, isHeicFile } from "@/lib/studio/heic";
 import { DEFAULT_CLIP, MAX_CLIP, videoDuration } from "@/lib/studio/video";
 
 const secs = (v: number) => `${v.toFixed(1)} s`;
@@ -29,6 +30,7 @@ export function PhotoPicker({
 }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
+  const [converting, setConverting] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const v = value?.video;
 
@@ -37,6 +39,17 @@ export function PhotoPicker({
     e.target.value = "";
     if (!file) return;
     setError("");
+    if (isHeicFile(file)) {
+      setConverting(true);
+      try {
+        onChange({ src: URL.createObjectURL(await heicToJpeg(file)), x: 0.5, y: 0.5, zoom: 1 });
+      } catch (err) {
+        setError((err as Error).message);
+      } finally {
+        setConverting(false);
+      }
+      return;
+    }
     const src = URL.createObjectURL(file);
     if (!file.type.startsWith("video/")) return onChange({ src, x: 0.5, y: 0.5, zoom: 1 });
     try {
@@ -66,8 +79,8 @@ export function PhotoPicker({
           <button type="button" className="btn btn-outline btn-sm" onClick={() => setOpen(true)}>
             Library
           </button>
-          <button type="button" className="btn btn-outline btn-sm" onClick={() => fileRef.current?.click()}>
-            Upload
+          <button type="button" className="btn btn-outline btn-sm" disabled={converting} onClick={() => fileRef.current?.click()}>
+            {converting ? "Converting…" : "Upload"}
           </button>
           {allowNone && value && (
             <button type="button" className="text-[0.78rem] text-stone underline underline-offset-4" onClick={() => onChange(null)}>
@@ -77,13 +90,14 @@ export function PhotoPicker({
           <input
             ref={fileRef}
             type="file"
-            accept={allowVideo ? "image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm" : "image/jpeg,image/png,image/webp"}
+            accept={`image/jpeg,image/png,image/webp,${HEIC_ACCEPT}${allowVideo ? ",video/mp4,video/quicktime,video/webm" : ""}`}
             className="hidden"
             onChange={onFile}
           />
         </div>
       </div>
-      {allowVideo && !value && <p className="text-[0.72rem] text-stone">Upload a photo or a video (MP4 or iPhone MOV).</p>}
+      {allowVideo && !value && <p className="text-[0.72rem] text-stone">Upload a photo (JPG, PNG or iPhone HEIC) or a video (MP4 or iPhone MOV).</p>}
+      {converting && <p className="text-[0.72rem] text-stone" role="status">Converting the HEIC photo to JPG…</p>}
       {error && <p className="text-[0.75rem] text-alert">{error}</p>}
       {value && v && (
         <div className="space-y-3 rounded-xl bg-white/50 p-3 ring-1 ring-white">
