@@ -132,7 +132,7 @@ export function PhotoPicker({
   );
 }
 
-function LibraryDialog({ onClose, onPick }: { onClose: () => void; onPick: (src: string) => void }) {
+export function LibraryDialog({ onClose, onPick }: { onClose: () => void; onPick: (src: string) => void }) {
   const [shape, setShape] = useState<"all" | "landscape" | "portrait">("all");
   const ref = useRef<HTMLDialogElement>(null);
 

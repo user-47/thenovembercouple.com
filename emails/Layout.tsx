@@ -6,7 +6,20 @@ export const colors = { linen: palette.ivory, paper: palette.paper, ink: palette
 export const serif = `'${fonts.display.name}', 'Helvetica Neue', Arial, sans-serif`;
 export const sans = `'${fonts.body.name}', 'Helvetica Neue', Arial, sans-serif`;
 
-export function Layout({ preview, siteUrl, children, unsubscribeUrl }: { preview: string; siteUrl: string; children: ReactNode; unsubscribeUrl?: string }) {
+export function Layout({
+  preview,
+  siteUrl,
+  children,
+  unsubscribeUrl,
+  footnote,
+}: {
+  preview: string;
+  siteUrl: string;
+  children: ReactNode;
+  unsubscribeUrl?: string;
+  /** Extra footer lines, e.g. why they're getting it and our mailing address. */
+  footnote?: ReactNode;
+}) {
   return (
     <Html>
       <Head />
@@ -27,6 +40,7 @@ export function Layout({ preview, siteUrl, children, unsubscribeUrl }: { preview
               </>
             )}
           </Text>
+          {footnote && <Text style={{ fontSize: 11, color: colors.stone, textAlign: "center", lineHeight: "18px", margin: "8px 0 0" }}>{footnote}</Text>}
         </Container>
       </Body>
     </Html>
