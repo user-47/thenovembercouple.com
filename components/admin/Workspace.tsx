@@ -122,7 +122,7 @@ export const slug = (s: string) =>
     .slice(0, 40) || "design";
 
 /**
- * Where ToolLayout wants the export panel (the top of the settings side). `undefined` outside
+ * Where ToolLayout wants the export panel (the bottom of the settings side). `undefined` outside
  * ToolLayout (the panel stays under the preview); `null` until the spot has mounted.
  */
 const ExportSlot = createContext<HTMLElement | null | undefined>(undefined);
@@ -527,9 +527,9 @@ export function ToolLayout({
         <div className={`mt-5 grid gap-6 ${grid}`}>
           <div className={`min-w-0 ${pinned}`}>{workspace}</div>
           <aside aria-label="Settings" className={`min-w-0 [scrollbar-width:thin] ${pinned} ${scroller}`}>
-            <div ref={setSlot} className="mb-4 empty:hidden" />
             {controlsTop && <div className="sticky top-0 z-10 mb-4 pt-0.5">{controlsTop}</div>}
             <div className="space-y-4">{controls}</div>
+            <div ref={setSlot} className="mt-4 empty:hidden" />
           </aside>
         </div>
       </ExportSlot.Provider>

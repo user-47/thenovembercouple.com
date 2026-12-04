@@ -401,24 +401,12 @@ function SlideStrip({
   );
 }
 
-/** Download every slide as a ZIP, or (on phones) hand them to the share sheet to save to Photos. */
+/** Download every slide as a ZIP. */
 function ExportAll({ c }: { c: CarouselDraft }) {
   const [busy, setBusy] = useState(false);
-  const [canShare, setCanShare] = useState(false);
-  const [ready, setReady] = useState<File[] | null>(null);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
   const videos = c.slides.filter((s) => slideVideos(s, c).length > 0).length;
-
-  useEffect(() => {
-    try {
-      setCanShare(Boolean(navigator.canShare?.({ files: [new File([new Uint8Array(8)], "t.png", { type: "image/png" })] })));
-    } catch {
-      setCanShare(false);
-    }
-  }, []);
-  // Any edit invalidates prepared files.
-  useEffect(() => setReady(null), [c]);
 
   /** Photo slides become PNGs and video slides MP4s, numbered in carousel order. */
   async function renderAll(): Promise<File[]> {
@@ -464,41 +452,11 @@ function ExportAll({ c }: { c: CarouselDraft }) {
     }
   }
 
-  async function prepare() {
-    setBusy(true);
-    setError("");
-    try {
-      setReady(await renderAll());
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function share(files: File[]) {
-    try {
-      await navigator.share({ files, title: c.name });
-    } catch (e) {
-      if ((e as Error).name !== "AbortError") setError("Couldn't open the share sheet. Use Download all instead.");
-    }
-  }
-
   return (
     <>
       <button type="button" className="btn btn-gloss btn-sm" disabled={busy} onClick={zip}>
-        {busy && !ready ? "Preparing…" : `Download all ${c.slides.length} (.zip)`}
+        {busy ? "Preparing…" : `Download all ${c.slides.length} (.zip)`}
       </button>
-      {canShare &&
-        (ready ? (
-          <button type="button" className="btn btn-primary btn-sm" onClick={() => share(ready)}>
-            Save {ready.length} to Photos
-          </button>
-        ) : (
-          <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={prepare}>
-            Prepare for Photos
-          </button>
-        ))}
       {(status || (videos > 0 && !busy)) && (
         <span className="w-full text-[0.75rem] text-stone" aria-live="polite">
           {status || `${videos} video slide${videos > 1 ? "s" : ""} download${videos > 1 ? "" : "s"} as MP4. Making ${videos > 1 ? "them" : "it"} takes a little while.`}
