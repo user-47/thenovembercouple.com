@@ -628,20 +628,20 @@
     "lastVerified": "2026-11-14"
   },
   {
-    "slug": "naruto-shinobi-zato",
-    "name": "NARUTO & BORUTO Shinobi-Zato",
-    "city": "Awaji", "area": "Nijigen no Mori",
+    "slug": "nijigen-no-mori",
+    "name": "Nijigen no Mori anime park",
+    "city": "Awaji", "area": "Awaji Island Park",
     "categories": ["Anime & games", "Theme parks"],
     "kidFriendly": true,
-    "kidNotes": "Some ninja trials have age/height limits. The easier missions suit 5+ with a parent.",
-    "durationHrs": 2.5, "priceFrom": null,
-    "summary": "Ninja trials through a hidden-leaf village, Ichiraku Ramen and the Hokage Rock. Inside Awaji's Nijigen no Mori anime park.",
-    "tncTip": "Get there for opening and do this first while energy is high, then ease into the Crayon Shin-chan park after lunch.",
+    "kidNotes": "Crayon Shin-chan's adventure courses are built for little ones around 3 to 6. Children 5 to 11 need someone 12 or older with them; check the zipline rules at the Godzilla counter.",
+    "durationHrs": 5, "priceFrom": null,
+    "summary": "A whole park of anime on Awaji Island: NARUTO & BORUTO ninja trials, a life-size Godzilla with a zipline into its jaws, Crayon Shin-chan adventure courses and Dragon Quest Island. A long day trip from Kyoto or Osaka.",
+    "tncTip": "Entry to the park is free and each area has its own ticket, so pick one or two your kids love and get there for opening.",
     "booking": {
       "level": "recommended",
       "rule": { "type": "recommended", "daysBefore": 7 },
       "sellOutRisk": "low",
-      "howTo": "Buy online in advance for smoother entry; premium ticket bundles are limited.",
+      "howTo": "Buy timed advance tickets for the areas you want online, or same-day tickets at each attraction. Hours change by season and areas close for winter maintenance, so check the official news page before you go.",
       "links": [
         { "label": "Official site", "url": "https://nijigennomori.com/en/", "kind": "official" },
         { "label": "Klook", "url": "https://www.klook.com/search/result/?query=Nijigen%20no%20Mori", "kind": "affiliate", "partner": "klook" }
@@ -649,40 +649,6 @@
     },
     "lastVerified": "2026-11-14",
     "sourceUrl": "https://nijigennomori.com/en/"
-  },
-  {
-    "slug": "crayon-shinchan-park",
-    "name": "Crayon Shin-chan Adventure Park",
-    "city": "Awaji", "area": "Nijigen no Mori",
-    "categories": ["Anime & games", "Theme parks"],
-    "kidFriendly": true,
-    "kidNotes": "Kid-scaled obstacle courses and ziplines, built for little ones around 3 to 6.",
-    "durationHrs": 2, "priceFrom": null,
-    "summary": "Outdoor adventure courses themed on the beloved anime family. Built for small adventurers.",
-    "booking": {
-      "level": "recommended",
-      "rule": { "type": "recommended", "daysBefore": 3 },
-      "sellOutRisk": "low",
-      "links": [{ "label": "Official site", "url": "https://nijigennomori.com/en/", "kind": "official" }]
-    },
-    "lastVerified": "2026-11-14"
-  },
-  {
-    "slug": "godzilla-interception",
-    "name": "Godzilla Interception Operation Awaji",
-    "city": "Awaji", "area": "Nijigen no Mori",
-    "categories": ["Anime & games", "Experiences"],
-    "kidFriendly": true,
-    "kidNotes": "Zipline into Godzilla's mouth has weight/height limits; the life-size Godzilla is the photo for little ones.",
-    "durationHrs": 1.5, "priceFrom": null,
-    "summary": "A life-size Godzilla, a zipline straight into its jaws, and a Godzilla museum. Dragon Quest Island next door is the alternative.",
-    "booking": {
-      "level": "recommended",
-      "rule": { "type": "recommended", "daysBefore": 3 },
-      "sellOutRisk": "low",
-      "links": [{ "label": "Official site", "url": "https://nijigennomori.com/en/", "kind": "official" }]
-    },
-    "lastVerified": "2026-11-14"
   },
   {
     "slug": "hakone-day-trip",
