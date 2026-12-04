@@ -9,8 +9,9 @@ import { renderThumbnail, thumbnailDefaults, type ThumbnailDraft } from "./thumb
 /**
  * `ownTheme`: the slide uses its own background (`d.theme`: espresso, ivory, or a photo or
  * video) instead of the carousel's default. Only card slides have one.
+ * `stash`: what the slide held as other types, so changing its type and back restores it.
  */
-type Base = { id: string; ownTheme?: boolean };
+type Base = { id: string; ownTheme?: boolean; stash?: Partial<Record<string, unknown>> };
 export type Slide =
   | (Base & { kind: "cover"; d: ThumbnailDraft })
   | (Base & { kind: "text"; d: TextDraft })
@@ -29,6 +30,9 @@ export interface CarouselDraft {
   /** Default font set for every slide; a slide can pick its own in its Text settings. */
   font?: FontId;
   numbers: boolean;
+  /** Slide ids where numbering starts and ends (unset: the first and last slide). */
+  numberStart?: string;
+  numberEnd?: string;
   swipe: boolean;
   handle: string;
   slides: Slide[];
@@ -65,6 +69,59 @@ export function makeSlide(kind: SlideKind): Slide {
       return { id, kind, d: { ...giveawayDefaults } };
     case "end":
       return { id, kind, d: { ...endDefaults } };
+  }
+}
+
+/** The words and main photo of any slide, so they can carry over when its type changes. */
+function contentOf(s: Slide): { title: string; label: string; body: string; photo: Photo | null } {
+  switch (s.kind) {
+    case "cover":
+      return { title: s.d.title, label: s.d.eyebrow, body: s.d.subtitle, photo: s.d.photo };
+    case "text":
+      return { title: s.d.heading, label: s.d.eyebrow, body: s.d.body, photo: s.d.inset ?? s.d.photo };
+    case "photo":
+      return { title: s.d.caption, label: s.d.label, body: "", photo: s.d.photo };
+    case "question":
+      return { title: s.d.question, label: "", body: s.d.answer, photo: s.d.photo ?? s.d.photoA };
+    case "giveaway":
+      return { title: s.d.headline, label: "", body: s.d.prize, photo: s.d.photo };
+    case "end":
+      return { title: s.d.headline, label: "", body: s.d.body, photo: s.d.photo };
+  }
+}
+
+/**
+ * The same slide as another type: same place in the carousel, with its words, photo and typeface
+ * carried over where they fit. Switching back restores exactly what the slide had.
+ */
+export function changeKind(s: Slide, kind: SlideKind): Slide {
+  if (s.kind === kind) return s;
+  const { [kind]: saved, ...rest } = { ...s.stash, [s.kind]: s.d };
+  const card = hasCardBackground({ kind } as Slide);
+  const base = { id: s.id, ownTheme: card && hasCardBackground(s) ? s.ownTheme : undefined, stash: rest };
+  if (saved) return { ...base, kind, d: saved } as Slide;
+
+  const fresh = makeSlide(kind);
+  const w = contentOf(s);
+  const or = (v: string, fallback: string, max = Infinity) => (v.trim() && v.length <= max ? v : fallback);
+  const firstLine = w.body.split("\n")[0].replace(/^[-•*]\s+/, "");
+  // Typeface and chip size follow the slide; size and position suit each type, so they reset.
+  const textLayout = s.d.textLayout?.font || s.d.textLayout?.chip ? { font: s.d.textLayout.font, chip: s.d.textLayout.chip } : undefined;
+  // Card to card keeps the background (colour, or its own photo or video).
+  const look = hasCardBackground(s) && card ? { theme: (s.d as TextDraft).theme, photo: (s.d as TextDraft).photo } : {};
+  switch (fresh.kind) {
+    case "cover":
+      return { ...base, kind: "cover", d: { ...fresh.d, title: or(w.title, fresh.d.title, 60), eyebrow: w.label.slice(0, 24), subtitle: or(firstLine, "", 70), photo: w.photo ?? fresh.d.photo, textLayout } };
+    case "text":
+      return { ...base, kind: "text", d: { ...fresh.d, ...look, heading: or(w.title, fresh.d.heading, 80), eyebrow: w.label.slice(0, 24), body: or(w.body, fresh.d.body), textLayout } };
+    case "photo":
+      return { ...base, kind: "photo", d: { ...fresh.d, photo: w.photo ?? fresh.d.photo, label: w.label.slice(0, 30), caption: or(w.title, "", 90), textLayout } };
+    case "question":
+      return { ...base, kind: "question", d: { ...fresh.d, ...look, question: or(w.title, fresh.d.question), answer: or(w.body, fresh.d.answer), textLayout } };
+    case "giveaway":
+      return { ...base, kind: "giveaway", d: { ...fresh.d, ...look, textLayout } };
+    case "end":
+      return { ...base, kind: "end", d: { ...fresh.d, ...look, headline: or(w.title, fresh.d.headline, 40), body: or(w.body, fresh.d.body), textLayout } };
   }
 }
 
@@ -153,6 +210,26 @@ export function carouselFormat(c: Pick<CarouselDraft, "format" | "numbers" | "sw
   return c.numbers || c.swipe ? { ...f, insetBottom: Math.round(56 * (f.w / 1080)) } : f;
 }
 
+/** Index of the first and last numbered slide. */
+export function numberRange(c: Pick<CarouselDraft, "slides" | "numberStart" | "numberEnd">) {
+  const at = (id: string | undefined, fallback: number) => {
+    const j = id ? c.slides.findIndex((s) => s.id === id) : -1;
+    return j < 0 ? fallback : j;
+  };
+  const first = at(c.numberStart, 0);
+  const last = at(c.numberEnd, c.slides.length - 1);
+  // A start after the end (after a reorder) falls back to numbering everything.
+  return last < first ? { first: 0, last: c.slides.length - 1 } : { first, last };
+}
+
+/** "3 / 5" for slide i, or null when it isn't numbered. */
+export function slideNumber(c: CarouselDraft, i: number): string | null {
+  if (!c.numbers) return null;
+  const { first, last } = numberRange(c);
+  if (i < first || i > last || last === first) return null;
+  return `${i - first + 1} / ${last - first + 1}`;
+}
+
 /**
  * With the "Photo" background, card slides without their own photo borrow the carousel's first
  * photo. Videos aren't borrowed, so one video doesn't turn every slide into a video.
@@ -236,10 +313,11 @@ export function renderSlide(ctx: CanvasRenderingContext2D, c: CarouselDraft, i: 
 
   const n = c.slides.length;
   const showSwipe = c.swipe && i === 0 && n > 1;
-  if (showSwipe || (c.numbers && n > 1)) {
+  const number = slideNumber(c, i);
+  if (showSwipe || number) {
     const k = f.w / 1080;
     const light = hasCardBackground(s) && onLight(theme);
-    const label = showSwipe ? "Swipe" : `${i + 1} / ${n}`;
+    const label = showSwipe ? "Swipe" : number!;
     const st = { weight: 600, family: a.sans, track: 0.08 };
     const size = 22 * k;
     const h = 46 * k;

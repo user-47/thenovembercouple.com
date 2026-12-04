@@ -78,14 +78,15 @@ export function renderText(ctx: CanvasRenderingContext2D, f: Format, d: TextDraf
   const insetH = d.inset ? Math.round((band.bottom - band.top) * (H > W ? 0.4 : 0.34)) : 0;
 
   const chipSt = { weight: 600, family: a.sans, track: 0.16, upper: true };
+  const ck = k * L.chip;
   const chip: Block | null = d.eyebrow.trim()
     ? {
-        h: 52 * k,
+        h: 52 * ck,
         draw: (y) => {
-          const w = textWidth(ctx, d.eyebrow, chipSt, 20 * k) + 44 * k;
+          const w = textWidth(ctx, d.eyebrow, chipSt, 20 * ck) + 44 * ck;
           const cx = center ? (W - w) / 2 : pad;
-          glass(ctx, cx, y, w, 52 * k, 26 * k, tone, backdrop);
-          drawLines(ctx, { lines: [d.eyebrow], size: 20 * k, lineHeight: 1, style: chipSt }, cx + 22 * k, y + 16 * k, ink(d.theme));
+          glass(ctx, cx, y, w, 52 * ck, 26 * ck, tone, backdrop);
+          drawLines(ctx, { lines: [d.eyebrow], size: 20 * ck, lineHeight: 1, style: chipSt }, cx + 22 * ck, y + 16 * ck, ink(d.theme));
         },
       }
     : null;
@@ -228,17 +229,18 @@ export function renderPhoto(ctx: CanvasRenderingContext2D, f: Format, d: PhotoDr
   }
   const backdrop = snapshot(ctx);
   const chipSt = { weight: 600, family: a.sans, track: 0.16, upper: true };
+  const ck = k * L.chip;
   const cap = measureLines(ctx, d.caption, { weight: 600, family: a.display, track: -0.015 }, 50 * k, W - pad * 2, 1.12, 3);
   if (cap.overflow) warnings.push("Caption is cut off. Keep it short.");
   const block = stack(
     [
       d.label.trim() && {
-        h: 52 * k,
+        h: 52 * ck,
         draw: (y: number) => {
-          const w = textWidth(ctx, d.label, chipSt, 20 * k) + 44 * k;
+          const w = textWidth(ctx, d.label, chipSt, 20 * ck) + 44 * ck;
           const cx = center ? (W - w) / 2 : pad;
-          glass(ctx, cx, y, w, 52 * k, 26 * k, "dark", backdrop);
-          drawLines(ctx, { lines: [d.label], size: 20 * k, lineHeight: 1, style: chipSt }, cx + 22 * k, y + 16 * k, COLORS.white);
+          glass(ctx, cx, y, w, 52 * ck, 26 * ck, "dark", backdrop);
+          drawLines(ctx, { lines: [d.label], size: 20 * ck, lineHeight: 1, style: chipSt }, cx + 22 * ck, y + 16 * ck, COLORS.white);
         },
       },
       cap.lines.length > 0 && {

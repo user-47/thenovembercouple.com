@@ -11,11 +11,14 @@ import {
   PRESETS,
   SLIDE_KINDS,
   carouselDefaults,
+  changeKind,
   hasCardBackground,
   makeSlide,
   newId,
+  numberRange,
   renderSlide,
   slidePhotos,
+  slideNumber,
   slideTheme,
   slideVideos,
   type CarouselDraft,
@@ -31,6 +34,7 @@ export function CarouselStudio() {
   const { draft: c, update, reset } = useDraft<CarouselDraft>("carousel", carouselDefaults);
   const i = Math.min(Math.max(0, c.active), c.slides.length - 1);
   const s = c.slides[i];
+  const [tab, setTab] = useState<"slide" | "carousel">("slide");
 
   /** Patch the active slide's settings. */
   const patch = (p: object) => update((cur) => ({ slides: cur.slides.map((x, j) => (j === i ? ({ ...x, d: { ...x.d, ...p } } as Slide) : x)) }));
@@ -50,6 +54,18 @@ export function CarouselStudio() {
   const insert = (slide: Slide) => update((cur) => ({ slides: [...cur.slides.slice(0, i + 1), slide, ...cur.slides.slice(i + 1)], active: i + 1 }));
   const remove = () => update((cur) => (cur.slides.length <= 1 ? {} : { slides: cur.slides.filter((_, j) => j !== i), active: Math.max(0, i - 1) }));
 
+  const setKind = (kind: SlideKind) => update((cur) => ({ slides: cur.slides.map((x, j) => (j === i ? changeKind(x, kind) : x)) }));
+  const range = numberRange(c);
+  const customNumbers = range.first !== 0 || range.last !== c.slides.length - 1;
+  /** Start or end the numbering at the active slide (the first/last slide clears it back to the default). */
+  const numberHere = (edge: "start" | "end") =>
+    update((cur) => {
+      const r = numberRange(cur);
+      const id = cur.slides[i]?.id;
+      if (edge === "start") return { numberStart: i === 0 ? undefined : id, numberEnd: r.last < i ? undefined : cur.numberEnd };
+      return { numberEnd: i === cur.slides.length - 1 ? undefined : id, numberStart: r.first > i ? undefined : cur.numberStart };
+    });
+
   const draggable = s && (s.kind === "cover" || s.kind === "photo" || slideTheme(s, c) === "photo");
 
   return (
@@ -57,52 +73,122 @@ export function CarouselStudio() {
       title="Carousels"
       intro="Build a whole Instagram carousel: same look on every slide, numbered automatically. Download all the slides at once."
       onReset={reset}
+      controlsTop={
+        <div role="tablist" aria-label="Settings" className="flex gap-1 rounded-full bg-white/90 p-1 shadow-soft ring-1 ring-white backdrop-blur-md">
+          {(
+            [
+              ["slide", s ? `Slide ${i + 1} · ${KIND_LABEL[s.kind]}` : "This slide"],
+              ["carousel", "Carousel"],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              id={`tab-${id}`}
+              aria-selected={tab === id}
+              aria-controls="carousel-settings"
+              onClick={() => setTab(id)}
+              className={`flex-1 whitespace-nowrap rounded-full px-3 py-2 text-[0.8rem] font-medium transition-all ${tab === id ? "bg-ink text-linen shadow" : "text-ink/70 hover:text-ink"}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      }
       controls={
-        <>
-          <Section title="Carousel">
-            <TextField label="Name" value={c.name} onChange={(name) => update({ name })} hint="used in file names" max={40} />
-            <Segmented
-              label="Size"
-              value={c.format}
-              onChange={(format) => update({ format })}
-              options={[
-                { value: "post", label: "Portrait 4:5" },
-                { value: "square", label: "Square 1:1" },
-              ]}
-            />
-            <Segmented label="Default background" value={c.theme} onChange={(theme) => update({ theme })} options={THEMES} />
-            <p className="-mt-2 text-[0.72rem] text-stone">For card slides. Any slide can pick its own background instead.</p>
-            <FontPicker label="Typeface (all slides)" value={c.font} onChange={(font) => update({ font })} />
-            <p className="-mt-2 text-[0.72rem] text-stone">Any slide can pick its own in its Text style settings.</p>
-            <Toggle label="Slide numbers" hint="“2 / 6” at the bottom of each slide" checked={c.numbers} onChange={(numbers) => update({ numbers })} />
-            <Toggle label="“Swipe” hint on the first slide" checked={c.swipe} onChange={(swipe) => update({ swipe })} />
-            <TextField label="Handle on question slides" value={c.handle} onChange={(handle) => update({ handle })} />
-            <div className="space-y-1.5">
-              <p className="text-[0.8rem] font-medium text-ink/80">Start from a template</p>
-              <div className="flex flex-wrap gap-2">
-                {PRESETS.map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    className="rounded-full px-3 py-1.5 text-[0.78rem] font-medium ring-1 ring-ink/25 hover:bg-white"
-                    onClick={() => {
-                      if (window.confirm(`Replace the current slides with the “${p.label}” template?`)) update({ ...p.build(), active: 0 });
-                    }}
-                  >
-                    {p.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </Section>
-
-          {s && (
-            <>
-              <div className="flex items-center justify-between px-1 pt-2">
-                <p className="display text-lg">
-                  Slide {i + 1} <span className="text-ink/70">· {KIND_LABEL[s.kind]}</span>
+        <div id="carousel-settings" role="tabpanel" aria-labelledby={`tab-${tab}`} className="space-y-4">
+          {tab === "carousel" && (
+            <Section title="Carousel">
+              <TextField label="Name" value={c.name} onChange={(name) => update({ name })} hint="used in file names" max={40} />
+              <Segmented
+                label="Size"
+                value={c.format}
+                onChange={(format) => update({ format })}
+                options={[
+                  { value: "post", label: "Portrait 4:5" },
+                  { value: "square", label: "Square 1:1" },
+                ]}
+              />
+              <Segmented label="Default background" value={c.theme} onChange={(theme) => update({ theme })} options={THEMES} />
+              <p className="-mt-2 text-[0.72rem] text-stone">For card slides. Any slide can pick its own background instead.</p>
+              <FontPicker label="Typeface (all slides)" value={c.font} onChange={(font) => update({ font })} />
+              <p className="-mt-2 text-[0.72rem] text-stone">Any slide can pick its own in its Text style settings (This slide tab).</p>
+              <Toggle label="Slide numbers" hint="“2 / 6” at the bottom of each slide" checked={c.numbers} onChange={(numbers) => update({ numbers })} />
+              {c.numbers && c.slides.length > 1 && (
+                <p className="-mt-2 text-[0.72rem] text-stone">
+                  {customNumbers ? `Numbered from slide ${range.first + 1} to slide ${range.last + 1}.` : "Every slide is numbered."} To change where the numbers start or end, pick a slide and use Slide numbers in its settings.
+                  {customNumbers && (
+                    <>
+                      {" "}
+                      <button type="button" className="underline underline-offset-4 hover:text-ink" onClick={() => update({ numberStart: undefined, numberEnd: undefined })}>
+                        Number every slide
+                      </button>
+                    </>
+                  )}
                 </p>
+              )}
+              <Toggle label="“Swipe” hint on the first slide" checked={c.swipe} onChange={(swipe) => update({ swipe })} />
+              <TextField label="Handle on question slides" value={c.handle} onChange={(handle) => update({ handle })} />
+              <div className="space-y-1.5">
+                <p className="text-[0.8rem] font-medium text-ink/80">Start from a template</p>
+                <div className="flex flex-wrap gap-2">
+                  {PRESETS.map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      className="rounded-full px-3 py-1.5 text-[0.78rem] font-medium ring-1 ring-ink/25 hover:bg-white"
+                      onClick={() => {
+                        if (window.confirm(`Replace the current slides with the “${p.label}” template?`)) update({ ...p.build(), active: 0 });
+                      }}
+                    >
+                      {p.label}
+                    </button>
+                  ))}
+                </div>
               </div>
+            </Section>
+          )}
+
+          {tab === "slide" && s && (
+            <>
+              <Section title="Slide type">
+                <div className="grid grid-cols-3 gap-2" role="group" aria-label="Slide type">
+                  {SLIDE_KINDS.map((k) => (
+                    <button
+                      key={k.kind}
+                      type="button"
+                      aria-pressed={s.kind === k.kind}
+                      title={k.hint}
+                      onClick={() => setKind(k.kind)}
+                      className={`rounded-xl px-2 py-2 text-[0.8rem] font-medium transition-all ${s.kind === k.kind ? "bg-ink text-linen shadow" : "bg-white/70 ring-1 ring-ink/15 hover:ring-champagne"}`}
+                    >
+                      {k.label}
+                    </button>
+                  ))}
+                </div>
+                <p className="text-[0.72rem] text-stone">Words, photo and typeface carry over. Switch back any time to get this slide exactly as it was.</p>
+              </Section>
+              {c.numbers && c.slides.length > 1 && (
+                <Section title="Slide numbers">
+                  <p className="text-[0.8rem] text-ink/85">
+                    {c.swipe && i === 0 ? "This slide shows “Swipe” instead of a number." : slideNumber(c, i) ? `This slide shows “${slideNumber(c, i)}”.` : "This slide has no number."}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" className="btn btn-outline btn-sm" disabled={range.first === i} onClick={() => numberHere("start")}>
+                      Start numbering here
+                    </button>
+                    <button type="button" className="btn btn-outline btn-sm" disabled={range.last === i} onClick={() => numberHere("end")}>
+                      End numbering here
+                    </button>
+                  </div>
+                  {customNumbers && (
+                    <button type="button" className="text-[0.78rem] text-stone underline underline-offset-4 hover:text-ink" onClick={() => update({ numberStart: undefined, numberEnd: undefined })}>
+                      Number every slide
+                    </button>
+                  )}
+                </Section>
+              )}
               {hasCardBackground(s) && (
                 <Section title="Background">
                   <Segmented
@@ -121,14 +207,27 @@ export function CarouselStudio() {
                   </p>
                 </Section>
               )}
-              <SlideEditor key={s.id} slide={s} theme={slideTheme(s, c)} patch={patch} />
+              <SlideEditor key={`${s.id}-${s.kind}`} slide={s} theme={slideTheme(s, c)} patch={patch} />
             </>
           )}
-        </>
+        </div>
       }
       workspace={
         <div className="space-y-5">
-          <SlideStrip c={c} active={i} onSelect={(active) => update({ active })} onMove={move} onInsert={insert} onRemove={remove} />
+          <SlideStrip
+            c={c}
+            active={i}
+            onSelect={(active) => {
+              update({ active });
+              setTab("slide");
+            }}
+            onMove={move}
+            onInsert={(slide) => {
+              insert(slide);
+              setTab("slide");
+            }}
+            onRemove={remove}
+          />
           {s && (
             <Workspace
               tool="carousel"
@@ -190,7 +289,6 @@ function SlideStrip({
   onRemove: () => void;
 }) {
   const refs = useRef<(HTMLCanvasElement | null)[]>([]);
-  const [adding, setAdding] = useState(false);
   const f = FORMATS[c.format];
   const thumbW = 84;
 
@@ -250,8 +348,8 @@ function SlideStrip({
           <li className="shrink-0">
             <button
               type="button"
-              onClick={() => setAdding((v) => !v)}
-              aria-expanded={adding}
+              onClick={() => onInsert(makeSlide("text"))}
+              title="Adds a text slide; change its type in the settings"
               style={{ width: thumbW, aspectRatio: `${f.w} / ${f.h}` }}
               className="grid place-items-center rounded-lg border-2 border-dashed border-ink/20 text-2xl text-ink/70 hover:border-champagne hover:text-ink"
               aria-label="Add a slide"
@@ -261,25 +359,6 @@ function SlideStrip({
           </li>
         )}
       </ol>
-
-      {adding && (
-        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {SLIDE_KINDS.map((k) => (
-            <button
-              key={k.kind}
-              type="button"
-              onClick={() => {
-                onInsert(makeSlide(k.kind));
-                setAdding(false);
-              }}
-              className="rounded-xl bg-white px-3 py-2.5 text-left ring-1 ring-black/5 hover:ring-champagne"
-            >
-              <span className="block text-[0.85rem] font-medium">{k.label}</span>
-              <span className="block text-[0.72rem] text-stone">{k.hint}</span>
-            </button>
-          ))}
-        </div>
-      )}
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <button type="button" className={btn} disabled={active === 0} onClick={() => onMove(-1)}>
@@ -302,24 +381,12 @@ function SlideStrip({
   );
 }
 
-/** Download every slide as a ZIP, or (on phones) hand them to the share sheet to save to Photos. */
+/** Download every slide as a ZIP. */
 function ExportAll({ c }: { c: CarouselDraft }) {
   const [busy, setBusy] = useState(false);
-  const [canShare, setCanShare] = useState(false);
-  const [ready, setReady] = useState<File[] | null>(null);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
   const videos = c.slides.filter((s) => slideVideos(s, c).length > 0).length;
-
-  useEffect(() => {
-    try {
-      setCanShare(Boolean(navigator.canShare?.({ files: [new File([new Uint8Array(8)], "t.png", { type: "image/png" })] })));
-    } catch {
-      setCanShare(false);
-    }
-  }, []);
-  // Any edit invalidates prepared files.
-  useEffect(() => setReady(null), [c]);
 
   /** Photo slides become PNGs and video slides MP4s, numbered in carousel order. */
   async function renderAll(): Promise<File[]> {
@@ -365,41 +432,11 @@ function ExportAll({ c }: { c: CarouselDraft }) {
     }
   }
 
-  async function prepare() {
-    setBusy(true);
-    setError("");
-    try {
-      setReady(await renderAll());
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function share(files: File[]) {
-    try {
-      await navigator.share({ files, title: c.name });
-    } catch (e) {
-      if ((e as Error).name !== "AbortError") setError("Couldn't open the share sheet. Use Download all instead.");
-    }
-  }
-
   return (
     <>
       <button type="button" className="btn btn-gloss btn-sm" disabled={busy} onClick={zip}>
-        {busy && !ready ? "Preparing…" : `Download all ${c.slides.length} (.zip)`}
+        {busy ? "Preparing…" : `Download all ${c.slides.length} (.zip)`}
       </button>
-      {canShare &&
-        (ready ? (
-          <button type="button" className="btn btn-primary btn-sm" onClick={() => share(ready)}>
-            Save {ready.length} to Photos
-          </button>
-        ) : (
-          <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={prepare}>
-            Prepare for Photos
-          </button>
-        ))}
       {(status || (videos > 0 && !busy)) && (
         <span className="w-full text-[0.75rem] text-stone" aria-live="polite">
           {status || `${videos} video slide${videos > 1 ? "s" : ""} download${videos > 1 ? "" : "s"} as MP4. Making ${videos > 1 ? "them" : "it"} takes a little while.`}

@@ -1,7 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { checkContrast, loadAssets, mediaKey, type Assets, type ContrastIssue, type Photo } from "@/lib/studio/draw";
+import { useStudioMenu } from "@/components/admin/StudioShell";
 import { renderVideo } from "@/lib/studio/video";
 
 /** Turns measured contrast problems into one or two plain-language warnings. */
@@ -119,7 +121,13 @@ export const slug = (s: string) =>
     .replace(/^-|-$/g, "")
     .slice(0, 40) || "design";
 
-/** Preview + export column shared by every tool. */
+/**
+ * Where ToolLayout wants the export panel (the bottom of the settings side). `undefined` outside
+ * ToolLayout (the panel stays under the preview); `null` until the spot has mounted.
+ */
+const ExportSlot = createContext<HTMLElement | null | undefined>(undefined);
+
+/** Preview shared by every tool; its export panel goes to the settings side (see ExportSlot). */
 export function Workspace({
   tool,
   name,
@@ -174,6 +182,7 @@ export function Workspace({
   const drag = useRef<{ x: number; y: number } | null>(null);
   const f = FORMATS[formatId];
   const feed = FEED_SIZE[formatId];
+  const slot = useContext(ExportSlot);
 
   useEffect(() => {
     let cancelled = false;
@@ -200,9 +209,10 @@ export function Workspace({
     return () => {
       cancelled = true;
     };
-    // `deps` carries the draft; render/photos are derived from it.
+    // `deps` carries the draft; render/photos are derived from it. `slot`: the export panel
+    // (with the actual-size canvas) mounts once its spot exists.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [deps, formatId]);
+  }, [deps, formatId, slot]);
 
   // Play the videos in the preview, drawing the design over every frame. Each loops within its
   // own trim; the main one sets the pace and is the only one with sound.
@@ -308,6 +318,70 @@ export function Workspace({
     }
   }
 
+  const exportPanel = (
+    <section aria-label="Export" className="space-y-4 rounded-2xl border border-white/80 bg-white/60 p-5 shadow-card">
+      <p aria-hidden className="eyebrow text-[0.62rem] text-bronze">
+        Export
+      </p>
+      <div className="flex items-start gap-4">
+        <div className="flex shrink-0 flex-col items-center gap-1.5">
+          <canvas ref={tinyRef} style={{ width: feed.w }} className="rounded-md shadow ring-1 ring-black/5" aria-hidden />
+          <span className="text-center text-[0.66rem] text-stone">Actual size · {feed.label}</span>
+        </div>
+        <div className="min-w-0 flex-1 space-y-3">
+          {warnings.length > 0 ? (
+            <ul className="space-y-1.5" aria-live="polite">
+              {warnings.map((w) => (
+                <li key={w} className="flex gap-2 text-[0.8rem] text-ink/85">
+                  <span
+                    aria-hidden
+                    className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-champagne"
+                  />
+                  {w}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-[0.8rem] text-ok">
+              Looks good. Ready to export.
+            </p>
+          )}
+          {error && <p className="text-[0.8rem] text-alert">{error}</p>}
+          {note && <p className="text-[0.8rem] text-ink/85">{note}</p>}
+          {progress !== null && (
+            <div className="space-y-1" aria-live="polite">
+              <div className="h-1.5 overflow-hidden rounded-full bg-taupe/60">
+                <div className="h-full rounded-full bg-champagne-lo transition-[width]" style={{ width: `${Math.round(progress * 100)}%` }} />
+              </div>
+              <p className="text-[0.72rem] text-stone">Making the video… {Math.round(progress * 100)}%. Keep this tab open.</p>
+            </div>
+          )}
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          className={`btn btn-sm ${singleLabel === "Download PNG" ? "btn-gloss" : "btn-outline"}`}
+          disabled={busy}
+          onClick={() => exportFormats([formatId])}
+        >
+          {busy ? "Exporting…" : video ? `${singleLabel === "Download PNG" ? "Download" : singleLabel} (MP4)` : singleLabel}
+        </button>
+        {actions}
+        {formats.length > 1 && (
+          <button
+            type="button"
+            className="btn btn-outline btn-sm"
+            disabled={busy}
+            onClick={() => exportFormats(formats)}
+          >
+            All {formats.length} sizes
+          </button>
+        )}
+      </div>
+    </section>
+  );
+
   return (
     <div className="space-y-4">
       {formats.length === 1 ? (
@@ -339,10 +413,8 @@ export function Workspace({
       <div
         className="mx-auto"
         style={{
-          maxWidth:
-            f.h > f.w
-              ? `min(100%, calc((100svh - ${reserve}) * ${f.w / f.h}))`
-              : "100%",
+          // Fits the screen height too, so the whole design stays in view.
+          maxWidth: `min(100%, calc((100svh - ${reserve}) * ${f.w / f.h}))`,
         }}
       >
         <div
@@ -390,128 +462,77 @@ export function Workspace({
             ))}
         </div>
       </div>
-      {(onDrag || video) && (
-        <div className="flex flex-wrap items-center justify-center gap-3 text-[0.72rem] text-stone">
+      {(onDrag || video || SAFE_ZONES[formatId]) && (
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[0.72rem] text-stone">
           {video && (
             <button type="button" className="btn btn-outline btn-sm" onClick={() => setPlaying((p) => !p)} aria-pressed={isPlaying}>
               {isPlaying ? "Pause video" : "Play video"}
             </button>
           )}
           {onDrag && <span>Drag the preview to reposition the {video ? "video" : "photo"}.</span>}
+          {SAFE_ZONES[formatId] && (
+            <label className="flex items-center gap-2">
+              <input type="checkbox" checked={safe} onChange={(e) => setSafe(e.target.checked)} className="accent-champagne-lo" />
+              Show app overlays
+            </label>
+          )}
         </div>
       )}
-
-      <div className="grid gap-4 rounded-2xl bg-white/60 p-4 ring-1 ring-white sm:grid-cols-[auto_1fr]">
-        <div className="flex flex-col items-center gap-1.5">
-          <canvas
-            ref={tinyRef}
-            style={{ width: feed.w }}
-            className="rounded-md shadow ring-1 ring-black/5"
-            aria-hidden
-          />
-          <span className="text-[0.66rem] text-stone">
-            Actual size · {feed.label}
-          </span>
-        </div>
-        <div className="space-y-3">
-          {warnings.length > 0 ? (
-            <ul className="space-y-1.5" aria-live="polite">
-              {warnings.map((w) => (
-                <li key={w} className="flex gap-2 text-[0.8rem] text-ink/85">
-                  <span
-                    aria-hidden
-                    className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-champagne"
-                  />
-                  {w}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-[0.8rem] text-ok">
-              Looks good. Ready to export.
-            </p>
-          )}
-          {error && <p className="text-[0.8rem] text-alert">{error}</p>}
-          {note && <p className="text-[0.8rem] text-ink/85">{note}</p>}
-          {progress !== null && (
-            <div className="space-y-1" aria-live="polite">
-              <div className="h-1.5 overflow-hidden rounded-full bg-taupe/60">
-                <div className="h-full rounded-full bg-champagne-lo transition-[width]" style={{ width: `${Math.round(progress * 100)}%` }} />
-              </div>
-              <p className="text-[0.72rem] text-stone">Making the video… {Math.round(progress * 100)}%. Keep this tab open.</p>
-            </div>
-          )}
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            <button
-              type="button"
-              className={`btn btn-sm ${singleLabel === "Download PNG" ? "btn-gloss" : "btn-outline"}`}
-              disabled={busy}
-              onClick={() => exportFormats([formatId])}
-            >
-              {busy ? "Exporting…" : video ? `${singleLabel === "Download PNG" ? "Download" : singleLabel} (MP4)` : singleLabel}
-            </button>
-            {actions}
-            {formats.length > 1 && (
-              <button
-                type="button"
-                className="btn btn-outline btn-sm"
-                disabled={busy}
-                onClick={() => exportFormats(formats)}
-              >
-                All {formats.length} sizes
-              </button>
-            )}
-            {SAFE_ZONES[formatId] && (
-              <label className="ml-auto flex items-center gap-2 text-[0.75rem] text-stone">
-                <input
-                  type="checkbox"
-                  checked={safe}
-                  onChange={(e) => setSafe(e.target.checked)}
-                  className="accent-champagne-lo"
-                />
-                Show app overlays
-              </label>
-            )}
-          </div>
-        </div>
-      </div>
+      {slot === undefined ? exportPanel : slot ? createPortal(exportPanel, slot) : null}
     </div>
   );
 }
 
-/** Two-column tool layout: controls left, workspace right (sticky on desktop). */
+/**
+ * Editor layout, like a design app: the canvas on the left, the settings panel on the right.
+ * On desktop both stay in view and the settings scroll on their own; on narrow screens the
+ * preview sits above the settings. With the studio menu collapsed it goes two-column sooner.
+ */
 export function ToolLayout({
   title,
   intro,
   controls,
+  controlsTop,
   workspace,
   onReset,
 }: {
   title: string;
   intro: string;
   controls: React.ReactNode;
+  /** Pinned to the top of the settings panel while it scrolls (e.g. tabs). */
+  controlsTop?: React.ReactNode;
   workspace: React.ReactNode;
   onReset: () => void;
 }) {
+  const { collapsed } = useStudioMenu();
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  // Full class strings so Tailwind can see them.
+  const grid = collapsed ? "lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_400px]" : "xl:grid-cols-[minmax(0,1fr)_400px]";
+  const pinned = collapsed ? "lg:sticky lg:top-6 lg:self-start" : "xl:sticky xl:top-6 xl:self-start";
+  const scroller = collapsed
+    ? "lg:-mx-2 lg:max-h-[calc(100svh-3rem)] lg:overflow-y-auto lg:overscroll-contain lg:px-2 lg:pb-6"
+    : "xl:-mx-2 xl:max-h-[calc(100svh-3rem)] xl:overflow-y-auto xl:overscroll-contain xl:px-2 xl:pb-6";
   return (
     <div>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="display text-3xl md:text-4xl">{title}</h1>
-          <p className="mt-2 max-w-xl text-[0.92rem] text-ink/70">{intro}</p>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1">
+          <h1 className="display text-2xl md:text-[1.75rem]">{title}</h1>
+          <p className="max-w-2xl text-[0.82rem] text-ink/70">{intro}</p>
         </div>
-        <button
-          type="button"
-          onClick={onReset}
-          className="text-[0.8rem] text-stone underline underline-offset-4 hover:text-ink"
-        >
+        <button type="button" onClick={onReset} className="text-[0.8rem] text-stone underline underline-offset-4 hover:text-ink">
           Start over
         </button>
       </div>
-      <div className="mt-8 grid gap-8 xl:grid-cols-[400px_minmax(0,1fr)]">
-        <div className="order-2 min-w-0 space-y-4 xl:order-1">{controls}</div>
-        <div className="order-1 min-w-0 xl:sticky xl:top-6 xl:order-2 xl:self-start">{workspace}</div>
-      </div>
+      <ExportSlot.Provider value={slot}>
+        <div className={`mt-5 grid gap-6 ${grid}`}>
+          <div className={`min-w-0 ${pinned}`}>{workspace}</div>
+          <aside aria-label="Settings" className={`min-w-0 [scrollbar-width:thin] ${pinned} ${scroller}`}>
+            {controlsTop && <div className="sticky top-0 z-10 mb-4 pt-0.5">{controlsTop}</div>}
+            <div className="space-y-4">{controls}</div>
+            <div ref={setSlot} className="mt-4 empty:hidden" />
+          </aside>
+        </div>
+      </ExportSlot.Provider>
     </div>
   );
 }

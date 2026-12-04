@@ -1,0 +1,25 @@
+/** Line icons for the studio menu (20px, currentColor). */
+
+const paths = {
+  overview: "M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z",
+  carousel: "M7 5h10a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM3 7v10M21 7v10",
+  thumbnail: "M3 6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM10 9.5v5l4.5-2.5z",
+  giveaway: "M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-1.5-3-5-3.5-5-1.5S10 7 12 7zM12 7c1.5-3 5-3.5 5-1.5S14 7 12 7z",
+  question: "M4 5h16v11H9l-5 4zM9.8 8.6a2.2 2.2 0 1 1 3 2.1c-.5.2-.8.6-.8 1.1v.4M12 14.3v.2",
+  newsletter: "M3 6h18v12H3zM3.5 6.5 12 13l8.5-6.5",
+  library: "M4 5h16v14H4zM4 16l5-5 4 4 2.5-2.5L20 17M15.5 9.5h.01",
+  external: "M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5",
+  signout: "M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h10",
+  collapse: "M4 4h16v16H4zM9 4v16M15.5 9.5 13 12l2.5 2.5",
+  expand: "M4 4h16v16H4zM9 4v16M13 9.5l2.5 2.5-2.5 2.5",
+} as const;
+
+export type IconName = keyof typeof paths;
+
+export function Icon({ name, className = "h-5 w-5" }: { name: IconName; className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
+      <path d={paths[name]} />
+    </svg>
+  );
+}

@@ -128,24 +128,26 @@ export function renderThumbnail(ctx: CanvasRenderingContext2D, f: Format, d: Thu
   const soft = ivoryPanel ? shade(0.78) : light(0.88);
 
   const chipStyle = { weight: 600, family: a.sans, track: 0.16, upper: true };
-  const chipSize = 19 * k;
-  const chipH = 46 * k;
+  const ck = k * L.chip;
+  const chipSize = 19 * ck;
+  const chipH = 46 * ck;
+  const chipW = () => textWidth(ctx, d.eyebrow, chipStyle, chipSize) + 40 * ck;
   const chip = d.eyebrow.trim()
     ? {
         h: chipH,
         draw(y: number) {
-          const w = textWidth(ctx, d.eyebrow, chipStyle, chipSize) + 40 * k;
+          const w = chipW();
           const x = center ? (W - w) / 2 : tx;
           if (ivoryPanel) {
             ctx.save();
             ctx.beginPath();
             ctx.roundRect(x, y, w, chipH, chipH / 2);
-            ctx.lineWidth = 2 * k;
+            ctx.lineWidth = 2 * ck;
             ctx.strokeStyle = shade(0.55);
             ctx.stroke();
             ctx.restore();
           } else glass(ctx, x, y, w, chipH, chipH / 2, "dark", backdrop);
-          drawLines(ctx, { lines: [d.eyebrow], size: chipSize, lineHeight: 1, style: chipStyle }, x + 20 * k, y + (chipH - chipSize) / 2 + 1, text);
+          drawLines(ctx, { lines: [d.eyebrow], size: chipSize, lineHeight: 1, style: chipStyle }, x + 20 * ck, y + (chipH - chipSize) / 2 + 1, text);
         },
       }
     : null;
@@ -191,7 +193,7 @@ export function renderThumbnail(ctx: CanvasRenderingContext2D, f: Format, d: Thu
   }
   if (y < band.top && d.layout === "split") warnings.push("Text runs into the top of the frame.");
   const widest = Math.max(
-    d.eyebrow.trim() ? textWidth(ctx, d.eyebrow, chipStyle, chipSize) + 40 * k : 0,
+    d.eyebrow.trim() ? chipW() : 0,
     ...title.lines.map((l) => textWidth(ctx, l, title.style, title.size)),
     ...sub.lines.map((l) => textWidth(ctx, l, sub.style, sub.size)),
   );

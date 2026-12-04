@@ -2,7 +2,7 @@
 
 import { DateField, ListField, Range, Section, Segmented, TextArea, TextField, Toggle } from "@/components/admin/controls";
 import { PhotoPicker } from "@/components/admin/PhotoPicker";
-import { LOGO_SIZE, NUDGE_MAX, TEXT_SIZE, type LogoLayout, type LogoPlace, type Photo, type TextAlign, type TextLayout, type TextPosition, type Theme } from "@/lib/studio/draw";
+import { CHIP_SIZE, LOGO_SIZE, NUDGE_MAX, TEXT_SIZE, type LogoLayout, type LogoPlace, type Photo, type TextAlign, type TextLayout, type TextPosition, type Theme } from "@/lib/studio/draw";
 import { FONT_SETS, type FontId } from "@/lib/studio/fonts";
 import { PLATFORM_LINE, SKILL_LINE, type GiveawayDraft } from "@/lib/studio/templates/giveaway";
 import { VARIANT_EYEBROW, type QuestionDraft, type QuestionVariant } from "@/lib/studio/templates/question";
@@ -71,6 +71,7 @@ export function TextLayoutSection({
   positions = true,
   align = false,
   inCarousel = false,
+  chip = false,
   note,
 }: {
   value: TextLayout | undefined;
@@ -80,16 +81,21 @@ export function TextLayoutSection({
   positions?: boolean;
   align?: boolean;
   inCarousel?: boolean;
+  /** The design has a label chip with text in it, so show its size control. */
+  chip?: boolean;
   note?: string;
 }) {
   const v = value ?? {};
   const set = (p: Partial<TextLayout>) => onChange({ ...v, ...p });
   const nudge = v.nudge ?? 0;
-  const changed = v.size !== undefined || v.position !== undefined || v.nudge !== undefined || v.align !== undefined;
+  const changed = v.size !== undefined || v.position !== undefined || v.nudge !== undefined || v.align !== undefined || v.chip !== undefined;
   return (
     <Section title="Text style">
       <FontPicker label="Typeface" value={v.font} onChange={(font) => set({ font })} allowDefault={inCarousel} />
       <Range label="Text size" value={v.size ?? 1} min={TEXT_SIZE.min} max={TEXT_SIZE.max} step={0.05} onChange={(size) => set({ size })} format={(x) => `${Math.round(x * 100)}%`} />
+      {chip && (
+        <Range label="Label chip size" value={v.chip ?? 1} min={CHIP_SIZE.min} max={CHIP_SIZE.max} step={0.05} onChange={(c) => set({ chip: c })} format={(x) => `${Math.round(x * 100)}%`} />
+      )}
       {positions && <Segmented label="Position" value={v.position ?? defaultPosition} onChange={(position) => set({ position })} options={POSITIONS} />}
       <Range
         label="Fine-tune up or down"
@@ -237,6 +243,7 @@ export function ThumbnailEditor({ d, update, inCarousel = false }: Editor<Thumbn
         positions={d.layout !== "split"}
         align={d.layout === "bottom"}
         inCarousel={inCarousel}
+        chip={Boolean(d.eyebrow.trim())}
         note={d.layout === "split" ? "With the split panel, the text sits in the panel; size and fine-tune still apply." : d.layout === "left" ? "Alignment is available with the Bottom layout." : undefined}
       />
     </>
@@ -360,7 +367,7 @@ export function TextEditor({ d, update, theme, ownBackground }: Editor<TextDraft
       <Section title="Photo or video in the slide">
         <PhotoPicker label="Optional photo or video above the text" value={d.inset} onChange={(inset) => update({ inset })} allowNone />
       </Section>
-      <TextLayoutSection value={d.textLayout} onChange={(textLayout) => update({ textLayout })} defaultPosition="middle" align inCarousel={Boolean(theme)} />
+      <TextLayoutSection value={d.textLayout} onChange={(textLayout) => update({ textLayout })} defaultPosition="middle" align inCarousel={Boolean(theme)} chip={Boolean(d.eyebrow.trim())} />
       <LogoSection value={d.logo} onChange={(logo) => update({ logo })} show={d.logo?.show ?? false} onShow={(show) => update({ logo: { ...d.logo, show } })} defaultPlace="top-right" />
     </>
   );
@@ -373,10 +380,10 @@ export function PhotoSlideEditor({ d, update }: Editor<PhotoDraft>) {
         <PhotoPicker label="Photo or video" value={d.photo} onChange={(photo) => update({ photo })} />
       </Section>
       <Section title="Words">
-        <TextField label="Place or label" value={d.label} onChange={(label) => update({ label })} max={30} hint="optional" />
+        <TextField label="Label chip" value={d.label} onChange={(label) => update({ label })} placeholder="e.g. Kyoto" max={30} hint="optional" />
         <TextArea label="Caption" value={d.caption} onChange={(caption) => update({ caption })} rows={2} hint="optional" />
       </Section>
-      <TextLayoutSection value={d.textLayout} onChange={(textLayout) => update({ textLayout })} defaultPosition="bottom" align inCarousel />
+      <TextLayoutSection value={d.textLayout} onChange={(textLayout) => update({ textLayout })} defaultPosition="bottom" align inCarousel chip={Boolean(d.label.trim())} />
       <LogoSection value={d.logo} onChange={(logo) => update({ logo })} show={d.emblem} onShow={(emblem) => update({ emblem })} defaultPlace="top-right" />
     </>
   );
