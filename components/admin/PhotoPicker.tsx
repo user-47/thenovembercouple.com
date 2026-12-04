@@ -10,15 +10,16 @@ import { DEFAULT_CLIP, MAX_CLIP, videoDuration } from "@/lib/studio/video";
 const secs = (v: number) => `${v.toFixed(1)} s`;
 
 /**
- * Choose a photo from the library or upload one, then fine-tune zoom and position.
- * With `allowVideo`, an uploaded video works too, with trim and sound controls.
+ * Choose a photo from the library or upload a photo or video, then fine-tune zoom and position.
+ * Videos get trim and sound controls; designs with one export as MP4. (`allowVideo={false}` for
+ * the rare spot that must stay a still.)
  */
 export function PhotoPicker({
   label,
   value,
   onChange,
   allowNone = false,
-  allowVideo = false,
+  allowVideo = true,
 }: {
   label: string;
   value: Photo | null;

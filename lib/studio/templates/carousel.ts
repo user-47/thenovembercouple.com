@@ -180,10 +180,15 @@ function backgroundOf(s: Slide, c: CarouselDraft): Photo | null {
   return s.ownTheme ? s.d.photo : (s.d.photo ?? fallbackPhoto(c));
 }
 
-/** The slide's background video, if it has one: such slides export as MP4. */
-export function slideVideo(s: Slide, c: CarouselDraft): Photo | null {
-  const p = backgroundOf(s, c);
-  return p?.video ? p : null;
+/**
+ * Every video on the slide, main one first (the background, else the first other one). Slides
+ * with any video export as MP4; the main video sets the length and supplies the sound.
+ */
+export function slideVideos(s: Slide, c: CarouselDraft): Photo[] {
+  const all: (Photo | null | undefined)[] = [backgroundOf(s, c)];
+  if (s.kind === "text") all.push(s.d.inset);
+  if (s.kind === "question" && s.d.variant === "thisorthat") all.push(s.d.photoA, s.d.photoB);
+  return all.filter((p): p is Photo => Boolean(p?.video));
 }
 
 export function slidePhotos(s: Slide, c: CarouselDraft): (string | undefined)[] {

@@ -132,7 +132,7 @@ export function Workspace({
   caption,
   singleLabel = "Download PNG",
   reserve = "15rem",
-  video = null,
+  videos = [],
 }: {
   tool: string;
   /** Used in exported file names. */
@@ -151,8 +151,8 @@ export function Workspace({
   singleLabel?: string;
   /** Vertical space taken by other UI, so tall previews still fit the screen. */
   reserve?: string;
-  /** The design's background video, if any: the preview can play it, and the download is an MP4. */
-  video?: Photo | null;
+  /** The design's videos, main one first: the preview can play them, and the download is an MP4. */
+  videos?: Photo[];
 }) {
   const [chosen, setFormatId] = useState<FormatId>(formats[0]);
   // Follows the parent if the allowed formats change (e.g. a carousel switches to square).
@@ -164,6 +164,7 @@ export function Workspace({
   const [note, setNote] = useState("");
   const [progress, setProgress] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
+  const video = videos[0] ?? null;
   const isPlaying = playing && Boolean(video);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   // The playback loop reads the latest render, so edits show while the video plays.
@@ -203,38 +204,48 @@ export function Workspace({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deps, formatId]);
 
-  // Play the background video in the preview, drawing the design over every frame.
-  const clip = isPlaying ? video : null;
+  // Play the videos in the preview, drawing the design over every frame. Each loops within its
+  // own trim; the main one sets the pace and is the only one with sound.
+  const clips = isPlaying ? videos : [];
+  const clipsKey = clips.map((c) => `${mediaKey(c)}|${c.video?.length}|${c.video?.sound}`).join(",");
   useEffect(() => {
-    if (!clip?.video) return;
-    const { start, length, sound } = clip.video;
+    if (!clips.length) return;
     let stopped = false;
-    const el = document.createElement("video");
-    el.playsInline = true;
-    el.muted = !sound;
-    el.src = clip.src;
-    const key = mediaKey(clip);
+    const players = clips.map((c, i) => {
+      const el = document.createElement("video");
+      el.playsInline = true;
+      el.muted = i > 0 || !c.video?.sound;
+      el.src = c.src;
+      return { el, key: mediaKey(c), start: c.video?.start ?? 0, length: c.video?.length ?? 1 };
+    });
+    const main = players[0].el;
     let assets: Assets | null = null;
     const draw = () => {
       if (stopped) return;
-      if (el.currentTime >= start + length || el.ended) el.currentTime = start;
+      for (const p of players) if (p.el.currentTime >= p.start + p.length || p.el.ended) p.el.currentTime = p.start;
       const c = canvasRef.current;
-      if (assets && c && el.readyState >= 2) {
+      if (assets && c && main.readyState >= 2) {
         const ctx = c.getContext("2d")!;
         ctx.clearRect(0, 0, f.w, f.h);
-        renderRef.current(ctx, f, { ...assets, images: new Map(assets.images).set(key, el) });
+        const images = new Map(assets.images);
+        for (const p of players) if (p.el.readyState >= 2) images.set(p.key, p.el);
+        renderRef.current(ctx, f, { ...assets, images });
       }
-      if ("requestVideoFrameCallback" in el) el.requestVideoFrameCallback(draw);
+      if ("requestVideoFrameCallback" in main) main.requestVideoFrameCallback(draw);
       else requestAnimationFrame(draw);
     };
     loadAssets(photos)
       .then(async (a) => {
         assets = a;
-        el.currentTime = start;
-        await el.play().catch(async () => {
-          el.muted = true; // the browser blocked sound; play silently
-          await el.play();
-        });
+        await Promise.all(
+          players.map(async (p) => {
+            p.el.currentTime = p.start;
+            await p.el.play().catch(async () => {
+              p.el.muted = true; // the browser blocked sound; play silently
+              await p.el.play();
+            });
+          }),
+        );
         draw();
       })
       .catch((e: Error) => {
@@ -245,24 +256,32 @@ export function Workspace({
       });
     return () => {
       stopped = true;
-      el.pause();
-      el.removeAttribute("src");
-      el.load();
+      for (const p of players) {
+        p.el.pause();
+        p.el.removeAttribute("src");
+        p.el.load();
+      }
     };
-    // Restart when the clip or format changes; edits to the text come through renderRef.
+    // Restart when the clips or format change; edits to the text come through renderRef.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [clip?.src, clip?.video?.start, clip?.video?.length, clip?.video?.sound, formatId]);
+  }, [clipsKey, formatId]);
 
-  async function exportVideo() {
-    if (!video) return;
+  /** MP4s for each format asked for (one, or "All sizes"). */
+  async function exportVideo(ids: FormatId[]) {
+    if (!videos.length) return;
     setBusy(true);
     setNote("");
     setError("");
     setProgress(0);
     try {
-      const { blob, notes } = await renderVideo(f, render, photos, video, setProgress);
-      download(blob, `tnc-${tool}-${slug(name)}-${f.w}x${f.h}.mp4`);
-      setNote(notes.join(" "));
+      const notes = new Set<string>();
+      for (const id of ids) {
+        const fmt = FORMATS[id];
+        const r = await renderVideo(fmt, render, photos, videos, setProgress);
+        download(r.blob, `tnc-${tool}-${slug(name)}-${id}-${fmt.w}x${fmt.h}.mp4`);
+        r.notes.forEach((n) => notes.add(n));
+      }
+      setNote([...notes].join(" "));
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -272,7 +291,7 @@ export function Workspace({
   }
 
   async function exportFormats(ids: FormatId[]) {
-    if (video) return exportVideo();
+    if (videos.length) return exportVideo(ids);
     setBusy(true);
     try {
       for (const id of ids) {

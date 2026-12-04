@@ -192,12 +192,12 @@ export const THEMES: { value: Theme; label: string }[] = [
   { value: "ivory", label: "Ivory" },
 ];
 
-/** `allowVideo` is set in the carousel, where a slide can export as an MP4. */
-export function ThumbnailEditor({ d, update, allowVideo = false }: Editor<ThumbnailDraft> & { allowVideo?: boolean }) {
+/** `inCarousel`: the typeface can follow the carousel's. */
+export function ThumbnailEditor({ d, update, inCarousel = false }: Editor<ThumbnailDraft> & { inCarousel?: boolean }) {
   return (
     <>
-      <Section title={allowVideo ? "Photo or video" : "Photo"}>
-        <PhotoPicker label={allowVideo ? "Background photo or video" : "Background photo"} value={d.photo} onChange={(photo) => update({ photo })} allowVideo={allowVideo} />
+      <Section title="Photo or video">
+        <PhotoPicker label="Background photo or video" value={d.photo} onChange={(photo) => update({ photo })} />
       </Section>
       <Section title="Text">
         <TextField label="Label chip" value={d.eyebrow} onChange={(eyebrow) => update({ eyebrow })} placeholder="e.g. Japan" max={24} />
@@ -236,7 +236,7 @@ export function ThumbnailEditor({ d, update, allowVideo = false }: Editor<Thumbn
         defaultPosition={d.layout === "bottom" ? "bottom" : "middle"}
         positions={d.layout !== "split"}
         align={d.layout === "bottom"}
-        inCarousel={allowVideo}
+        inCarousel={inCarousel}
         note={d.layout === "split" ? "With the split panel, the text sits in the panel; size and fine-tune still apply." : d.layout === "left" ? "Alignment is available with the Bottom layout." : undefined}
       />
     </>
@@ -251,11 +251,10 @@ function BackgroundSection({ d, update, theme, ownBackground = false }: Editor<{
       {!theme && <Segmented label="Background" value={d.theme} onChange={(v) => update({ theme: v })} options={THEMES} />}
       {t === "photo" && (
         <PhotoPicker
-          label={!theme ? "Background photo" : ownBackground ? "Background photo or video" : "Background photo or video (leave empty to reuse the carousel's first photo)"}
+          label={!theme || ownBackground ? "Background photo or video" : "Background photo or video (leave empty to reuse the carousel's first photo)"}
           value={d.photo}
           onChange={(photo) => update({ photo })}
           allowNone={Boolean(theme) && !ownBackground}
-          allowVideo={Boolean(theme)}
         />
       )}
     </Section>
@@ -315,7 +314,7 @@ export function QuestionEditor({ d, update, theme, inCarousel = false }: Editor<
         />
         {!theme && <Segmented label="Background" value={d.theme} onChange={(v) => update({ theme: v })} options={THEMES} />}
         {(theme ?? d.theme) === "photo" && (
-          <PhotoPicker label={inCarousel ? "Background photo or video" : "Background photo"} value={d.photo} onChange={(photo) => update({ photo })} allowVideo={inCarousel} />
+          <PhotoPicker label="Background photo or video" value={d.photo} onChange={(photo) => update({ photo })} />
         )}
       </Section>
       <Section title="Words">
@@ -337,9 +336,10 @@ export function QuestionEditor({ d, update, theme, inCarousel = false }: Editor<
         {!inCarousel && <TextField label="Footer" value={d.footer} onChange={(footer) => update({ footer })} />}
       </Section>
       {d.variant === "thisorthat" && (
-        <Section title="Option photos">
+        <Section title="Option photos or videos">
           <PhotoPicker label="Option A" value={d.photoA} onChange={(photoA) => update({ photoA })} allowNone />
           <PhotoPicker label="Option B" value={d.photoB} onChange={(photoB) => update({ photoB })} allowNone />
+          <p className="text-[0.72rem] text-stone">With videos in both, the background video (or Option A) sets the length and sound.</p>
         </Section>
       )}
       <TextLayoutSection value={d.textLayout} onChange={(textLayout) => update({ textLayout })} defaultPosition="middle" inCarousel={inCarousel} />
@@ -357,8 +357,8 @@ export function TextEditor({ d, update, theme, ownBackground }: Editor<TextDraft
         <TextField label="Headline" value={d.heading} onChange={(heading) => update({ heading })} max={80} />
         <TextArea label="Text" value={d.body} onChange={(body) => update({ body })} rows={6} hint="start a line with - for a bullet" />
       </Section>
-      <Section title="Photo in the slide">
-        <PhotoPicker label="Optional photo above the text" value={d.inset} onChange={(inset) => update({ inset })} allowNone />
+      <Section title="Photo or video in the slide">
+        <PhotoPicker label="Optional photo or video above the text" value={d.inset} onChange={(inset) => update({ inset })} allowNone />
       </Section>
       <TextLayoutSection value={d.textLayout} onChange={(textLayout) => update({ textLayout })} defaultPosition="middle" align inCarousel={Boolean(theme)} />
       <LogoSection value={d.logo} onChange={(logo) => update({ logo })} show={d.logo?.show ?? false} onShow={(show) => update({ logo: { ...d.logo, show } })} defaultPlace="top-right" />
@@ -370,7 +370,7 @@ export function PhotoSlideEditor({ d, update }: Editor<PhotoDraft>) {
   return (
     <>
       <Section title="Photo or video">
-        <PhotoPicker label="Photo or video" value={d.photo} onChange={(photo) => update({ photo })} allowVideo />
+        <PhotoPicker label="Photo or video" value={d.photo} onChange={(photo) => update({ photo })} />
       </Section>
       <Section title="Words">
         <TextField label="Place or label" value={d.label} onChange={(label) => update({ label })} max={30} hint="optional" />
