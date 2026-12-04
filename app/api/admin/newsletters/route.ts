@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { site } from "@/content/site";
 import { cleanDraft } from "@/lib/newsletter";
-import { SETUP_MESSAGE, audience, draftColumns, missingTable, toRow } from "@/lib/server/newsletter";
+import { SETUP_MESSAGE, audience, draftColumns, mailingAddress, missingTable, toRow } from "@/lib/server/newsletter";
 import { db } from "@/lib/server/supabase";
 
 /** Every newsletter (drafts and sent), plus what the composer needs to know. */
@@ -18,7 +18,7 @@ export async function GET() {
     newsletters: list.data,
     audience: count.count ?? 0,
     testTo: process.env.INQUIRY_TO_EMAIL ?? site.contactEmail,
-    mailingAddress: Boolean(site.mailingAddress.trim()),
+    mailingAddress: Boolean(mailingAddress()),
   });
 }
 

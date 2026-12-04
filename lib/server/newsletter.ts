@@ -2,13 +2,19 @@ import "server-only";
 import { render } from "@react-email/components";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { NewsletterEmail } from "@/emails/templates";
-import { site } from "@/content/site";
 import { library } from "@/lib/studio/library";
 import { parseBody, type NewsletterDraft } from "@/lib/newsletter";
 import { siteUrl } from "./email";
 
 /** Stands in for each subscriber's unsubscribe token, so the email is rendered once per batch. */
 export const TOKEN = "__UNSUBSCRIBE_TOKEN__";
+
+/**
+ * Postal address printed at the bottom of every newsletter, from the MAILING_ADDRESS env var
+ * (kept out of the code). Canada's anti-spam law (CASL) requires one in commercial email, so
+ * newsletters can't go to the list without it; test sends still work.
+ */
+export const mailingAddress = () => (process.env.MAILING_ADDRESS ?? "").trim();
 
 export const unsubscribeUrl = (token: string) => `${siteUrl()}/api/unsubscribe?token=${token}`;
 
@@ -25,7 +31,7 @@ export async function renderNewsletter(d: NewsletterDraft) {
     imageAlt: d.imageAlt || photo?.alt || "",
     button: d.buttonLabel.trim() && d.buttonUrl.trim() ? { label: d.buttonLabel.trim(), url: d.buttonUrl.trim() } : null,
     unsubscribeUrl: unsubscribeUrl(TOKEN),
-    mailingAddress: site.mailingAddress,
+    mailingAddress: mailingAddress(),
   });
   const [html, text] = await Promise.all([render(email), render(email, { plainText: true })]);
   return { html, text };

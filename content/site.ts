@@ -9,12 +9,6 @@ export const site = {
   homeBase: "Calgary",
   kidsAges: "Ages 3 & 5",
   contactEmail: "hello@thenovembercouple.com",
-  /**
-   * Postal address printed at the bottom of every newsletter. Canada's anti-spam law (CASL)
-   * requires one in commercial email; a PO box or mailbox service is fine. Newsletters
-   * can't go to the list until this is filled in (test sends still work).
-   */
-  mailingAddress: "",
   instagram: "https://www.instagram.com/thenovembercouple/",
   instagramHandle: "@thenovembercouple",
   youtube: "https://www.youtube.com/@TheNovemberCouple",
