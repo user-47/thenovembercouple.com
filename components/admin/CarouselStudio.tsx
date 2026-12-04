@@ -226,7 +226,8 @@ function SlideStrip({
 
   return (
     <div className="rounded-2xl bg-white/60 p-4 ring-1 ring-white">
-      <ol className="no-scrollbar flex gap-3 overflow-x-auto pb-1" aria-label="Slides">
+      {/* Wraps onto more rows rather than scrolling, so every slide stays visible (up to 20). */}
+      <ol className="flex flex-wrap gap-3" aria-label="Slides">
         {c.slides.map((slide, j) => (
           <li key={slide.id} className="shrink-0">
             <button
