@@ -5,20 +5,25 @@ import { questionDefaults, renderQuestion, type QuestionDraft } from "./question
 import { endDefaults, photoDefaults, renderEnd, renderPhoto, renderText, textDefaults, type EndDraft, type PhotoDraft, type TextDraft } from "./slides";
 import { renderThumbnail, thumbnailDefaults, type ThumbnailDraft } from "./thumbnail";
 
+/**
+ * `ownTheme`: the slide uses its own background (`d.theme`: espresso, ivory, or a photo or
+ * video) instead of the carousel's default. Only card slides have one.
+ */
+type Base = { id: string; ownTheme?: boolean };
 export type Slide =
-  | { id: string; kind: "cover"; d: ThumbnailDraft }
-  | { id: string; kind: "text"; d: TextDraft }
-  | { id: string; kind: "photo"; d: PhotoDraft }
-  | { id: string; kind: "question"; d: QuestionDraft }
-  | { id: string; kind: "giveaway"; d: GiveawayDraft }
-  | { id: string; kind: "end"; d: EndDraft };
+  | (Base & { kind: "cover"; d: ThumbnailDraft })
+  | (Base & { kind: "text"; d: TextDraft })
+  | (Base & { kind: "photo"; d: PhotoDraft })
+  | (Base & { kind: "question"; d: QuestionDraft })
+  | (Base & { kind: "giveaway"; d: GiveawayDraft })
+  | (Base & { kind: "end"; d: EndDraft });
 
 export type SlideKind = Slide["kind"];
 
 export interface CarouselDraft {
   name: string;
   format: "post" | "square";
-  /** One look for every card slide (covers and photo slides always use their photo). */
+  /** Default look for card slides (covers and photo slides always use their photo). A slide can override it. */
   theme: Theme;
   numbers: boolean;
   swipe: boolean;
@@ -138,12 +143,22 @@ function fallbackPhoto(c: CarouselDraft): Photo | null {
   return null;
 }
 
-const bg = (own: Photo | null, c: CarouselDraft) => (c.theme === "photo" ? (own ?? fallbackPhoto(c)) : own);
+/** The background a card slide actually uses: its own, or the carousel's default. */
+export function slideTheme(s: Slide, c: CarouselDraft): Theme {
+  return s.kind !== "cover" && s.kind !== "photo" && s.ownTheme ? s.d.theme : c.theme;
+}
+
+/** Slides whose background can be set per slide. */
+export const hasCardBackground = (s: Slide) => s.kind !== "cover" && s.kind !== "photo";
+
 const key = (p: Photo | null | undefined) => (p ? mediaKey(p) : undefined);
 
-/** The photo or video behind the slide's text, as drawn. */
+/** The photo or video behind the slide's text, as drawn (null on plain backgrounds). */
 function backgroundOf(s: Slide, c: CarouselDraft): Photo | null {
-  return s.kind === "cover" || s.kind === "photo" ? s.d.photo : bg(s.d.photo, c);
+  if (s.kind === "cover" || s.kind === "photo") return s.d.photo;
+  if (slideTheme(s, c) !== "photo") return null;
+  // A slide set to "Photo" on its own needs its own photo; the default look can borrow the first one.
+  return s.ownTheme ? s.d.photo : (s.d.photo ?? fallbackPhoto(c));
 }
 
 /** The slide's background video, if it has one: such slides export as MP4. */
@@ -169,6 +184,7 @@ export function renderSlide(ctx: CanvasRenderingContext2D, c: CarouselDraft, i: 
   const s = c.slides[i];
   if (!s) return [];
   const f = carouselFormat(c);
+  const theme = slideTheme(s, c);
   let warnings: string[];
   switch (s.kind) {
     case "cover":
@@ -178,24 +194,25 @@ export function renderSlide(ctx: CanvasRenderingContext2D, c: CarouselDraft, i: 
       warnings = renderPhoto(ctx, f, s.d, a);
       break;
     case "text":
-      warnings = renderText(ctx, f, { ...s.d, theme: c.theme, photo: bg(s.d.photo, c) }, a);
+      warnings = renderText(ctx, f, { ...s.d, theme, photo: backgroundOf(s, c) }, a);
       break;
     case "end":
-      warnings = renderEnd(ctx, f, { ...s.d, theme: c.theme, photo: bg(s.d.photo, c) }, a);
+      warnings = renderEnd(ctx, f, { ...s.d, theme, photo: backgroundOf(s, c) }, a);
       break;
     case "giveaway":
-      warnings = renderGiveaway(ctx, f, { ...s.d, theme: c.theme, photo: bg(s.d.photo, c) }, a);
+      warnings = renderGiveaway(ctx, f, { ...s.d, theme, photo: backgroundOf(s, c) }, a);
       break;
     case "question":
-      warnings = renderQuestion(ctx, f, { ...s.d, theme: c.theme, photo: bg(s.d.photo, c), footer: c.handle }, a);
+      warnings = renderQuestion(ctx, f, { ...s.d, theme, photo: backgroundOf(s, c), footer: c.handle }, a);
       break;
   }
+  if (hasCardBackground(s) && theme === "photo" && !backgroundOf(s, c)) warnings = [...warnings, "Add a photo or video for this slide's background."];
 
   const n = c.slides.length;
   const showSwipe = c.swipe && i === 0 && n > 1;
   if (showSwipe || (c.numbers && n > 1)) {
     const k = f.w / 1080;
-    const light = (s.kind === "text" || s.kind === "end" || s.kind === "giveaway" || s.kind === "question") && onLight(c.theme);
+    const light = hasCardBackground(s) && onLight(theme);
     const label = showSwipe ? "Swipe" : `${i + 1} / ${n}`;
     const st = { weight: 600, family: a.sans, track: 0.08 };
     const size = 22 * k;

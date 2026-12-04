@@ -4,17 +4,19 @@ import { useEffect, useRef, useState } from "react";
 import { Section, Segmented, TextField, Toggle } from "@/components/admin/controls";
 import { EndEditor, GiveawayEditor, PhotoSlideEditor, QuestionEditor, THEMES, TextEditor, ThumbnailEditor, nudge } from "@/components/admin/editors";
 import { ToolLayout, Workspace, download, renderToBlob, slug, useDraft } from "@/components/admin/Workspace";
-import { loadAssets } from "@/lib/studio/draw";
+import { loadAssets, type Theme } from "@/lib/studio/draw";
 import { FORMATS } from "@/lib/studio/formats";
 import {
   MAX_SLIDES,
   PRESETS,
   SLIDE_KINDS,
   carouselDefaults,
+  hasCardBackground,
   makeSlide,
   newId,
   renderSlide,
   slidePhotos,
+  slideTheme,
   slideVideo,
   type CarouselDraft,
   type Slide,
@@ -32,6 +34,11 @@ export function CarouselStudio() {
 
   /** Patch the active slide's settings. */
   const patch = (p: object) => update((cur) => ({ slides: cur.slides.map((x, j) => (j === i ? ({ ...x, d: { ...x.d, ...p } } as Slide) : x)) }));
+  /** "default" follows the carousel; anything else is the slide's own background. */
+  const setBackground = (v: Theme | "default") =>
+    update((cur) => ({
+      slides: cur.slides.map((x, j) => (j !== i ? x : v === "default" ? { ...x, ownTheme: false } : ({ ...x, ownTheme: true, d: { ...x.d, theme: v } } as Slide))),
+    }));
   const move = (dir: -1 | 1) =>
     update((cur) => {
       const j = i + dir;
@@ -43,8 +50,7 @@ export function CarouselStudio() {
   const insert = (slide: Slide) => update((cur) => ({ slides: [...cur.slides.slice(0, i + 1), slide, ...cur.slides.slice(i + 1)], active: i + 1 }));
   const remove = () => update((cur) => (cur.slides.length <= 1 ? {} : { slides: cur.slides.filter((_, j) => j !== i), active: Math.max(0, i - 1) }));
 
-  const photoTheme = c.theme === "photo";
-  const draggable = s && (s.kind === "cover" || s.kind === "photo" || photoTheme);
+  const draggable = s && (s.kind === "cover" || s.kind === "photo" || slideTheme(s, c) === "photo");
 
   return (
     <ToolLayout
@@ -64,7 +70,8 @@ export function CarouselStudio() {
                 { value: "square", label: "Square 1:1" },
               ]}
             />
-            <Segmented label="Card background (all slides)" value={c.theme} onChange={(theme) => update({ theme })} options={THEMES} />
+            <Segmented label="Default background" value={c.theme} onChange={(theme) => update({ theme })} options={THEMES} />
+            <p className="-mt-2 text-[0.72rem] text-stone">For card slides. Any slide can pick its own background instead.</p>
             <Toggle label="Slide numbers" hint="“2 / 6” at the bottom of each slide" checked={c.numbers} onChange={(numbers) => update({ numbers })} />
             <Toggle label="“Swipe” hint on the first slide" checked={c.swipe} onChange={(swipe) => update({ swipe })} />
             <TextField label="Handle on question slides" value={c.handle} onChange={(handle) => update({ handle })} />
@@ -94,7 +101,25 @@ export function CarouselStudio() {
                   Slide {i + 1} <span className="text-ink/70">· {KIND_LABEL[s.kind]}</span>
                 </p>
               </div>
-              <SlideEditor key={s.id} slide={s} theme={c.theme} patch={patch} />
+              {hasCardBackground(s) && (
+                <Section title="Background">
+                  <Segmented
+                    label="This slide's background"
+                    value={s.ownTheme ? s.d.theme : "default"}
+                    onChange={setBackground}
+                    options={[
+                      { value: "default", label: "Default" },
+                      { value: "espresso", label: "Espresso" },
+                      { value: "ivory", label: "Ivory" },
+                      { value: "photo", label: "Photo / video" },
+                    ]}
+                  />
+                  <p className="text-[0.72rem] text-stone">
+                    {s.ownTheme ? "Only this slide. Changing the default won’t affect it." : `Follows the default (${THEMES.find((t) => t.value === c.theme)?.label}).`}
+                  </p>
+                </Section>
+              )}
+              <SlideEditor key={s.id} slide={s} theme={slideTheme(s, c)} patch={patch} />
             </>
           )}
         </>
@@ -128,20 +153,21 @@ export function CarouselStudio() {
   );
 }
 
-function SlideEditor({ slide: s, theme, patch }: { slide: Slide; theme: CarouselDraft["theme"]; patch: (p: object) => void }) {
+function SlideEditor({ slide: s, theme, patch }: { slide: Slide; theme: Theme; patch: (p: object) => void }) {
+  const own = Boolean(s.ownTheme);
   switch (s.kind) {
     case "cover":
       return <ThumbnailEditor d={s.d} update={patch} allowVideo />;
     case "text":
-      return <TextEditor d={s.d} update={patch} theme={theme} />;
+      return <TextEditor d={s.d} update={patch} theme={theme} ownBackground={own} />;
     case "photo":
       return <PhotoSlideEditor d={s.d} update={patch} />;
     case "question":
       return <QuestionEditor d={s.d} update={patch} theme={theme} inCarousel />;
     case "giveaway":
-      return <GiveawayEditor d={s.d} update={patch} theme={theme} />;
+      return <GiveawayEditor d={s.d} update={patch} theme={theme} ownBackground={own} />;
     case "end":
-      return <EndEditor d={s.d} update={patch} theme={theme} />;
+      return <EndEditor d={s.d} update={patch} theme={theme} ownBackground={own} />;
   }
 }
 
