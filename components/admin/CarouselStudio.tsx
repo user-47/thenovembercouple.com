@@ -289,7 +289,6 @@ function SlideStrip({
   onRemove: () => void;
 }) {
   const refs = useRef<(HTMLCanvasElement | null)[]>([]);
-  const [adding, setAdding] = useState(false);
   const f = FORMATS[c.format];
   const thumbW = 84;
 
@@ -349,8 +348,8 @@ function SlideStrip({
           <li className="shrink-0">
             <button
               type="button"
-              onClick={() => setAdding((v) => !v)}
-              aria-expanded={adding}
+              onClick={() => onInsert(makeSlide("text"))}
+              title="Adds a text slide; change its type in the settings"
               style={{ width: thumbW, aspectRatio: `${f.w} / ${f.h}` }}
               className="grid place-items-center rounded-lg border-2 border-dashed border-ink/20 text-2xl text-ink/70 hover:border-champagne hover:text-ink"
               aria-label="Add a slide"
@@ -360,25 +359,6 @@ function SlideStrip({
           </li>
         )}
       </ol>
-
-      {adding && (
-        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {SLIDE_KINDS.map((k) => (
-            <button
-              key={k.kind}
-              type="button"
-              onClick={() => {
-                onInsert(makeSlide(k.kind));
-                setAdding(false);
-              }}
-              className="rounded-xl bg-white px-3 py-2.5 text-left ring-1 ring-black/5 hover:ring-champagne"
-            >
-              <span className="block text-[0.85rem] font-medium">{k.label}</span>
-              <span className="block text-[0.72rem] text-stone">{k.hint}</span>
-            </button>
-          ))}
-        </div>
-      )}
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <button type="button" className={btn} disabled={active === 0} onClick={() => onMove(-1)}>
