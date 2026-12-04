@@ -11,11 +11,14 @@ import {
   PRESETS,
   SLIDE_KINDS,
   carouselDefaults,
+  changeKind,
   hasCardBackground,
   makeSlide,
   newId,
+  numberRange,
   renderSlide,
   slidePhotos,
+  slideNumber,
   slideTheme,
   slideVideos,
   type CarouselDraft,
@@ -50,6 +53,18 @@ export function CarouselStudio() {
     });
   const insert = (slide: Slide) => update((cur) => ({ slides: [...cur.slides.slice(0, i + 1), slide, ...cur.slides.slice(i + 1)], active: i + 1 }));
   const remove = () => update((cur) => (cur.slides.length <= 1 ? {} : { slides: cur.slides.filter((_, j) => j !== i), active: Math.max(0, i - 1) }));
+
+  const setKind = (kind: SlideKind) => update((cur) => ({ slides: cur.slides.map((x, j) => (j === i ? changeKind(x, kind) : x)) }));
+  const range = numberRange(c);
+  const customNumbers = range.first !== 0 || range.last !== c.slides.length - 1;
+  /** Start or end the numbering at the active slide (the first/last slide clears it back to the default). */
+  const numberHere = (edge: "start" | "end") =>
+    update((cur) => {
+      const r = numberRange(cur);
+      const id = cur.slides[i]?.id;
+      if (edge === "start") return { numberStart: i === 0 ? undefined : id, numberEnd: r.last < i ? undefined : cur.numberEnd };
+      return { numberEnd: i === cur.slides.length - 1 ? undefined : id, numberStart: r.first > i ? undefined : cur.numberStart };
+    });
 
   const draggable = s && (s.kind === "cover" || s.kind === "photo" || slideTheme(s, c) === "photo");
 
@@ -100,6 +115,19 @@ export function CarouselStudio() {
               <FontPicker label="Typeface (all slides)" value={c.font} onChange={(font) => update({ font })} />
               <p className="-mt-2 text-[0.72rem] text-stone">Any slide can pick its own in its Text style settings (This slide tab).</p>
               <Toggle label="Slide numbers" hint="“2 / 6” at the bottom of each slide" checked={c.numbers} onChange={(numbers) => update({ numbers })} />
+              {c.numbers && c.slides.length > 1 && (
+                <p className="-mt-2 text-[0.72rem] text-stone">
+                  {customNumbers ? `Numbered from slide ${range.first + 1} to slide ${range.last + 1}.` : "Every slide is numbered."} To change where the numbers start or end, pick a slide and use Slide numbers in its settings.
+                  {customNumbers && (
+                    <>
+                      {" "}
+                      <button type="button" className="underline underline-offset-4 hover:text-ink" onClick={() => update({ numberStart: undefined, numberEnd: undefined })}>
+                        Number every slide
+                      </button>
+                    </>
+                  )}
+                </p>
+              )}
               <Toggle label="“Swipe” hint on the first slide" checked={c.swipe} onChange={(swipe) => update({ swipe })} />
               <TextField label="Handle on question slides" value={c.handle} onChange={(handle) => update({ handle })} />
               <div className="space-y-1.5">
@@ -124,6 +152,43 @@ export function CarouselStudio() {
 
           {tab === "slide" && s && (
             <>
+              <Section title="Slide type">
+                <div className="grid grid-cols-3 gap-2" role="group" aria-label="Slide type">
+                  {SLIDE_KINDS.map((k) => (
+                    <button
+                      key={k.kind}
+                      type="button"
+                      aria-pressed={s.kind === k.kind}
+                      title={k.hint}
+                      onClick={() => setKind(k.kind)}
+                      className={`rounded-xl px-2 py-2 text-[0.8rem] font-medium transition-all ${s.kind === k.kind ? "bg-ink text-linen shadow" : "bg-white/70 ring-1 ring-ink/15 hover:ring-champagne"}`}
+                    >
+                      {k.label}
+                    </button>
+                  ))}
+                </div>
+                <p className="text-[0.72rem] text-stone">Words, photo and typeface carry over. Switch back any time to get this slide exactly as it was.</p>
+              </Section>
+              {c.numbers && c.slides.length > 1 && (
+                <Section title="Slide numbers">
+                  <p className="text-[0.8rem] text-ink/85">
+                    {c.swipe && i === 0 ? "This slide shows “Swipe” instead of a number." : slideNumber(c, i) ? `This slide shows “${slideNumber(c, i)}”.` : "This slide has no number."}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" className="btn btn-outline btn-sm" disabled={range.first === i} onClick={() => numberHere("start")}>
+                      Start numbering here
+                    </button>
+                    <button type="button" className="btn btn-outline btn-sm" disabled={range.last === i} onClick={() => numberHere("end")}>
+                      End numbering here
+                    </button>
+                  </div>
+                  {customNumbers && (
+                    <button type="button" className="text-[0.78rem] text-stone underline underline-offset-4 hover:text-ink" onClick={() => update({ numberStart: undefined, numberEnd: undefined })}>
+                      Number every slide
+                    </button>
+                  )}
+                </Section>
+              )}
               {hasCardBackground(s) && (
                 <Section title="Background">
                   <Segmented
@@ -142,7 +207,7 @@ export function CarouselStudio() {
                   </p>
                 </Section>
               )}
-              <SlideEditor key={s.id} slide={s} theme={slideTheme(s, c)} patch={patch} />
+              <SlideEditor key={`${s.id}-${s.kind}`} slide={s} theme={slideTheme(s, c)} patch={patch} />
             </>
           )}
         </div>
