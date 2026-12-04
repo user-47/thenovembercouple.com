@@ -11,8 +11,11 @@ import type { ThumbnailDraft } from "@/lib/studio/templates/thumbnail";
 /** The editing panels for each design, shared by the single-card tools and the carousel builder. */
 
 type Editor<T> = { d: T; update: (patch: Partial<T>) => void };
-/** When set (inside a carousel), the carousel's theme applies and the per-card theme control is hidden. */
-type Themed = { theme?: Theme };
+/**
+ * When `theme` is set (inside a carousel), it applies and the per-card theme control is hidden.
+ * `ownBackground`: the slide chose its own background, so an empty photo isn't filled in from the carousel.
+ */
+type Themed = { theme?: Theme; ownBackground?: boolean };
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 /** Dragging right moves the photo right, which means a smaller focal x. */
@@ -66,7 +69,7 @@ export function ThumbnailEditor({ d, update, allowVideo = false }: Editor<Thumbn
   );
 }
 
-function BackgroundSection({ d, update, theme }: Editor<{ theme: Theme; photo: Photo | null }> & Themed) {
+function BackgroundSection({ d, update, theme, ownBackground = false }: Editor<{ theme: Theme; photo: Photo | null }> & Themed) {
   const t = theme ?? d.theme;
   if (theme && t !== "photo") return null;
   return (
@@ -74,10 +77,10 @@ function BackgroundSection({ d, update, theme }: Editor<{ theme: Theme; photo: P
       {!theme && <Segmented label="Background" value={d.theme} onChange={(v) => update({ theme: v })} options={THEMES} />}
       {t === "photo" && (
         <PhotoPicker
-          label={theme ? "Background photo or video (leave empty to reuse the carousel's first photo)" : "Background photo"}
+          label={!theme ? "Background photo" : ownBackground ? "Background photo or video" : "Background photo or video (leave empty to reuse the carousel's first photo)"}
           value={d.photo}
           onChange={(photo) => update({ photo })}
-          allowNone={Boolean(theme)}
+          allowNone={Boolean(theme) && !ownBackground}
           allowVideo={Boolean(theme)}
         />
       )}
@@ -85,10 +88,10 @@ function BackgroundSection({ d, update, theme }: Editor<{ theme: Theme; photo: P
   );
 }
 
-export function GiveawayEditor({ d, update, theme }: Editor<GiveawayDraft> & Themed) {
+export function GiveawayEditor({ d, update, theme, ownBackground }: Editor<GiveawayDraft> & Themed) {
   return (
     <>
-      <BackgroundSection d={d} update={update} theme={theme} />
+      <BackgroundSection d={d} update={update} theme={theme} ownBackground={ownBackground} />
       <Section title="Prize">
         <TextField label="Headline" value={d.headline} onChange={(headline) => update({ headline })} max={20} />
         <TextField label="Prize" value={d.prize} onChange={(prize) => update({ prize })} max={70} />
@@ -167,10 +170,10 @@ export function QuestionEditor({ d, update, theme, inCarousel = false }: Editor<
   );
 }
 
-export function TextEditor({ d, update, theme }: Editor<TextDraft> & Themed) {
+export function TextEditor({ d, update, theme, ownBackground }: Editor<TextDraft> & Themed) {
   return (
     <>
-      <BackgroundSection d={d} update={update} theme={theme} />
+      <BackgroundSection d={d} update={update} theme={theme} ownBackground={ownBackground} />
       <Section title="Words">
         <TextField label="Label chip" value={d.eyebrow} onChange={(eyebrow) => update({ eyebrow })} placeholder="e.g. Tip 01" max={24} />
         <TextField label="Headline" value={d.heading} onChange={(heading) => update({ heading })} max={80} />
@@ -198,10 +201,10 @@ export function PhotoSlideEditor({ d, update }: Editor<PhotoDraft>) {
   );
 }
 
-export function EndEditor({ d, update, theme }: Editor<EndDraft> & Themed) {
+export function EndEditor({ d, update, theme, ownBackground }: Editor<EndDraft> & Themed) {
   return (
     <>
-      <BackgroundSection d={d} update={update} theme={theme} />
+      <BackgroundSection d={d} update={update} theme={theme} ownBackground={ownBackground} />
       <Section title="Words">
         <TextField label="Headline" value={d.headline} onChange={(headline) => update({ headline })} max={40} />
         <TextArea label="Message" value={d.body} onChange={(body) => update({ body })} rows={3} />
