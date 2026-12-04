@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { checkContrast, loadAssets, mediaKey, type Assets, type ContrastIssue, type Photo } from "@/lib/studio/draw";
+import { useStudioMenu } from "@/components/admin/StudioShell";
 import { renderVideo } from "@/lib/studio/video";
 
 /** Turns measured contrast problems into one or two plain-language warnings. */
@@ -339,10 +340,8 @@ export function Workspace({
       <div
         className="mx-auto"
         style={{
-          maxWidth:
-            f.h > f.w
-              ? `min(100%, calc((100svh - ${reserve}) * ${f.w / f.h}))`
-              : "100%",
+          // Fits the screen height too, so the whole design stays in view.
+          maxWidth: `min(100%, calc((100svh - ${reserve}) * ${f.w / f.h}))`,
         }}
       >
         <div
@@ -479,38 +478,51 @@ export function Workspace({
   );
 }
 
-/** Two-column tool layout: controls left, workspace right (sticky on desktop). */
+/**
+ * Editor layout, like a design app: the canvas on the left, the settings panel on the right.
+ * On desktop both stay in view and the settings scroll on their own; on narrow screens the
+ * preview sits above the settings. With the studio menu collapsed it goes two-column sooner.
+ */
 export function ToolLayout({
   title,
   intro,
   controls,
+  controlsTop,
   workspace,
   onReset,
 }: {
   title: string;
   intro: string;
   controls: React.ReactNode;
+  /** Pinned to the top of the settings panel while it scrolls (e.g. tabs). */
+  controlsTop?: React.ReactNode;
   workspace: React.ReactNode;
   onReset: () => void;
 }) {
+  const { collapsed } = useStudioMenu();
+  // Full class strings so Tailwind can see them.
+  const grid = collapsed ? "lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_400px]" : "xl:grid-cols-[minmax(0,1fr)_400px]";
+  const pinned = collapsed ? "lg:sticky lg:top-6 lg:self-start" : "xl:sticky xl:top-6 xl:self-start";
+  const scroller = collapsed
+    ? "lg:-mx-2 lg:max-h-[calc(100svh-3rem)] lg:overflow-y-auto lg:overscroll-contain lg:px-2 lg:pb-6"
+    : "xl:-mx-2 xl:max-h-[calc(100svh-3rem)] xl:overflow-y-auto xl:overscroll-contain xl:px-2 xl:pb-6";
   return (
     <div>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="display text-3xl md:text-4xl">{title}</h1>
-          <p className="mt-2 max-w-xl text-[0.92rem] text-ink/70">{intro}</p>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1">
+          <h1 className="display text-2xl md:text-[1.75rem]">{title}</h1>
+          <p className="max-w-2xl text-[0.82rem] text-ink/70">{intro}</p>
         </div>
-        <button
-          type="button"
-          onClick={onReset}
-          className="text-[0.8rem] text-stone underline underline-offset-4 hover:text-ink"
-        >
+        <button type="button" onClick={onReset} className="text-[0.8rem] text-stone underline underline-offset-4 hover:text-ink">
           Start over
         </button>
       </div>
-      <div className="mt-8 grid gap-8 xl:grid-cols-[400px_minmax(0,1fr)]">
-        <div className="order-2 min-w-0 space-y-4 xl:order-1">{controls}</div>
-        <div className="order-1 min-w-0 xl:sticky xl:top-6 xl:order-2 xl:self-start">{workspace}</div>
+      <div className={`mt-5 grid gap-6 ${grid}`}>
+        <div className={`min-w-0 ${pinned}`}>{workspace}</div>
+        <aside aria-label="Settings" className={`min-w-0 [scrollbar-width:thin] ${pinned} ${scroller}`}>
+          {controlsTop && <div className="sticky top-0 z-10 mb-4 pt-0.5">{controlsTop}</div>}
+          <div className="space-y-4">{controls}</div>
+        </aside>
       </div>
     </div>
   );

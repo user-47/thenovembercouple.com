@@ -31,6 +31,7 @@ export function CarouselStudio() {
   const { draft: c, update, reset } = useDraft<CarouselDraft>("carousel", carouselDefaults);
   const i = Math.min(Math.max(0, c.active), c.slides.length - 1);
   const s = c.slides[i];
+  const [tab, setTab] = useState<"slide" | "carousel">("slide");
 
   /** Patch the active slide's settings. */
   const patch = (p: object) => update((cur) => ({ slides: cur.slides.map((x, j) => (j === i ? ({ ...x, d: { ...x.d, ...p } } as Slide) : x)) }));
@@ -57,52 +58,72 @@ export function CarouselStudio() {
       title="Carousels"
       intro="Build a whole Instagram carousel: same look on every slide, numbered automatically. Download all the slides at once."
       onReset={reset}
+      controlsTop={
+        <div role="tablist" aria-label="Settings" className="flex gap-1 rounded-full bg-white/90 p-1 shadow-soft ring-1 ring-white backdrop-blur-md">
+          {(
+            [
+              ["slide", s ? `Slide ${i + 1} · ${KIND_LABEL[s.kind]}` : "This slide"],
+              ["carousel", "Carousel"],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              id={`tab-${id}`}
+              aria-selected={tab === id}
+              aria-controls="carousel-settings"
+              onClick={() => setTab(id)}
+              className={`flex-1 whitespace-nowrap rounded-full px-3 py-2 text-[0.8rem] font-medium transition-all ${tab === id ? "bg-ink text-linen shadow" : "text-ink/70 hover:text-ink"}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      }
       controls={
-        <>
-          <Section title="Carousel">
-            <TextField label="Name" value={c.name} onChange={(name) => update({ name })} hint="used in file names" max={40} />
-            <Segmented
-              label="Size"
-              value={c.format}
-              onChange={(format) => update({ format })}
-              options={[
-                { value: "post", label: "Portrait 4:5" },
-                { value: "square", label: "Square 1:1" },
-              ]}
-            />
-            <Segmented label="Default background" value={c.theme} onChange={(theme) => update({ theme })} options={THEMES} />
-            <p className="-mt-2 text-[0.72rem] text-stone">For card slides. Any slide can pick its own background instead.</p>
-            <FontPicker label="Typeface (all slides)" value={c.font} onChange={(font) => update({ font })} />
-            <p className="-mt-2 text-[0.72rem] text-stone">Any slide can pick its own in its Text style settings.</p>
-            <Toggle label="Slide numbers" hint="“2 / 6” at the bottom of each slide" checked={c.numbers} onChange={(numbers) => update({ numbers })} />
-            <Toggle label="“Swipe” hint on the first slide" checked={c.swipe} onChange={(swipe) => update({ swipe })} />
-            <TextField label="Handle on question slides" value={c.handle} onChange={(handle) => update({ handle })} />
-            <div className="space-y-1.5">
-              <p className="text-[0.8rem] font-medium text-ink/80">Start from a template</p>
-              <div className="flex flex-wrap gap-2">
-                {PRESETS.map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    className="rounded-full px-3 py-1.5 text-[0.78rem] font-medium ring-1 ring-ink/25 hover:bg-white"
-                    onClick={() => {
-                      if (window.confirm(`Replace the current slides with the “${p.label}” template?`)) update({ ...p.build(), active: 0 });
-                    }}
-                  >
-                    {p.label}
-                  </button>
-                ))}
+        <div id="carousel-settings" role="tabpanel" aria-labelledby={`tab-${tab}`} className="space-y-4">
+          {tab === "carousel" && (
+            <Section title="Carousel">
+              <TextField label="Name" value={c.name} onChange={(name) => update({ name })} hint="used in file names" max={40} />
+              <Segmented
+                label="Size"
+                value={c.format}
+                onChange={(format) => update({ format })}
+                options={[
+                  { value: "post", label: "Portrait 4:5" },
+                  { value: "square", label: "Square 1:1" },
+                ]}
+              />
+              <Segmented label="Default background" value={c.theme} onChange={(theme) => update({ theme })} options={THEMES} />
+              <p className="-mt-2 text-[0.72rem] text-stone">For card slides. Any slide can pick its own background instead.</p>
+              <FontPicker label="Typeface (all slides)" value={c.font} onChange={(font) => update({ font })} />
+              <p className="-mt-2 text-[0.72rem] text-stone">Any slide can pick its own in its Text style settings (This slide tab).</p>
+              <Toggle label="Slide numbers" hint="“2 / 6” at the bottom of each slide" checked={c.numbers} onChange={(numbers) => update({ numbers })} />
+              <Toggle label="“Swipe” hint on the first slide" checked={c.swipe} onChange={(swipe) => update({ swipe })} />
+              <TextField label="Handle on question slides" value={c.handle} onChange={(handle) => update({ handle })} />
+              <div className="space-y-1.5">
+                <p className="text-[0.8rem] font-medium text-ink/80">Start from a template</p>
+                <div className="flex flex-wrap gap-2">
+                  {PRESETS.map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      className="rounded-full px-3 py-1.5 text-[0.78rem] font-medium ring-1 ring-ink/25 hover:bg-white"
+                      onClick={() => {
+                        if (window.confirm(`Replace the current slides with the “${p.label}” template?`)) update({ ...p.build(), active: 0 });
+                      }}
+                    >
+                      {p.label}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
-          </Section>
+            </Section>
+          )}
 
-          {s && (
+          {tab === "slide" && s && (
             <>
-              <div className="flex items-center justify-between px-1 pt-2">
-                <p className="display text-lg">
-                  Slide {i + 1} <span className="text-ink/70">· {KIND_LABEL[s.kind]}</span>
-                </p>
-              </div>
               {hasCardBackground(s) && (
                 <Section title="Background">
                   <Segmented
@@ -124,11 +145,24 @@ export function CarouselStudio() {
               <SlideEditor key={s.id} slide={s} theme={slideTheme(s, c)} patch={patch} />
             </>
           )}
-        </>
+        </div>
       }
       workspace={
         <div className="space-y-5">
-          <SlideStrip c={c} active={i} onSelect={(active) => update({ active })} onMove={move} onInsert={insert} onRemove={remove} />
+          <SlideStrip
+            c={c}
+            active={i}
+            onSelect={(active) => {
+              update({ active });
+              setTab("slide");
+            }}
+            onMove={move}
+            onInsert={(slide) => {
+              insert(slide);
+              setTab("slide");
+            }}
+            onRemove={remove}
+          />
           {s && (
             <Workspace
               tool="carousel"

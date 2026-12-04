@@ -523,14 +523,18 @@ export interface TextLayout {
   /** Fine-tune, as a fraction of the height (negative moves up). */
   nudge?: number;
   align?: TextAlign;
+  /** Scales the label chip (pill and text) on top of the text size (1 = as designed). */
+  chip?: number;
 }
 
 export const TEXT_SIZE = { min: 0.5, max: 1.5 };
+export const CHIP_SIZE = { min: 0.6, max: 1.8 };
 export const NUDGE_MAX = 0.2;
 
 export function resolveLayout(l: TextLayout | undefined, def: { position: TextPosition; align?: TextAlign }) {
   return {
     size: Math.min(TEXT_SIZE.max, Math.max(TEXT_SIZE.min, l?.size ?? 1)),
+    chip: Math.min(CHIP_SIZE.max, Math.max(CHIP_SIZE.min, l?.chip ?? 1)),
     position: l?.position ?? def.position,
     nudge: Math.min(NUDGE_MAX, Math.max(-NUDGE_MAX, l?.nudge ?? 0)),
     align: l?.align ?? def.align ?? "left",
