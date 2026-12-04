@@ -24,11 +24,11 @@ export const site = {
     { href: "/lifestyle", label: "Lifestyle" },
     { href: "/about", label: "About" },
   ],
+  /** Work with us has its own band at the top of the footer. */
   footerNav: [
     { href: "/travel", label: "Travel" },
     { href: "/lifestyle", label: "Lifestyle" },
     { href: "/about", label: "About" },
-    { href: "/work-with-us", label: "Work with us" },
     { href: "/contact", label: "Contact" },
   ],
 };

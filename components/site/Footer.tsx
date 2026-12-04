@@ -9,6 +9,17 @@ export function Footer() {
     <>
       <NewsletterSection />
       <footer className="mt-16 rounded-t-panel bg-espresso text-linen md:mt-20">
+        <div className="border-b border-linen/10">
+          <div className="mx-auto flex max-w-7xl flex-col gap-5 px-5 py-9 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+            <div>
+              <p className="eyebrow text-[0.62rem] text-champagne">For brands and tourism boards</p>
+              <p className="display mt-2 text-2xl leading-tight md:text-3xl">Let&rsquo;s create something together.</p>
+            </div>
+            <Link href="/work-with-us" className="btn btn-gloss btn-lg self-start sm:self-auto">
+              Work with us <span aria-hidden>&rarr;</span>
+            </Link>
+          </div>
+        </div>
         <div className="mx-auto flex max-w-7xl flex-col gap-8 px-5 py-10 sm:px-8 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-col gap-7 sm:flex-row sm:items-center sm:gap-10">
             <Link href="/" aria-label={`${site.name}, home`} className="shrink-0">
