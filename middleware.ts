@@ -1,8 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, readSession } from "@/lib/admin/session";
 
-/** Pages and endpoints reachable without a session. */
-const OPEN = new Set(["/admin/login", "/api/admin/login"]);
+/** Pages and endpoints reachable without a session. Signing out only clears the cookie, so it never needs one. */
+const OPEN = new Set(["/admin/login", "/api/admin/login", "/api/admin/logout"]);
 
 /**
  * Guards the private studio: everything under /admin and /api/admin needs a valid
