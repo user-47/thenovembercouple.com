@@ -3,11 +3,16 @@
 import { useRouter } from "next/navigation";
 import { GiveawayEditor, QuestionEditor, ThumbnailEditor, nudge } from "@/components/admin/editors";
 import { ToolLayout, Workspace, useDraft } from "@/components/admin/Workspace";
-import type { Theme } from "@/lib/studio/draw";
+import { mediaKey, type Photo, type Theme } from "@/lib/studio/draw";
 import { addToSavedCarousel, newId, type Slide } from "@/lib/studio/templates/carousel";
 import { giveawayDefaults, giveawayFormats, renderGiveaway } from "@/lib/studio/templates/giveaway";
 import { questionDefaults, questionFormats, renderQuestion } from "@/lib/studio/templates/question";
 import { renderThumbnail, thumbnailDefaults, thumbnailFormats } from "@/lib/studio/templates/thumbnail";
+
+/** Asset keys for the photos and videos a design uses. */
+const keys = (...ps: (Photo | null | undefined)[]) => ps.map((p) => (p ? mediaKey(p) : undefined));
+/** The videos among them, main (first listed) first: any video makes the download an MP4. */
+const videosOf = (...ps: (Photo | null | undefined)[]) => ps.filter((p): p is Photo => Boolean(p?.video));
 
 /** "Add to carousel": appends this design as a slide and opens the carousel builder. */
 function AddToCarousel({ slide }: { slide: () => Slide }) {
@@ -40,7 +45,8 @@ export function ThumbnailStudio() {
           name={d.title}
           formats={thumbnailFormats}
           render={(ctx, f, a) => renderThumbnail(ctx, f, d, a)}
-          photos={[d.photo?.src]}
+          photos={keys(d.photo)}
+          videos={videosOf(d.photo)}
           onDrag={(dx, dy) => update((s) => ({ photo: nudge(s.photo, dx, dy) }))}
           deps={d}
           actions={<AddToCarousel slide={() => ({ id: newId(), kind: "cover", d: { ...d } })} />}
@@ -64,7 +70,8 @@ export function GiveawayStudio() {
           name={d.prize}
           formats={giveawayFormats}
           render={(ctx, f, a) => renderGiveaway(ctx, f, d, a)}
-          photos={[d.theme === "photo" ? d.photo?.src : undefined]}
+          photos={keys(d.theme === "photo" ? d.photo : null)}
+          videos={videosOf(d.theme === "photo" ? d.photo : null)}
           onDrag={d.theme === "photo" ? (dx, dy) => update((s) => ({ photo: nudge(s.photo, dx, dy) })) : undefined}
           deps={d}
           actions={<AddToCarousel slide={() => ({ id: newId(), kind: "giveaway", d: { ...d } })} />}
@@ -88,7 +95,8 @@ export function QuestionStudio() {
           name={d.question || d.eyebrow}
           formats={questionFormats}
           render={(ctx, f, a) => renderQuestion(ctx, f, d, a)}
-          photos={[d.theme === "photo" ? d.photo?.src : undefined, ...(d.variant === "thisorthat" ? [d.photoA?.src, d.photoB?.src] : [])]}
+          photos={keys(d.theme === "photo" ? d.photo : null, ...(d.variant === "thisorthat" ? [d.photoA, d.photoB] : []))}
+          videos={videosOf(d.theme === "photo" ? d.photo : null, ...(d.variant === "thisorthat" ? [d.photoA, d.photoB] : []))}
           onDrag={d.theme === "photo" ? (dx, dy) => update((s) => ({ photo: nudge(s.photo, dx, dy) })) : undefined}
           deps={d}
           actions={<AddToCarousel slide={() => ({ id: newId(), kind: "question", d: { ...d, slide: "" } })} />}

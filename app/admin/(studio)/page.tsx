@@ -35,7 +35,7 @@ export default function Overview() {
   return (
     <div className="max-w-6xl">
       <h1 className="display text-3xl md:text-4xl">Welcome back</h1>
-      <p className="mt-2 max-w-xl text-ink/70">Make on-brand graphics in minutes. Everything exports as a PNG at the exact size each platform wants.</p>
+      <p className="mt-2 max-w-xl text-ink/70">Make on-brand graphics in minutes. Everything exports at the exact size each platform wants: a PNG, or an MP4 when a design has a video in it.</p>
 
       <ul className="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
         {TOOLS.map((t) => (

@@ -17,7 +17,7 @@ import {
   renderSlide,
   slidePhotos,
   slideTheme,
-  slideVideo,
+  slideVideos,
   type CarouselDraft,
   type Slide,
   type SlideKind,
@@ -136,7 +136,7 @@ export function CarouselStudio() {
               formats={[c.format]}
               render={(ctx, _f, a) => renderSlide(ctx, c, i, a)}
               photos={slidePhotos(s, c)}
-              video={slideVideo(s, c)}
+              videos={slideVideos(s, c)}
               onDrag={draggable ? (dx, dy) => update((cur) => ({ slides: cur.slides.map((x, j) => (j === i && "photo" in x.d ? ({ ...x, d: { ...x.d, photo: nudge(x.d.photo, dx, dy) } } as Slide) : x)) })) : undefined}
               deps={c}
               caption={
@@ -159,7 +159,7 @@ function SlideEditor({ slide: s, theme, patch }: { slide: Slide; theme: Theme; p
   const own = Boolean(s.ownTheme);
   switch (s.kind) {
     case "cover":
-      return <ThumbnailEditor d={s.d} update={patch} allowVideo />;
+      return <ThumbnailEditor d={s.d} update={patch} inCarousel />;
     case "text":
       return <TextEditor d={s.d} update={patch} theme={theme} ownBackground={own} />;
     case "photo":
@@ -309,7 +309,7 @@ function ExportAll({ c }: { c: CarouselDraft }) {
   const [ready, setReady] = useState<File[] | null>(null);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
-  const videos = c.slides.filter((s) => slideVideo(s, c)).length;
+  const videos = c.slides.filter((s) => slideVideos(s, c).length > 0).length;
 
   useEffect(() => {
     try {
@@ -332,12 +332,12 @@ function ExportAll({ c }: { c: CarouselDraft }) {
       for (let j = 0; j < c.slides.length; j++) {
         const name = `${base}-${String(j + 1).padStart(2, "0")}`;
         const draw = (ctx: CanvasRenderingContext2D, _f: unknown, a: Parameters<typeof renderSlide>[3]) => renderSlide(ctx, c, j, a);
-        const clip = slideVideo(c.slides[j], c);
-        if (clip) {
+        const clips = slideVideos(c.slides[j], c);
+        if (clips.length) {
           done++;
           const label = videos > 1 ? `Making video ${done} of ${videos}` : "Making the video";
           setStatus(`${label}…`);
-          const { blob, notes: n } = await renderVideo(f, draw, slidePhotos(c.slides[j], c), clip, (p) => setStatus(`${label}… ${Math.round(p * 100)}%`));
+          const { blob, notes: n } = await renderVideo(f, draw, slidePhotos(c.slides[j], c), clips, (p) => setStatus(`${label}… ${Math.round(p * 100)}%`));
           n.forEach((x) => notes.add(x));
           files.push(new File([blob], `${name}.mp4`, { type: "video/mp4" }));
         } else {

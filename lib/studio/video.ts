@@ -37,23 +37,30 @@ export interface VideoResult {
   notes: string[];
 }
 
+/** Long edge for extra (non-main) clips: insets and option tiles never need more. */
+const EXTRA_EDGE = 1440;
+
 /**
- * Renders a slide over its background video.
- * `render` draws the whole slide; the video's asset key is pointed at each decoded frame in turn.
+ * Renders a design that contains one or more videos as an MP4.
+ * The first clip is the main one: it sets the length and supplies the sound (if kept). Any others
+ * (an inset, the This-or-that options…) play alongside it, looping if they're shorter.
+ * `render` draws the whole design; each video's asset key is pointed at its current frame in turn.
  */
 export async function renderVideo(
   f: Format,
   render: (ctx: CanvasRenderingContext2D, f: Format, a: Assets) => unknown,
   photos: (string | null | undefined)[],
-  clip: Photo,
+  clips: Photo | Photo[],
   onProgress?: (p: number) => void,
 ): Promise<VideoResult> {
-  const v = clip.video;
-  if (!v) throw new Error("This slide has no video.");
+  const list = (Array.isArray(clips) ? clips : [clips]).filter((c) => c.video);
+  const clip = list[0];
+  const v = clip?.video;
+  if (!clip || !v) throw new Error("This design has no video.");
   if (typeof VideoEncoder === "undefined") throw new Error("This browser can't make videos. Use a recent Chrome, Edge or Safari.");
 
   // Loaded on first export only: keeps it out of every studio page's bundle and server render.
-  const { ALL_FORMATS, BlobSource, BufferTarget, Conversion, Input, Mp4OutputFormat, Output, QUALITY_HIGH } = await import("mediabunny");
+  const { ALL_FORMATS, BlobSource, BufferTarget, CanvasSink, Conversion, Input, Mp4OutputFormat, Output, QUALITY_HIGH } = await import("mediabunny");
   const a = await loadAssets(photos);
   const file = await fetch(clip.src).then((r) => r.blob());
   const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
@@ -72,6 +79,26 @@ export async function renderVideo(
   const start = Math.max(0, Math.min(v.start, v.duration - 0.1));
   const end = Math.min(v.duration, start + Math.min(v.length, MAX_CLIP));
 
+  // Extra clips: decoded at the time each output frame needs, looping within their own trim.
+  const mainKey = mediaKey(clip);
+  const extraInputs: InstanceType<typeof Input>[] = [];
+  const extras: { key: string; frames: AsyncIterator<{ canvas: HTMLCanvasElement | OffscreenCanvas } | null> }[] = [];
+  const frameCount = Math.ceil((end - start) * FPS) + 2;
+  for (const c of list.slice(1)) {
+    const key = mediaKey(c);
+    if (key === mainKey || extras.some((e) => e.key === key) || !c.video) continue;
+    const ev = c.video;
+    const input = new Input({ source: new BlobSource(await fetch(c.src).then((r) => r.blob())), formats: ALL_FORMATS });
+    extraInputs.push(input);
+    const track = await input.getPrimaryVideoTrack();
+    if (!track || !(await track.canDecode())) throw new Error("This browser can't read one of the videos (often iPhone HEVC in Firefox). Try Safari or Chrome.");
+    const scale = Math.min(1, EXTRA_EDGE / Math.max(track.displayWidth, track.displayHeight));
+    const sink = new CanvasSink(track, { width: Math.round(track.displayWidth * scale), poolSize: 3 });
+    const len = Math.max(0.1, Math.min(ev.length, ev.duration - ev.start));
+    const times = Array.from({ length: frameCount }, (_, i) => ev.start + ((i / FPS) % len));
+    extras.push({ key, frames: sink.canvasesAtTimestamps(times)[Symbol.asyncIterator]() });
+  }
+
   try {
     const conversion = await Conversion.init({
       input,
@@ -85,7 +112,11 @@ export async function renderVideo(
         forceTranscode: true,
         processedWidth: f.w,
         processedHeight: f.h,
-        process: (sample) => {
+        process: async (sample) => {
+          for (const e of extras) {
+            const next = await e.frames.next();
+            if (!next.done && next.value) images.set(e.key, next.value.canvas as HTMLCanvasElement);
+          }
           const s = Math.min(1, FRAME_EDGE / Math.max(sample.displayWidth, sample.displayHeight));
           const w = Math.round(sample.displayWidth * s);
           const h = Math.round(sample.displayHeight * s);
@@ -121,5 +152,6 @@ export async function renderVideo(
     return { blob: new Blob([buffer], { type: "video/mp4" }), notes };
   } finally {
     input.dispose();
+    extraInputs.forEach((i) => i.dispose());
   }
 }
