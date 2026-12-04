@@ -23,7 +23,7 @@ export default function PrivacyPage() {
           your time zone so we can send booking reminders and a private link to your plan.
         </li>
         <li>
-          <strong>Newsletter:</strong> your email address, only if you opt in and confirm.
+          <strong>Newsletter:</strong> your email address and when you signed up, only if you opt in.
         </li>
         <li>
           <strong>Brand inquiries:</strong> the details you submit in the partnership form.
@@ -35,8 +35,8 @@ export default function PrivacyPage() {
       </ul>
       <h2>How we use it</h2>
       <p>
-        To send the reminders and emails you asked for, to reply to inquiries, and to understand which guides are useful. Reminder emails are
-        sent only after you confirm your address, and every email has a one-click unsubscribe.
+        To send the reminders and emails you asked for, to reply to inquiries, and to understand which guides are useful. We only email you
+        about what you signed up for, and every email has a one-click unsubscribe.
       </p>
       <h2>Who processes it</h2>
       <p>

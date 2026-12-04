@@ -34,11 +34,7 @@ export function SaveTrip({ destination, trip }: { destination: string; trip: Tri
     if (res?.ok && json?.token) {
       markSaved(destination, json.token, email);
       setState("done");
-      setMessage(
-        json.confirmed
-          ? "Saved. We've emailed you a link to your trip, and reminders are on."
-          : "Nearly done. Confirm your email (check your inbox) to switch on reminders.",
-      );
+      setMessage("Saved. We've emailed you a link to your trip, and reminders are on.");
     } else {
       setState("error");
       setMessage(json?.error ?? "We couldn't save your trip just now. Your plan is still stored on this device.");

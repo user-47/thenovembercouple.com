@@ -24,7 +24,7 @@ export function NewsletterSection() {
             <p className="mt-3 text-white/80">Travel ideas, good finds and the occasional update, straight to your inbox.</p>
             <NewsletterForm tone="onDark" />
             <p className="mt-4 text-xs text-white/75">
-              Unsubscribe any time in one click. Read our{" "}
+              Occasional emails from The November Couple. Unsubscribe any time in one click. Read our{" "}
               <Link href="/privacy" className="underline underline-offset-2 hover:text-white">
                 privacy policy
               </Link>

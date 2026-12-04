@@ -21,7 +21,7 @@ export function NewsletterForm({ tone = "light" }: { tone?: "light" | "onDark" }
     const json = await res?.json().catch(() => null);
     if (res?.ok) {
       setState("done");
-      setMessage("Almost there. Check your inbox to confirm.");
+      setMessage("You're in. Look out for our next letter.");
     } else {
       setState("error");
       setMessage(json?.error ?? "Something went wrong. Please try again.");
