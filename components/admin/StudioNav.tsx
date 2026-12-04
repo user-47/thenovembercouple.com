@@ -9,6 +9,7 @@ export const STUDIO_NAV = [
   { href: "/admin/thumbnails", label: "Thumbnails" },
   { href: "/admin/giveaway", label: "Giveaway cards" },
   { href: "/admin/questions", label: "Question cards" },
+  { href: "/admin/newsletter", label: "Newsletter" },
   { href: "/admin/library", label: "Photo library" },
 ];
 

@@ -1,4 +1,5 @@
-import { Section, Text } from "@react-email/components";
+import { Img, Link, Section, Text } from "@react-email/components";
+import type { Block, Inline } from "@/lib/newsletter";
 import { Button, H1, Layout, P, colors, serif } from "./Layout";
 
 export function ConfirmEmail({ siteUrl, confirmUrl, kind }: { siteUrl: string; confirmUrl: string; kind: "trip" | "newsletter" }) {
@@ -135,6 +136,95 @@ export function InquiryAutoReply({ siteUrl, name }: { siteUrl: string; name: str
       </P>
       <Button href={`${siteUrl}/work-with-us`}>View our media kit</Button>
       <P>Olumide &amp; Tosin, The November Couple</P>
+    </Layout>
+  );
+}
+
+function Inlines({ parts }: { parts: Inline[] }) {
+  return (
+    <>
+      {parts.map((p, i) =>
+        p.t === "bold" ? (
+          <strong key={i}>{p.v}</strong>
+        ) : p.t === "link" ? (
+          <Link key={i} href={p.href} style={{ color: colors.bronze, textDecoration: "underline" }}>
+            {p.v}
+          </Link>
+        ) : (
+          <span key={i}>{p.v}</span>
+        ),
+      )}
+    </>
+  );
+}
+
+/** The newsletter, written in the studio. */
+export function NewsletterEmail({
+  siteUrl,
+  subject,
+  preheader,
+  blocks,
+  image,
+  imageAlt,
+  button,
+  unsubscribeUrl,
+  mailingAddress,
+}: {
+  siteUrl: string;
+  subject: string;
+  preheader: string;
+  blocks: Block[];
+  image: string | null;
+  imageAlt: string;
+  button: { label: string; url: string } | null;
+  unsubscribeUrl: string;
+  mailingAddress: string;
+}) {
+  return (
+    <Layout
+      preview={preheader || subject}
+      siteUrl={siteUrl}
+      unsubscribeUrl={unsubscribeUrl}
+      footnote={
+        <>
+          You&rsquo;re getting this because you subscribed at thenovembercouple.com.
+          {mailingAddress && (
+            <>
+              <br />
+              {mailingAddress}
+            </>
+          )}
+        </>
+      }
+    >
+      <H1>{subject}</H1>
+      {image && <Img src={`${siteUrl}${image}`} width="488" alt={imageAlt} style={{ width: "100%", height: "auto", margin: "20px 0 8px", borderRadius: 6 }} />}
+      {blocks.map((b, i) =>
+        b.t === "h" ? (
+          <Text key={i} style={{ fontFamily: serif, fontWeight: 600, fontSize: 22, lineHeight: "28px", margin: "28px 0 4px", color: colors.ink }}>
+            <Inlines parts={b.v} />
+          </Text>
+        ) : b.t === "ul" ? (
+          <Section key={i} style={{ margin: "12px 0" }}>
+            {b.items.map((item, j) => (
+              <Text key={j} style={{ fontSize: 15, lineHeight: "24px", color: colors.espresso, margin: "4px 0", paddingLeft: 18, textIndent: -14 }}>
+                <span style={{ color: colors.bronze }}>•</span>&nbsp;&nbsp;
+                <Inlines parts={item} />
+              </Text>
+            ))}
+          </Section>
+        ) : (
+          <P key={i}>
+            {b.lines.map((line, j) => (
+              <span key={j}>
+                {j > 0 && <br />}
+                <Inlines parts={line} />
+              </span>
+            ))}
+          </P>
+        ),
+      )}
+      {button && <Button href={button.url}>{button.label}</Button>}
     </Layout>
   );
 }

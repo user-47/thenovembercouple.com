@@ -62,6 +62,23 @@ create table if not exists brand_inquiries (
   created_at timestamptz not null default now()
 );
 
+create table if not exists newsletters (
+  id uuid primary key default gen_random_uuid(),
+  subject text not null default '',
+  preheader text,
+  body text not null default '',
+  image text,
+  image_alt text,
+  button_label text,
+  button_url text,
+  status text not null default 'draft' check (status in ('draft', 'sending', 'sent')),
+  cursor uuid, -- last subscriber id sent, so an interrupted send can resume
+  sent_count integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  sent_at timestamptz
+);
+
 create table if not exists affiliate_clicks (
   id bigint generated always as identity primary key,
   destination_slug text not null,
@@ -78,3 +95,4 @@ alter table trip_items enable row level security;
 alter table reminders enable row level security;
 alter table brand_inquiries enable row level security;
 alter table affiliate_clicks enable row level security;
+alter table newsletters enable row level security;

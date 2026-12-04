@@ -46,6 +46,39 @@ export async function sendEmail(opts: {
   }
 }
 
+export interface BatchEmail {
+  to: string;
+  subject: string;
+  html: string;
+  text: string;
+  headers?: Record<string, string>;
+}
+
+/**
+ * Sends up to 100 emails in one Resend request. The idempotency key makes a retried batch
+ * a no-op on Resend's side, so a resumed send can't email anyone twice.
+ */
+export async function sendBatch(emails: BatchEmail[], idempotencyKey: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) return { ok: false, error: "Email isn't set up (RESEND_API_KEY is missing)." };
+  resend ??= new Resend(key);
+  const from = process.env.EMAIL_FROM ?? "The November Couple <hello@thenovembercouple.com>";
+  try {
+    const { error } = await resend.batch.send(
+      emails.map((e) => ({ from, ...e })),
+      { idempotencyKey },
+    );
+    if (error) {
+      console.error("[email] batch failed", error);
+      return { ok: false, error: error.message };
+    }
+    return { ok: true };
+  } catch (err) {
+    console.error("[email] batch failed", err);
+    return { ok: false, error: (err as Error).message };
+  }
+}
+
 export function siteUrl() {
   return (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 }
