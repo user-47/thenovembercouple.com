@@ -63,7 +63,7 @@ export default async function PillarPage({ params }: { params: Promise<{ pillar:
                       {tripDateRange(d.ourTrip)} · {itinerary.days.length} days
                     </p>
                     <h2 className="display mt-3 text-4xl md:text-5xl">{d.name}</h2>
-                    <p className="mt-3 text-ink/75">{tripCities(d.cities).join(" · ")}</p>
+                    <p className="mt-3 text-ink/75">{tripCities(d.cities, itinerary).join(" · ")}</p>
                     <p className="mt-4 max-w-xl leading-relaxed text-ink/80">{d.tagline}</p>
                     <span className="text-link mt-5 inline-block text-sm">Read the story →</span>
                   </div>
@@ -128,7 +128,7 @@ function LatestTripHero({ trip }: { trip: NonNullable<ReturnType<typeof getLates
           <span className="accent-rule mt-6" />
           <p className="mt-6 max-w-md text-lg leading-relaxed text-white/85">{d.teaser ?? d.tagline}</p>
           <p className="mt-4 text-sm text-white/80">
-            {tripDateRange(d.ourTrip)} · {trip.itinerary.days.length} days · {tripCities(d.cities).join(", ")}
+            {tripDateRange(d.ourTrip)} · {trip.itinerary.days.length} days · {tripCities(d.cities, trip.itinerary).join(", ")}
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4">
             <Link href={`/trips/${d.slug}`} className="btn btn-gloss btn-lg">

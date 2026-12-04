@@ -4,7 +4,7 @@
   "tagline": "Tokyo to Kyoto, with a three- and five-year-old in tow.",
   "headline": "Japan, with the kids",
   "teaser": "Temples, theme parks, ramen and a whole lot of planning. Here's our Japan trip, plus the booking details to help you plan yours.",
-  "intro": "Thirteen days of temples, theme parks, ramen and ninja trials, planned around little legs and early nights. Here's everything we booked, when we booked it and how you can do the same.",
+  "intro": "Thirteen days of temples, theme parks, ramen and kimono, planned around little legs and early nights. Here's everything we booked, when we booked it and how you can do the same.",
   "status": "live",
   "coverImage": "/images/library/img-1473.jpg",
   "coverImageAlt": "The vermilion three-storey pagoda at Kiyomizu-dera against a blue sky, Kyoto",
@@ -15,7 +15,7 @@
   "currency": "JPY",
   "currencySymbol": "¥",
   "ourTrip": { "start": "2026-11-24", "end": "2026-12-07", "label": "November 2026" },
-  "cities": ["Tokyo", "Kyoto", "Osaka", "Nara", "Awaji", "Day trips"],
+  "cities": ["Tokyo", "Kyoto", "Osaka", "Awaji", "Day trips"],
   "weDid": ["tokyo-disneyland", "teamlab-planets", "shibuya-sky", "kiyomizu-dera"],
   "categories": [
     "Theme parks",

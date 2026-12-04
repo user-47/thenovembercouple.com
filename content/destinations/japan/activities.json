@@ -373,43 +373,7 @@
     "durationHrs": 3, "priceFrom": 0,
     "summary": "Electric Town. Figures, retro games, multi-storey arcades and Mandarake's maze of collectibles.",
     "tncTip": "Go mid-morning on a weekday. Super Potato for retro games, Radio Kaikan for figures, and Sega/GiGO arcades for UFO catchers.",
-    "tncDays": [2, 12],
-    "booking": { "level": "none", "rule": { "type": "none" }, "sellOutRisk": "low", "links": [] },
-    "lastVerified": "2026-11-14"
-  },
-  {
-    "slug": "unicorn-gundam-odaiba",
-    "image": "/images/commons/unicorn-gundam-odaiba.jpg",
-    "imageAlt": "DiverCity Tokyo Plaza in Odaiba, home of the Unicorn Gundam",
-    "imageCredit": {"author": "ltsc1980", "license": "CC BY-SA 2.0", "source": "https://commons.wikimedia.org/wiki/File:Diver_City_Tokyo_(20873006931).jpg"},
-    "name": "Unicorn Gundam & Gundam Base",
-    "city": "Tokyo", "area": "Odaiba",
-    "categories": ["Anime & games", "Views"],
-    "kidFriendly": true,
-    "durationHrs": 2, "priceFrom": 0,
-    "summary": "A life-size, transforming Unicorn Gundam outside DiverCity, and the Gundam Base flagship store inside.",
-    "tncTip": "Check the transformation schedule on the day and be in place a few minutes early; stay for the evening light show if the kids are still going.",
-    "tncDays": [4],
-    "booking": {
-      "level": "none",
-      "rule": { "type": "none" },
-      "sellOutRisk": "low",
-      "links": [{ "label": "DiverCity Tokyo Plaza", "url": "https://mitsui-shopping-park.com/divercity-tokyo/en/", "kind": "official" }]
-    },
-    "lastVerified": "2026-11-14"
-  },
-  {
-    "slug": "harajuku-omotesando",
-    "image": "/images/library/img-1124.jpg",
-    "imageAlt": "The LOEWE building on Omotesando",
-    "name": "Harajuku & Omotesando",
-    "city": "Tokyo", "area": "Harajuku",
-    "categories": ["Shopping", "Food"],
-    "kidFriendly": true,
-    "kidNotes": "Takeshita Street is a squeeze by noon. Carrier over stroller.",
-    "durationHrs": 3, "priceFrom": 0,
-    "summary": "Takeshita Street's crêpes and kawaii fashion, then the tree-lined boulevard of Omotesando for sneakers and @cosme skincare.",
-    "tncDays": [5],
+    "tncDays": [2],
     "booking": { "level": "none", "rule": { "type": "none" }, "sellOutRisk": "low", "links": [] },
     "lastVerified": "2026-11-14"
   },
@@ -418,65 +382,20 @@
     "image": "/images/commons/shibuya-pokemon-center.jpg",
     "imageAlt": "Inside Pokémon Center Shibuya",
     "imageCredit": {"author": "Dick Thomas Johnson from Tokyo, Japan", "license": "CC BY 2.0", "source": "https://commons.wikimedia.org/wiki/File:Pok%C3%A9mon_Center_Shibuya_(52506444605).jpg"},
-    "name": "Shibuya, the Crossing & Pokémon Center",
+    "name": "Shibuya & Pokémon Center",
     "city": "Tokyo", "area": "Shibuya",
     "categories": ["Shopping", "Anime & games"],
     "kidFriendly": true,
     "durationHrs": 3, "priceFrom": 0,
-    "summary": "Shibuya 109 and Parco for fashion, Pokémon Center and Nintendo Tokyo upstairs at Parco, then the world's busiest scramble crossing.",
+    "summary": "Shibuya 109 and Parco for fashion, with Pokémon Center and Nintendo Tokyo upstairs at Parco.",
     "tncDays": [5],
     "booking": { "level": "none", "rule": { "type": "none" }, "sellOutRisk": "low", "links": [] },
     "lastVerified": "2026-11-14"
   },
   {
-    "slug": "esogie-nigerian-dinner",
-    "image": "/images/commons/esogie-nigerian-dinner.jpg",
-    "imageAlt": "A plate of jollof rice",
-    "imageCredit": {"author": "DromoTetteh", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Jollof_(Jollof-_Rice).jpg"},
-    "name": "Esogie: Nigerian dinner in Tokyo",
-    "city": "Tokyo",
-    "categories": ["Food"],
-    "kidFriendly": true,
-    "durationHrs": 2, "priceFrom": null,
-    "summary": "Jollof, egusi and a taste of home. Our way of closing the trip.",
-    "tncTip": "Small restaurant. Reserve ahead, especially for a family of four.",
-    "tncDays": [12],
-    "booking": {
-      "level": "recommended",
-      "rule": { "type": "recommended", "daysBefore": 7 },
-      "sellOutRisk": "medium",
-      "links": [{ "label": "Find on Google Maps", "url": "https://www.google.com/maps/search/?api=1&query=Esogie%20Tokyo", "kind": "official" }]
-    },
-    "lastVerified": "2026-11-14"
-  },
-  {
-    "slug": "narita-express",
-    "image": "/images/commons/narita-express.jpg",
-    "imageAlt": "A Narita Express train",
-    "imageCredit": {"author": "MaedaAkihiko", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Series-E259_NE018.jpg"},
-    "name": "Narita Express (N'EX)",
-    "city": "Tokyo",
-    "categories": ["Getting around"],
-    "kidFriendly": true,
-    "kidNotes": "Big luggage racks and reserved seats. The calmest way in with tired kids.",
-    "durationHrs": 1.25, "priceFrom": null,
-    "summary": "The direct airport train from Narita to Tokyo, Shinjuku and Shibuya. All reserved seats.",
-    "tncDays": [1, 13],
-    "booking": {
-      "level": "recommended",
-      "rule": { "type": "recommended", "daysBefore": 0 },
-      "sellOutRisk": "low",
-      "links": [
-        { "label": "Official (JR East)", "url": "https://www.jreast.co.jp/multi/en/nex/", "kind": "official" },
-        { "label": "Klook", "url": "https://www.klook.com/search/result/?query=Narita%20Express", "kind": "affiliate", "partner": "klook" }
-      ]
-    },
-    "lastVerified": "2026-11-14"
-  },
-  {
     "slug": "shinkansen-tokyo-kyoto",
-    "image": "/images/library/img-1369.jpg",
-    "imageAlt": "The Shinkansen screen reading Arriving at Kyōto",
+    "image": "/images/library/img-1543.jpg",
+    "imageAlt": "Mount Fuji rising behind houses and harvested rice fields, seen from the bullet train window",
     "name": "Shinkansen Tokyo ⇄ Kyoto",
     "city": "Day trips",
     "categories": ["Getting around"],
@@ -521,52 +440,6 @@
     "lastVerified": "2026-11-14"
   },
   {
-    "slug": "sannenzaka-ninenzaka",
-    "image": "/images/commons/sannenzaka-ninenzaka.jpg",
-    "imageAlt": "Stone steps and wooden shops on Sannenzaka",
-    "imageCredit": {"author": "Aporon999", "license": "CC BY-SA 3.0", "source": "https://commons.wikimedia.org/wiki/File:Sannenzaka-kyoto.JPG"},
-    "name": "Sannenzaka & Ninenzaka",
-    "city": "Kyoto", "area": "Higashiyama",
-    "categories": ["Culture & temples", "Shopping", "Food"],
-    "kidFriendly": true,
-    "durationHrs": 1.5, "priceFrom": 0,
-    "summary": "Stone-stepped lanes of teahouses and craft shops winding down from Kiyomizu-dera.",
-    "tncDays": [7],
-    "booking": { "level": "none", "rule": { "type": "none" }, "sellOutRisk": "low", "links": [] },
-    "lastVerified": "2026-11-14"
-  },
-  {
-    "slug": "yasaka-shrine",
-    "image": "/images/commons/yasaka-shrine.jpg",
-    "imageAlt": "The vermilion south gate of Yasaka Shrine",
-    "imageCredit": {"author": "Jakub Hałun", "license": "CC BY 4.0", "source": "https://commons.wikimedia.org/wiki/File:South_Tower_Gate_of_Yasaka_Shrine_in_Kyoto,_20240820_1706_5167.jpg"},
-    "name": "Yasaka Shrine",
-    "city": "Kyoto", "area": "Gion",
-    "categories": ["Culture & temples"],
-    "kidFriendly": true,
-    "durationHrs": 1, "priceFrom": 0,
-    "summary": "The vermilion gateway to Gion, lit with hundreds of lanterns at night.",
-    "tncDays": [7],
-    "booking": { "level": "none", "rule": { "type": "none" }, "sellOutRisk": "low", "links": [] },
-    "lastVerified": "2026-11-14"
-  },
-  {
-    "slug": "gion",
-    "image": "/images/commons/gion.jpg",
-    "imageAlt": "A wooden teahouse on Hanamikoji in Gion",
-    "imageCredit": {"author": "HAGAT hOMSZE", "license": "CC0", "source": "https://commons.wikimedia.org/wiki/File:JP_%E6%97%A5%E6%9C%AC_Japan_%E4%BA%AC%E9%83%BD_Kyoto_Higashiyama-ku_Gion_%E8%8A%B1%E8%A6%8B%E5%B0%8F%E8%B7%AF%E9%80%9A_Hanamikoji_Dori_10am_morning_June_2026_N13P_21.jpg"},
-    "name": "Gion at dusk",
-    "city": "Kyoto", "area": "Gion",
-    "categories": ["Culture & temples"],
-    "kidFriendly": true,
-    "kidNotes": "Some private lanes ban photography. Look for the signs and keep it respectful.",
-    "durationHrs": 1.5, "priceFrom": 0,
-    "summary": "Hanamikoji and Shirakawa's willow-lined canal as the lanterns come on.",
-    "tncDays": [6],
-    "booking": { "level": "none", "rule": { "type": "none" }, "sellOutRisk": "low", "links": [] },
-    "lastVerified": "2026-11-14"
-  },
-  {
     "slug": "nishiki-market",
     "image": "/images/commons/nishiki-market.jpg",
     "imageAlt": "Barrels of pickles at a shop in Nishiki Market",
@@ -598,53 +471,9 @@
     "kidFriendly": true,
     "durationHrs": 1, "priceFrom": 0,
     "summary": "Towering green stalks creaking in the wind. Best seen when it's empty.",
-    "tncTip": "Empty at 8:00, a river of people by 10:00. Walk it first, then step straight into Tenryu-ji.",
+    "tncTip": "Empty at 8:00, a river of people by 10:00. Go first thing.",
     "tncDays": [8],
     "booking": { "level": "none", "rule": { "type": "none" }, "sellOutRisk": "low", "links": [] },
-    "lastVerified": "2026-11-14"
-  },
-  {
-    "slug": "tenryu-ji",
-    "image": "/images/commons/tenryu-ji.jpg",
-    "imageAlt": "The raked gravel garden at Tenryū-ji",
-    "imageCredit": {"author": "Chainwit.", "license": "CC BY 4.0", "source": "https://commons.wikimedia.org/wiki/File:Sand_garden_at_Tenry%C5%AB-ji_(2020)_-_img_01.jpg"},
-    "name": "Tenryu-ji Temple garden",
-    "city": "Kyoto", "area": "Arashiyama",
-    "categories": ["Culture & temples", "Nature"],
-    "kidFriendly": true,
-    "durationHrs": 1, "priceFrom": 500, "priceNote": "Garden",
-    "summary": "A UNESCO-listed Zen garden borrowing the Arashiyama mountains as its backdrop. Opens at 8:30.",
-    "tncDays": [8],
-    "booking": {
-      "level": "none",
-      "rule": { "type": "none" },
-      "sellOutRisk": "low",
-      "links": [{ "label": "Official site", "url": "https://www.tenryuji.com/en/", "kind": "official" }]
-    },
-    "lastVerified": "2026-11-14"
-  },
-  {
-    "slug": "arashiyama-kimono-rental",
-    "image": "/images/commons/arashiyama-kimono-rental.jpg",
-    "imageAlt": "The Kimono Forest pillars at Arashiyama Station, lit at night",
-    "imageCredit": {"author": "Basile Morin (photographer)", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Kimono_Forest_at_night,_Arashiyama_Station,_Arashiyama,_Kyoto,_Japan.jpg"},
-    "name": "Kimono rental in Arashiyama",
-    "city": "Kyoto", "area": "Arashiyama",
-    "categories": ["Experiences", "Culture & temples"],
-    "kidFriendly": true,
-    "kidNotes": "Children's kimono from ~90cm. Pack a spare pair of socks. Tabi and puddles don't mix.",
-    "durationHrs": 4, "priceFrom": null,
-    "summary": "Dress the whole family and shoot by the Kimono Forest, the Togetsukyo bridge and the Nonomiya lanes.",
-    "tncDays": [8],
-    "booking": {
-      "level": "recommended",
-      "rule": { "type": "recommended", "daysBefore": 14 },
-      "sellOutRisk": "medium",
-      "links": [
-        { "label": "Klook", "url": "https://www.klook.com/search/result/?query=kimono%20rental%20arashiyama", "kind": "affiliate", "partner": "klook" },
-        { "label": "GetYourGuide", "url": "https://www.getyourguide.com/s/?q=kimono%20rental%20kyoto", "kind": "affiliate", "partner": "getyourguide" }
-      ]
-    },
     "lastVerified": "2026-11-14"
   },
   {
@@ -659,7 +488,7 @@
     "kidNotes": "You don't need to summit. The first 20–30 minutes of gates are the most photogenic.",
     "durationHrs": 2, "priceFrom": 0,
     "summary": "Thousands of vermilion torii gates winding up Mt Inari. Open 24 hours and free.",
-    "tncTip": "Arrive by 7:30. It's five minutes from Kyoto Station on the JR Nara line, and you can ride the same line on to Nara afterwards.",
+    "tncTip": "Arrive by 7:30. It's five minutes from Kyoto Station on the JR Nara line.",
     "tncDays": [11],
     "booking": {
       "level": "none",
@@ -776,41 +605,6 @@
     "lastVerified": "2026-11-14"
   },
   {
-    "slug": "shinsaibashi-amerimura",
-    "image": "/images/commons/shinsaibashi-amerimura.jpg",
-    "imageAlt": "A busy crossing in Amerikamura",
-    "imageCredit": {"author": "BradBeattie at English Wikipedia", "license": "CC BY-SA 3.0", "source": "https://commons.wikimedia.org/wiki/File:Amerikamura_(Busy).jpg"},
-    "name": "Shinsaibashi & Amerimura",
-    "city": "Osaka", "area": "Shinsaibashi",
-    "categories": ["Shopping"],
-    "kidFriendly": true,
-    "durationHrs": 2.5, "priceFrom": 0,
-    "summary": "A 600m covered shopping arcade, then Osaka's streetwear and sneaker district next door.",
-    "tncDays": [10],
-    "booking": { "level": "none", "rule": { "type": "none" }, "sellOutRisk": "low", "links": [] },
-    "lastVerified": "2026-11-14"
-  },
-  {
-    "slug": "osaka-castle",
-    "image": "/images/commons/osaka-castle.jpg",
-    "imageAlt": "Osaka Castle's main tower",
-    "imageCredit": {"author": "Syced", "license": "CC0", "source": "https://commons.wikimedia.org/wiki/File:Osaka_castle_7.jpg"},
-    "name": "Osaka Castle Park",
-    "city": "Osaka", "area": "Chuo",
-    "categories": ["Culture & temples", "Nature"],
-    "kidFriendly": true,
-    "durationHrs": 2, "priceFrom": 600, "priceNote": "Castle tower, adult",
-    "summary": "The gold-trimmed castle keep above moats and gingko trees blazing yellow in late autumn.",
-    "tncDays": [10],
-    "booking": {
-      "level": "none",
-      "rule": { "type": "none" },
-      "sellOutRisk": "low",
-      "links": [{ "label": "Official site", "url": "https://www.osakacastle.net/english/", "kind": "official" }]
-    },
-    "lastVerified": "2026-11-14"
-  },
-  {
     "slug": "kaiyukan",
     "image": "/images/commons/kaiyukan.jpg",
     "imageAlt": "The Osaka Aquarium Kaiyukan building",
@@ -834,43 +628,20 @@
     "lastVerified": "2026-11-14"
   },
   {
-    "slug": "nara-park-todaiji",
-    "image": "/images/commons/nara-park-todaiji.jpg",
-    "imageAlt": "Deer resting near Tōdai-ji in Nara",
-    "imageCredit": {"author": "Immanuel Giel", "license": "CC0", "source": "https://commons.wikimedia.org/wiki/File:Deer_at_Todaiji_(8).jpg"},
-    "name": "Nara Park & Todai-ji",
-    "city": "Nara",
-    "categories": ["Culture & temples", "Nature"],
-    "kidFriendly": true,
-    "kidNotes": "Deer bow for crackers, and nibble once they're gone. Let kids hand them over quickly, then show empty palms.",
-    "durationHrs": 4, "priceFrom": 800, "priceNote": "Todai-ji Great Buddha Hall",
-    "summary": "Bowing deer and the 15-metre Great Buddha inside one of the world's largest wooden buildings.",
-    "tncTip": "Feed the deer early, before they're overfed and grumpy. Inside Todai-ji, small kids can crawl through the pillar 'Buddha's nostril' for good luck.",
-    "tncDays": [11],
-    "booking": {
-      "level": "none",
-      "rule": { "type": "none" },
-      "sellOutRisk": "low",
-      "links": [{ "label": "Todai-ji", "url": "https://www.todaiji.or.jp/en/", "kind": "official" }]
-    },
-    "lastVerified": "2026-11-14"
-  },
-  {
-    "slug": "naruto-shinobi-zato",
-    "name": "NARUTO & BORUTO Shinobi-Zato",
-    "city": "Awaji", "area": "Nijigen no Mori",
+    "slug": "nijigen-no-mori",
+    "name": "Nijigen no Mori anime park",
+    "city": "Awaji", "area": "Awaji Island Park",
     "categories": ["Anime & games", "Theme parks"],
     "kidFriendly": true,
-    "kidNotes": "Some ninja trials have age/height limits. The easier missions suit 5+ with a parent.",
-    "durationHrs": 2.5, "priceFrom": null,
-    "summary": "Ninja trials through a hidden-leaf village, Ichiraku Ramen and the Hokage Rock. Inside Awaji's Nijigen no Mori anime park.",
-    "tncTip": "Get there for opening and do this first while energy is high, then ease into the Crayon Shin-chan park after lunch.",
-    "tncDays": [9],
+    "kidNotes": "Crayon Shin-chan's adventure courses are built for little ones around 3 to 6. Children 5 to 11 need someone 12 or older with them; check the zipline rules at the Godzilla counter.",
+    "durationHrs": 5, "priceFrom": null,
+    "summary": "A whole park of anime on Awaji Island: NARUTO & BORUTO ninja trials, a life-size Godzilla with a zipline into its jaws, Crayon Shin-chan adventure courses and Dragon Quest Island. A long day trip from Kyoto or Osaka.",
+    "tncTip": "Entry to the park is free and each area has its own ticket, so pick one or two your kids love and get there for opening.",
     "booking": {
       "level": "recommended",
       "rule": { "type": "recommended", "daysBefore": 7 },
       "sellOutRisk": "low",
-      "howTo": "Buy online in advance for smoother entry; premium ticket bundles are limited.",
+      "howTo": "Buy timed advance tickets for the areas you want online, or same-day tickets at each attraction. Hours change by season and areas close for winter maintenance, so check the official news page before you go.",
       "links": [
         { "label": "Official site", "url": "https://nijigennomori.com/en/", "kind": "official" },
         { "label": "Klook", "url": "https://www.klook.com/search/result/?query=Nijigen%20no%20Mori", "kind": "affiliate", "partner": "klook" }
@@ -878,42 +649,6 @@
     },
     "lastVerified": "2026-11-14",
     "sourceUrl": "https://nijigennomori.com/en/"
-  },
-  {
-    "slug": "crayon-shinchan-park",
-    "name": "Crayon Shin-chan Adventure Park",
-    "city": "Awaji", "area": "Nijigen no Mori",
-    "categories": ["Anime & games", "Theme parks"],
-    "kidFriendly": true,
-    "kidNotes": "Kid-scaled obstacle courses and ziplines, built for little ones around 3 to 6.",
-    "durationHrs": 2, "priceFrom": null,
-    "summary": "Outdoor adventure courses themed on the beloved anime family. Built for small adventurers.",
-    "tncDays": [9],
-    "booking": {
-      "level": "recommended",
-      "rule": { "type": "recommended", "daysBefore": 3 },
-      "sellOutRisk": "low",
-      "links": [{ "label": "Official site", "url": "https://nijigennomori.com/en/", "kind": "official" }]
-    },
-    "lastVerified": "2026-11-14"
-  },
-  {
-    "slug": "godzilla-interception",
-    "name": "Godzilla Interception Operation Awaji",
-    "city": "Awaji", "area": "Nijigen no Mori",
-    "categories": ["Anime & games", "Experiences"],
-    "kidFriendly": true,
-    "kidNotes": "Zipline into Godzilla's mouth has weight/height limits; the life-size Godzilla is the photo for little ones.",
-    "durationHrs": 1.5, "priceFrom": null,
-    "summary": "A life-size Godzilla, a zipline straight into its jaws, and a Godzilla museum. Dragon Quest Island next door is the alternative.",
-    "tncDays": [9],
-    "booking": {
-      "level": "recommended",
-      "rule": { "type": "recommended", "daysBefore": 3 },
-      "sellOutRisk": "low",
-      "links": [{ "label": "Official site", "url": "https://nijigennomori.com/en/", "kind": "official" }]
-    },
-    "lastVerified": "2026-11-14"
   },
   {
     "slug": "hakone-day-trip",

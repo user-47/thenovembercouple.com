@@ -46,8 +46,13 @@ export function getAllDestinations(): DestinationBundle[] {
   return cache;
 }
 
-export function tripCities(cities: string[]) {
-  return cities.filter((c) => c !== "Day trips");
+/**
+ * The places we actually went: the destination's cities that appear in the itinerary. Cities kept
+ * only for "things to do" (e.g. Awaji) stay in the planner's filters but aren't listed as visited.
+ */
+export function tripCities(cities: string[], itinerary: Pick<Itinerary, "days">) {
+  const visited = (c: string) => itinerary.days.some((d) => d.location.includes(c));
+  return cities.filter((c) => c !== "Day trips" && visited(c));
 }
 
 /** "Nov 24 – Dec 7, 2026", or the trip's label (e.g. "Coming soon") when it has no dates yet. */
