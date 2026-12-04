@@ -1,4 +1,4 @@
-import { COLORS, drawLines, glass, onLight, snapshot, textWidth, type Assets, type Photo, type Theme } from "../draw";
+import { COLORS, drawLines, glass, mediaKey, onLight, snapshot, textWidth, type Assets, type Photo, type Theme } from "../draw";
 import { FORMATS, type Format } from "../formats";
 import { giveawayDefaults, renderGiveaway, type GiveawayDraft } from "./giveaway";
 import { questionDefaults, renderQuestion, type QuestionDraft } from "./question";
@@ -129,26 +129,38 @@ export function carouselFormat(c: Pick<CarouselDraft, "format" | "numbers" | "sw
   return c.numbers || c.swipe ? { ...f, insetBottom: Math.round(56 * (f.w / 1080)) } : f;
 }
 
-/** With the "Photo" background, card slides without their own photo borrow the carousel's first one. */
+/**
+ * With the "Photo" background, card slides without their own photo borrow the carousel's first
+ * photo. Videos aren't borrowed, so one video doesn't turn every slide into a video.
+ */
 function fallbackPhoto(c: CarouselDraft): Photo | null {
-  for (const s of c.slides) if ("photo" in s.d && s.d.photo) return s.d.photo;
+  for (const s of c.slides) if ("photo" in s.d && s.d.photo && !s.d.photo.video) return s.d.photo;
   return null;
 }
 
 const bg = (own: Photo | null, c: CarouselDraft) => (c.theme === "photo" ? (own ?? fallbackPhoto(c)) : own);
+const key = (p: Photo | null | undefined) => (p ? mediaKey(p) : undefined);
+
+/** The photo or video behind the slide's text, as drawn. */
+function backgroundOf(s: Slide, c: CarouselDraft): Photo | null {
+  return s.kind === "cover" || s.kind === "photo" ? s.d.photo : bg(s.d.photo, c);
+}
+
+/** The slide's background video, if it has one: such slides export as MP4. */
+export function slideVideo(s: Slide, c: CarouselDraft): Photo | null {
+  const p = backgroundOf(s, c);
+  return p?.video ? p : null;
+}
 
 export function slidePhotos(s: Slide, c: CarouselDraft): (string | undefined)[] {
+  const main = key(backgroundOf(s, c));
   switch (s.kind) {
-    case "cover":
-    case "photo":
-      return [s.d.photo?.src];
     case "text":
-      return [bg(s.d.photo, c)?.src, s.d.inset?.src];
-    case "end":
-    case "giveaway":
-      return [bg(s.d.photo, c)?.src];
+      return [main, key(s.d.inset)];
     case "question":
-      return [bg(s.d.photo, c)?.src, ...(s.d.variant === "thisorthat" ? [s.d.photoA?.src, s.d.photoB?.src] : [])];
+      return [main, ...(s.d.variant === "thisorthat" ? [key(s.d.photoA), key(s.d.photoB)] : [])];
+    default:
+      return [main];
   }
 }
 
