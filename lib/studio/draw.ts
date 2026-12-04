@@ -1,3 +1,4 @@
+import { DEFAULT_FONT, FONT_SETS, type FontId } from "./fonts";
 import { contrast, glass as glassTokens, gloss as glossTokens, hexToRgb, minTextAlpha, palette, rgba, scrim } from "@/lib/design/tokens";
 
 /**
@@ -56,6 +57,8 @@ export interface Assets {
   sans: string;
   /** Keyed by mediaKey(photo). */
   images: Map<string, Drawable>;
+  /** Loaded families for each font set; `display`/`sans` above are the ones in use. */
+  fontSets: Record<FontId, { display: string; sans: string }>;
   emblemLight: HTMLImageElement;
   emblemDark: HTMLImageElement;
 }
@@ -148,11 +151,17 @@ async function loadSvg(src: string, size = 400): Promise<HTMLImageElement> {
 }
 
 export async function loadAssets(srcs: (string | undefined | null)[]): Promise<Assets> {
-  const css = getComputedStyle(document.documentElement);
-  const display = css.getPropertyValue("--font-display-face").trim() || "sans-serif";
-  const sans = css.getPropertyValue("--font-body-face").trim() || "sans-serif";
+  // The studio's extra fonts are defined on its wrapper; the brand fonts on <html>.
+  const css = getComputedStyle(document.querySelector("[data-studio-fonts]") ?? document.documentElement);
+  const family = (v: string) => css.getPropertyValue(v).trim();
+  const display = family("--font-display-face") || "sans-serif";
+  const sans = family("--font-body-face") || "sans-serif";
+  const fontSets = Object.fromEntries(
+    FONT_SETS.map((s) => [s.id, { display: family(s.display) || display, sans: family(s.body) || sans }]),
+  ) as Assets["fontSets"];
+  const heads = [...new Set(Object.values(fontSets).map((s) => s.display))];
   await Promise.all(
-    [`700 80px ${display}`, `600 80px ${display}`, `500 80px ${display}`, `400 40px ${sans}`, `500 40px ${sans}`, `600 40px ${sans}`].map((f) =>
+    [...heads.flatMap((h) => [`700 80px ${h}`, `600 80px ${h}`, `500 80px ${h}`]), `400 40px ${sans}`, `500 40px ${sans}`, `600 40px ${sans}`].map((f) =>
       document.fonts.load(f).catch(() => null),
     ),
   );
@@ -165,7 +174,7 @@ export async function loadAssets(srcs: (string | undefined | null)[]): Promise<A
     }),
   );
   const [emblemLight, emblemDark] = await Promise.all([loadSvg("/brand/tnc-emblem-light.svg"), loadSvg("/brand/tnc-emblem.svg")]);
-  return { display, sans, images, emblemLight, emblemDark };
+  return { display, sans, images, emblemLight, emblemDark, fontSets };
 }
 
 export const font = (weight: number, size: number, family: string) => `${weight} ${Math.round(size)}px ${family}`;
@@ -491,4 +500,53 @@ export function stack(items: (Block | false | null | undefined | "" | 0)[], gap:
       }
     },
   };
+}
+
+/* ───────── Text layout: size, position and alignment set per design ───────── */
+
+export type TextPosition = "top" | "middle" | "bottom";
+export type TextAlign = "left" | "center";
+
+/** Optional overrides; anything left out uses the template's own default. */
+/** The assets with a font set's families as `display` and `sans`, so templates need no other change. */
+export function withFont(a: Assets, id: FontId | undefined): Assets {
+  const set = a.fontSets?.[id ?? DEFAULT_FONT];
+  return set ? { ...a, display: set.display, sans: set.sans } : a;
+}
+
+export interface TextLayout {
+  /** Font set for the design's text (lib/studio/fonts.ts). */
+  font?: FontId;
+  /** Multiplies every text size in the design (1 = as designed). */
+  size?: number;
+  position?: TextPosition;
+  /** Fine-tune, as a fraction of the height (negative moves up). */
+  nudge?: number;
+  align?: TextAlign;
+}
+
+export const TEXT_SIZE = { min: 0.7, max: 1.4 };
+export const NUDGE_MAX = 0.2;
+
+export function resolveLayout(l: TextLayout | undefined, def: { position: TextPosition; align?: TextAlign }) {
+  return {
+    size: Math.min(TEXT_SIZE.max, Math.max(TEXT_SIZE.min, l?.size ?? 1)),
+    position: l?.position ?? def.position,
+    nudge: Math.min(NUDGE_MAX, Math.max(-NUDGE_MAX, l?.nudge ?? 0)),
+    align: l?.align ?? def.align ?? "left",
+  };
+}
+export type ResolvedLayout = ReturnType<typeof resolveLayout>;
+
+/** Top of a text block of height h inside the safe band, honouring position and fine-tune. */
+export function placeY(band: { top: number; bottom: number }, h: number, l: ResolvedLayout, H: number) {
+  const base = l.position === "top" ? band.top : l.position === "bottom" ? band.bottom - h : band.top + Math.max(0, (band.bottom - band.top - h) / 2);
+  return Math.round(base + l.nudge * H);
+}
+
+/** Warning when a moved or enlarged block leaves the safe area. */
+export function bandWarning(band: { top: number; bottom: number }, y: number, h: number): string | null {
+  if (y < band.top - 2) return "Text runs into the top edge. Move it down or make it smaller.";
+  if (y + h > band.bottom + 2) return "Text runs into the bottom edge. Move it up or make it smaller.";
+  return null;
 }

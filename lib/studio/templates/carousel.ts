@@ -1,4 +1,5 @@
 import { COLORS, drawLines, glass, mediaKey, onLight, snapshot, textWidth, type Assets, type Photo, type Theme } from "../draw";
+import { DEFAULT_FONT, type FontId } from "../fonts";
 import { FORMATS, type Format } from "../formats";
 import { giveawayDefaults, renderGiveaway, type GiveawayDraft } from "./giveaway";
 import { questionDefaults, renderQuestion, type QuestionDraft } from "./question";
@@ -25,6 +26,8 @@ export interface CarouselDraft {
   format: "post" | "square";
   /** Default look for card slides (covers and photo slides always use their photo). A slide can override it. */
   theme: Theme;
+  /** Default font set for every slide; a slide can pick its own in its Text settings. */
+  font?: FontId;
   numbers: boolean;
   swipe: boolean;
   handle: string;
@@ -181,8 +184,10 @@ export function slidePhotos(s: Slide, c: CarouselDraft): (string | undefined)[] 
 
 /** Draw slide `i` of the carousel, then its number / swipe hint. */
 export function renderSlide(ctx: CanvasRenderingContext2D, c: CarouselDraft, i: number, a: Assets): string[] {
-  const s = c.slides[i];
-  if (!s) return [];
+  const raw = c.slides[i];
+  if (!raw) return [];
+  // Slides without their own typeface use the carousel's.
+  const s = { ...raw, d: { ...raw.d, textLayout: { ...raw.d.textLayout, font: raw.d.textLayout?.font ?? c.font ?? DEFAULT_FONT } } } as Slide;
   const f = carouselFormat(c);
   const theme = slideTheme(s, c);
   let warnings: string[];

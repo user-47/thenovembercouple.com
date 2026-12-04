@@ -2,7 +2,8 @@
 
 import { DateField, ListField, Range, Section, Segmented, TextArea, TextField, Toggle } from "@/components/admin/controls";
 import { PhotoPicker } from "@/components/admin/PhotoPicker";
-import type { Photo, Theme } from "@/lib/studio/draw";
+import { NUDGE_MAX, TEXT_SIZE, type Photo, type TextAlign, type TextLayout, type TextPosition, type Theme } from "@/lib/studio/draw";
+import { FONT_SETS, type FontId } from "@/lib/studio/fonts";
 import { PLATFORM_LINE, SKILL_LINE, type GiveawayDraft } from "@/lib/studio/templates/giveaway";
 import { VARIANT_EYEBROW, type QuestionDraft, type QuestionVariant } from "@/lib/studio/templates/question";
 import type { EndDraft, PhotoDraft, TextDraft } from "@/lib/studio/templates/slides";
@@ -20,6 +21,105 @@ type Themed = { theme?: Theme; ownBackground?: boolean };
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 /** Dragging right moves the photo right, which means a smaller focal x. */
 export const nudge = (p: Photo | null, dx: number, dy: number): Photo | null => (p ? { ...p, x: clamp(p.x - dx * 1.6), y: clamp(p.y - dy * 1.6) } : p);
+
+/** Font set buttons, each showing its own typeface. `allowDefault` adds "Default" (follow the carousel). */
+export function FontPicker({ label, value, onChange, allowDefault = false }: { label: string; value: FontId | undefined; onChange: (v: FontId | undefined) => void; allowDefault?: boolean }) {
+  const options: { id: FontId | undefined; label: string; hint: string; family?: string }[] = [
+    ...(allowDefault ? [{ id: undefined, label: "Default", hint: "Same as the carousel" }] : []),
+    ...FONT_SETS.map((f) => ({ id: f.id, label: f.label, hint: f.hint, family: `var(${f.display})` })),
+  ];
+  const current = allowDefault ? value : (value ?? "signature");
+  return (
+    <div className="space-y-1.5" role="radiogroup" aria-label={label}>
+      <p className="text-[0.8rem] font-medium text-ink/80">{label}</p>
+      <div className="grid grid-cols-2 gap-2">
+        {options.map((o) => (
+          <button
+            key={o.id ?? "default"}
+            type="button"
+            role="radio"
+            aria-checked={current === o.id}
+            onClick={() => onChange(o.id)}
+            className={`rounded-xl px-3 py-2 text-left ring-1 transition-shadow ${current === o.id ? "bg-white ring-2 ring-champagne" : "bg-white/60 ring-ink/15 hover:ring-champagne/70"}`}
+          >
+            <span className="block text-[1.05rem] font-semibold leading-tight text-ink" style={o.family ? { fontFamily: o.family } : undefined}>
+              {o.label}
+            </span>
+            <span className="block text-[0.68rem] text-stone">{o.hint}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const POSITIONS: { value: TextPosition; label: string }[] = [
+  { value: "top", label: "Top" },
+  { value: "middle", label: "Middle" },
+  { value: "bottom", label: "Bottom" },
+];
+
+/**
+ * Typeface, size and placement of a design's text. Only the options a design supports are shown;
+ * anything not set uses the design's own default, so untouched designs look exactly as before.
+ */
+export function TextLayoutSection({
+  value,
+  onChange,
+  defaultPosition,
+  defaultAlign = "left",
+  positions = true,
+  align = false,
+  inCarousel = false,
+  note,
+}: {
+  value: TextLayout | undefined;
+  onChange: (v: TextLayout) => void;
+  defaultPosition: TextPosition;
+  defaultAlign?: TextAlign;
+  positions?: boolean;
+  align?: boolean;
+  inCarousel?: boolean;
+  note?: string;
+}) {
+  const v = value ?? {};
+  const set = (p: Partial<TextLayout>) => onChange({ ...v, ...p });
+  const nudge = v.nudge ?? 0;
+  const changed = v.size !== undefined || v.position !== undefined || v.nudge !== undefined || v.align !== undefined;
+  return (
+    <Section title="Text style">
+      <FontPicker label="Typeface" value={v.font} onChange={(font) => set({ font })} allowDefault={inCarousel} />
+      <Range label="Text size" value={v.size ?? 1} min={TEXT_SIZE.min} max={TEXT_SIZE.max} step={0.05} onChange={(size) => set({ size })} format={(x) => `${Math.round(x * 100)}%`} />
+      {positions && <Segmented label="Position" value={v.position ?? defaultPosition} onChange={(position) => set({ position })} options={POSITIONS} />}
+      <Range
+        label="Fine-tune up or down"
+        value={nudge}
+        min={-NUDGE_MAX}
+        max={NUDGE_MAX}
+        step={0.005}
+        onChange={(n) => set({ nudge: Math.abs(n) < 0.004 ? 0 : n })}
+        format={(x) => (Math.abs(x) < 0.004 ? "centred" : `${x < 0 ? "up" : "down"} ${Math.round(Math.abs(x) * 100)}%`)}
+      />
+      {align && (
+        <Segmented
+          label="Alignment"
+          value={v.align ?? defaultAlign}
+          onChange={(a) => set({ align: a })}
+          options={[
+            { value: "left", label: "Left" },
+            { value: "center", label: "Centre" },
+          ]}
+        />
+      )}
+      {note && <p className="text-[0.72rem] text-stone">{note}</p>}
+      {changed && (
+        <button type="button" className="text-[0.78rem] text-stone underline underline-offset-4 hover:text-ink" onClick={() => onChange({ font: v.font })}>
+          Reset size and position
+        </button>
+      )}
+    </Section>
+  );
+}
 
 export const THEMES: { value: Theme; label: string }[] = [
   { value: "photo", label: "Photo" },
@@ -65,6 +165,15 @@ export function ThumbnailEditor({ d, update, allowVideo = false }: Editor<Thumbn
         <Toggle label="Champagne accent line" checked={d.accent} onChange={(accent) => update({ accent })} />
         <Toggle label="TNC emblem" checked={d.emblem} onChange={(emblem) => update({ emblem })} />
       </Section>
+      <TextLayoutSection
+        value={d.textLayout}
+        onChange={(textLayout) => update({ textLayout })}
+        defaultPosition={d.layout === "bottom" ? "bottom" : "middle"}
+        positions={d.layout !== "split"}
+        align={d.layout === "bottom"}
+        inCarousel={allowVideo}
+        note={d.layout === "split" ? "With the split panel, the text sits in the panel; size and fine-tune still apply." : d.layout === "left" ? "Alignment is available with the Bottom layout." : undefined}
+      />
     </>
   );
 }
@@ -114,6 +223,7 @@ export function GiveawayEditor({ d, update, theme, ownBackground }: Editor<Givea
         <TextField label="Partner name" value={d.partner} onChange={(partner) => update({ partner })} hint="only if real" />
         <Toggle label="Paid or gifted partnership (#ad)" checked={d.partnered} onChange={(partnered) => update({ partnered })} />
       </Section>
+      <TextLayoutSection value={d.textLayout} onChange={(textLayout) => update({ textLayout })} defaultPosition="middle" inCarousel={Boolean(theme)} />
       <p className="px-1 text-[0.72rem] leading-relaxed text-stone">
         Not legal advice. Contest rules differ by province (Quebec has extra requirements); check the full rules with a lawyer before your first giveaway.
       </p>
@@ -166,6 +276,7 @@ export function QuestionEditor({ d, update, theme, inCarousel = false }: Editor<
           <PhotoPicker label="Option B" value={d.photoB} onChange={(photoB) => update({ photoB })} allowNone />
         </Section>
       )}
+      <TextLayoutSection value={d.textLayout} onChange={(textLayout) => update({ textLayout })} defaultPosition="middle" inCarousel={inCarousel} />
     </>
   );
 }
@@ -182,6 +293,7 @@ export function TextEditor({ d, update, theme, ownBackground }: Editor<TextDraft
       <Section title="Photo in the slide">
         <PhotoPicker label="Optional photo above the text" value={d.inset} onChange={(inset) => update({ inset })} allowNone />
       </Section>
+      <TextLayoutSection value={d.textLayout} onChange={(textLayout) => update({ textLayout })} defaultPosition="middle" align inCarousel={Boolean(theme)} />
     </>
   );
 }
@@ -197,6 +309,7 @@ export function PhotoSlideEditor({ d, update }: Editor<PhotoDraft>) {
         <TextArea label="Caption" value={d.caption} onChange={(caption) => update({ caption })} rows={2} hint="optional" />
         <Toggle label="TNC emblem" checked={d.emblem} onChange={(emblem) => update({ emblem })} />
       </Section>
+      <TextLayoutSection value={d.textLayout} onChange={(textLayout) => update({ textLayout })} defaultPosition="bottom" align inCarousel />
     </>
   );
 }
@@ -210,6 +323,7 @@ export function EndEditor({ d, update, theme, ownBackground }: Editor<EndDraft> 
         <TextArea label="Message" value={d.body} onChange={(body) => update({ body })} rows={3} />
         <TextField label="Button" value={d.cta} onChange={(cta) => update({ cta })} max={32} hint="optional" />
       </Section>
+      <TextLayoutSection value={d.textLayout} onChange={(textLayout) => update({ textLayout })} defaultPosition="middle" defaultAlign="center" align inCarousel={Boolean(theme)} />
     </>
   );
 }

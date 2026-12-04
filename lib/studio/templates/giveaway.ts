@@ -1,4 +1,4 @@
-import { COLORS, background, drawLines, emblem, fit, glass, glossPill, gloss, ink, measureLines, onLight, snapshot, stack, textWidth, type Assets, type Photo, type Theme } from "../draw";
+import { COLORS, background, bandWarning, drawLines, emblem, fit, glass, glossPill, gloss, ink, measureLines, onLight, placeY, resolveLayout, withFont, snapshot, stack, textWidth, type Assets, type Photo, type TextLayout, type Theme } from "../draw";
 import { safeBand, type Format, type FormatId } from "../formats";
 
 export interface GiveawayDraft {
@@ -16,6 +16,7 @@ export interface GiveawayDraft {
   skillTesting: boolean;
   rules: string;
   platformLine: boolean;
+  textLayout?: TextLayout;
 }
 
 export const giveawayFormats: FormatId[] = ["post", "square", "story"];
@@ -48,8 +49,11 @@ export function formatDeadline(ymd: string, note: string) {
 
 export function renderGiveaway(ctx: CanvasRenderingContext2D, f: Format, d: GiveawayDraft, a: Assets): string[] {
   const { w: W, h: H } = f;
-  const k = W / 1080;
-  const pad = 84 * k;
+  const L = resolveLayout(d.textLayout, { position: "middle" });
+  a = withFont(a, d.textLayout?.font);
+  const k0 = W / 1080;
+  const k = k0 * L.size; // text and its spacing
+  const pad = 84 * k0;
   const band = safeBand(f);
   const warnings: string[] = [];
   const light = onLight(d.theme);
@@ -128,8 +132,12 @@ export function renderGiveaway(ctx: CanvasRenderingContext2D, f: Format, d: Give
   );
 
   const avail = band.bottom - band.top;
-  if (block.h > avail) warnings.push("Too much text for this format. Trim the details or steps.");
-  const y0 = band.top + Math.max(0, (avail - block.h) / 2);
+  const y0 = placeY(band, block.h, L, H);
+  if (block.h > avail) warnings.push("Too much text for this format. Trim the details or steps, or make the text smaller.");
+  else {
+    const out = bandWarning(band, y0, block.h);
+    if (out) warnings.push(out);
+  }
   block.draw(y0);
 
   // Top row: emblem and partnership label, drawn at the top of the block

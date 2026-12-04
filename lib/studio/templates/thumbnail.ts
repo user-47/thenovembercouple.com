@@ -1,4 +1,4 @@
-import { COLORS, accentRule, light, shade, cover, media, drawLines, emblem, emptySlot, fit, glass, measureLines, snapshot, stack, textWidth, type Assets, type Photo } from "../draw";
+import { COLORS, accentRule, light, shade, cover, media, drawLines, emblem, emptySlot, fit, glass, measureLines, placeY, bandWarning, resolveLayout, withFont, snapshot, stack, textWidth, type Assets, type Photo, type TextLayout } from "../draw";
 import { safeBand, type Format, type FormatId } from "../formats";
 
 export interface ThumbnailDraft {
@@ -11,6 +11,8 @@ export interface ThumbnailDraft {
   shade: number;
   emblem: boolean;
   accent: boolean;
+  /** Size and fine-tune for every layout; position for Left and Bottom; alignment for Bottom. */
+  textLayout?: TextLayout;
 }
 
 export const thumbnailFormats: FormatId[] = ["youtube", "post", "story", "pin", "square"];
@@ -31,8 +33,12 @@ export function renderThumbnail(ctx: CanvasRenderingContext2D, f: Format, d: Thu
   const { w: W, h: H } = f;
   const warnings: string[] = [];
   const landscape = W > H;
-  const k = Math.min(W, H) / 720; // 1 on YouTube
-  const pad = 64 * k;
+  const L = resolveLayout(d.textLayout, { position: d.layout === "bottom" ? "bottom" : "middle" });
+  a = withFont(a, d.textLayout?.font);
+  const k0 = Math.min(W, H) / 720; // 1 on YouTube
+  const k = k0 * L.size; // text and its spacing
+  const pad = 64 * k0;
+  const center = d.layout === "bottom" && L.align === "center";
   const band = safeBand(f);
   const img = d.photo ? media(a, d.photo) : undefined;
   const ivoryPanel = d.layout === "split" && d.panel === "ivory";
@@ -51,7 +57,7 @@ export function renderThumbnail(ctx: CanvasRenderingContext2D, f: Format, d: Thu
    * Shading sized to the text: full strength behind every line (so long titles stay readable),
    * fading out beyond it. The live contrast check warns if the slider is set too low.
    */
-  const shadeBehind = (top: number, right: number) => {
+  const shadeBehind = (top: number, right: number, bottom: number) => {
     const s = d.shade;
     if (d.layout === "left") {
       const r = Math.min(0.95, right / W);
@@ -66,11 +72,16 @@ export function renderThumbnail(ctx: CanvasRenderingContext2D, f: Format, d: Thu
         ctx.fillRect(0, 0, W, H);
       }
     } else if (d.layout === "bottom") {
+      // Full shade behind the text, fading out above and below it.
       const t = top / H;
+      const b = bottom / H;
       const g = ctx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(Math.max(0, t - 0.22), shade(0));
+      if (t > 0.02) g.addColorStop(Math.max(0, t - 0.22), shade(0));
       g.addColorStop(Math.max(0, t - 0.02), shade(s * 0.8));
-      g.addColorStop(1, shade(s));
+      if (b + 0.24 < 1) {
+        g.addColorStop(Math.min(1, b + 0.02), shade(s * 0.8));
+        g.addColorStop(b + 0.24, shade(0));
+      } else g.addColorStop(1, shade(s));
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, H);
     }
@@ -89,11 +100,11 @@ export function renderThumbnail(ctx: CanvasRenderingContext2D, f: Format, d: Thu
         ctx.lineTo(0, H);
         ctx.closePath();
       } else {
-        ctx.roundRect(0, panelTop, W, H - panelTop + 60 * k, [56 * k, 56 * k, 0, 0]);
+        ctx.roundRect(0, panelTop, W, H - panelTop + 60 * k0, [56 * k0, 56 * k0, 0, 0]);
       }
       ctx.fillStyle = d.panel === "ivory" ? COLORS.ivory : COLORS.espresso;
       ctx.shadowColor = shade(0.4);
-      ctx.shadowBlur = 40 * k;
+      ctx.shadowBlur = 40 * k0;
       ctx.fill();
       ctx.restore();
     }
@@ -121,6 +132,7 @@ export function renderThumbnail(ctx: CanvasRenderingContext2D, f: Format, d: Thu
         h: chipH,
         draw(y: number) {
           const w = textWidth(ctx, d.eyebrow, chipStyle, chipSize) + 40 * k;
+          const x = center ? (W - w) / 2 : tx;
           if (ivoryPanel) {
             ctx.save();
             ctx.beginPath();
@@ -147,37 +159,40 @@ export function renderThumbnail(ctx: CanvasRenderingContext2D, f: Format, d: Thu
   });
   const title = { lines: titleFit.lines, size: titleFit.size, lineHeight: 0.95, style: { weight: 700, family: a.display, upper: true, track: -0.01 } };
   const titleBlock = d.title.trim()
-    ? { h: title.size * (1 + (title.lines.length - 1) * 0.95), draw: (y: number) => drawLines(ctx, title, x, y, text) }
+    ? { h: title.size * (1 + (title.lines.length - 1) * 0.95), draw: (y: number) => drawLines(ctx, title, center ? W / 2 : tx, y, text, center ? "center" : "left") }
     : null;
   if (titleFit.overflow) warnings.push("Title is too long for this format. Shorten it.");
   if (d.title.trim().split(/\s+/).length > 6) warnings.push("Titles over 6 words are hard to read at thumbnail size.");
 
-  const rule = d.accent ? { h: 6 * k, draw: (y: number) => accentRule(ctx, x, y, 72 * k, 6 * k) } : null;
+  const rule = d.accent ? { h: 6 * k, draw: (y: number) => accentRule(ctx, center ? W / 2 - 36 * k : tx, y, 72 * k, 6 * k) } : null;
   const sub = measureLines(ctx, d.subtitle, { weight: 500, family: a.display }, (landscape ? 30 : 38) * k, maxW, 1.2, 2);
-  const subBlock = sub.lines.length ? { h: sub.size * (1 + (sub.lines.length - 1) * 1.2), draw: (y: number) => drawLines(ctx, sub, x, y, soft) } : null;
+  const subBlock = sub.lines.length ? { h: sub.size * (1 + (sub.lines.length - 1) * 1.2), draw: (y: number) => drawLines(ctx, sub, center ? W / 2 : tx, y, soft, center ? "center" : "left") } : null;
   if (sub.overflow) warnings.push("Subtitle is cut off. Keep it to one or two short lines.");
 
   const block = stack([chip, titleBlock, rule, subBlock], 22 * k);
 
   const x = pad;
+  const tx = x;
   let y: number;
   let panelTop = H;
-  if (d.layout === "left") y = Math.max(band.top, (H - block.h) / 2);
-  else if (d.layout === "bottom") y = band.bottom - block.h;
-  else if (landscape) y = (H - block.h) / 2;
+  if (d.layout === "left" || d.layout === "bottom") {
+    y = placeY(band, block.h, L, H);
+    const out = bandWarning(band, y, block.h);
+    if (out) warnings.push(out);
+  } else if (landscape) y = (H - block.h) / 2 + L.nudge * H;
   else {
     // Panel starts at 58% of the height, or higher if the text needs the room.
     y = Math.min(H * 0.58 + pad * 0.9, band.bottom - block.h);
     panelTop = y - pad * 0.9;
     if (panelTop < H * 0.4) warnings.push("Text covers most of the photo. Shorten the title or subtitle.");
   }
-  if (y < band.top) warnings.push("Text runs into the top of the frame.");
+  if (y < band.top && d.layout === "split") warnings.push("Text runs into the top of the frame.");
   const widest = Math.max(
     d.eyebrow.trim() ? textWidth(ctx, d.eyebrow, chipStyle, chipSize) + 40 * k : 0,
     ...title.lines.map((l) => textWidth(ctx, l, title.style, title.size)),
     ...sub.lines.map((l) => textWidth(ctx, l, sub.style, sub.size)),
   );
-  shadeBehind(y, x + widest + pad * 0.5);
+  shadeBehind(y, x + widest + pad * 0.5, y + block.h);
   finishBackground(panelTop);
   block.draw(y);
 
@@ -187,7 +202,7 @@ export function renderThumbnail(ctx: CanvasRenderingContext2D, f: Format, d: Thu
   }
 
   if (d.emblem) {
-    const size = (landscape ? 104 : 132) * k * (f.id === "story" ? 0.8 : 1);
+    const size = (landscape ? 104 : 132) * k0 * (f.id === "story" ? 0.8 : 1);
     const ey = f.id === "story" ? 270 : pad * 0.6;
     emblem(ctx, a, "light", W - size - pad * 0.6, ey, size);
   }

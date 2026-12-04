@@ -1,4 +1,3 @@
-import { ALL_FORMATS, BlobSource, BufferTarget, Conversion, Input, Mp4OutputFormat, Output, QUALITY_HIGH } from "mediabunny";
 import { loadAssets, mediaKey, type Assets, type Photo } from "./draw";
 import type { Format } from "./formats";
 
@@ -53,6 +52,8 @@ export async function renderVideo(
   if (!v) throw new Error("This slide has no video.");
   if (typeof VideoEncoder === "undefined") throw new Error("This browser can't make videos. Use a recent Chrome, Edge or Safari.");
 
+  // Loaded on first export only: keeps it out of every studio page's bundle and server render.
+  const { ALL_FORMATS, BlobSource, BufferTarget, Conversion, Input, Mp4OutputFormat, Output, QUALITY_HIGH } = await import("mediabunny");
   const a = await loadAssets(photos);
   const file = await fetch(clip.src).then((r) => r.blob());
   const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
