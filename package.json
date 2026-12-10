@@ -9,9 +9,11 @@
         "lint": "eslint",
         "test": "vitest run",
         "admin:user": "node scripts/admin-user.mjs",
-        "photos:import": "node scripts/import-photos.mjs"
+        "photos:import": "node scripts/import-photos.mjs",
+    "idea": "tsx scripts/generate-idea.ts"
     },
     "dependencies": {
+        "@anthropic-ai/sdk": "^1.19.0",
         "@react-email/components": "^1.0.12",
         "@supabase/supabase-js": "^2.119.0",
         "@vercel/analytics": "^2.0.1",
@@ -40,6 +42,7 @@
         "eslint": "^9",
         "eslint-config-next": "^15.5.29",
         "tailwindcss": "^4",
+        "tsx": "^4.23.15",
         "typescript": "^5",
         "vitest": "^5.1.0"
     }

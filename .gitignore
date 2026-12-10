@@ -43,3 +43,6 @@ next-env.d.ts
 
 # Original photos (unprocessed, contain location data) — import with npm run photos:import
 /public/images/image_library/
+
+# Rendered studio exports
+/exports

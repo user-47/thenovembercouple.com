@@ -1,0 +1,121 @@
+{
+  "idea": "Why is luggage that is 22.0kg and 23.7kg not okay but 22.7kg and 23kg is okay, when they add up to exactly the same weight?",
+  "notes": "",
+  "pack": {
+    "angle": "The weight limit is per bag, not per trip, so the fix is moving 0.7 kg between bags, not packing less.",
+    "pillar": "travel",
+    "hooks": [
+      "22.0 + 23.7 = 45.7 kg. So does 22.7 + 23.0. Only one is okay.",
+      "Same total weight. One pair gets charged. Here’s why.",
+      "The check-in desk doesn’t add your bags together."
+    ],
+    "carousel": {
+      "name": "Same weight, different answer",
+      "slides": [
+        {
+          "kind": "cover",
+          "eyebrow": "Travel tip",
+          "title": "Same weight. Different answer.",
+          "body": "Why only one pair gets a fee",
+          "cta": "",
+          "photoIdea": "Both suitcases side by side at check-in or at home, ideally with a luggage scale showing 23.7."
+        },
+        {
+          "kind": "text",
+          "eyebrow": "The puzzle",
+          "title": "Both pairs add up to 45.7 kg",
+          "body": "- Pair A: 22.0 kg + 23.7 kg → not okay\n- Pair B: 22.7 kg + 23.0 kg → okay\nSame total. Only one gets through without a fee.",
+          "cta": "",
+          "photoIdea": ""
+        },
+        {
+          "kind": "text",
+          "eyebrow": "The answer",
+          "title": "The limit is per bag, not per trip",
+          "body": "Most airlines give each checked bag its own 23 kg (50 lb) limit. They don’t add your bags together, so a 23.7 kg bag is overweight even if the other one has room to spare.",
+          "cta": "",
+          "photoIdea": ""
+        },
+        {
+          "kind": "text",
+          "eyebrow": "Why per bag",
+          "title": "It’s about the person lifting it",
+          "body": "Every bag gets lifted by hand somewhere between check-in and the plane. A limit per bag keeps each one safe to handle, which is also why very heavy bags (often over 32 kg) aren’t accepted at all.",
+          "cta": "",
+          "photoIdea": ""
+        },
+        {
+          "kind": "text",
+          "eyebrow": "The fix",
+          "title": "Move 0.7 kg. That’s it.",
+          "body": "A pair of jeans or the kids’ shoes from the heavy bag to the light one turns 22.0 + 23.7 into 22.7 + 23.0. Same stuff, no fee.",
+          "cta": "",
+          "photoIdea": "Hands moving a pair of jeans from one open suitcase to the other."
+        },
+        {
+          "kind": "text",
+          "eyebrow": "Before you fly",
+          "title": "Weigh at home, aim for 22",
+          "body": "- Keep a luggage scale in the suitcase\n- Pack each bag to about 22 kg, leaving room for souvenirs\n- Put small, heavy things in your carry-on",
+          "cta": "",
+          "photoIdea": ""
+        },
+        {
+          "kind": "question",
+          "eyebrow": "",
+          "title": "Do the kids get their own bag allowance?",
+          "body": "Usually, if they have their own seat and their fare includes checked bags. Lap infants and basic fares are different, so check yours before you pack.",
+          "cta": "",
+          "photoIdea": ""
+        },
+        {
+          "kind": "end",
+          "eyebrow": "",
+          "title": "Save this for packing day",
+          "body": "Send it to the friend who always repacks at the check-in desk.",
+          "cta": "Save this",
+          "photoIdea": ""
+        }
+      ]
+    },
+    "caption": "Same total weight. Different answer at the check-in desk. 🧳\n\n22.0 kg + 23.7 kg = 45.7 kg\n22.7 kg + 23.0 kg = 45.7 kg\n\nSo why is only one of those okay?\n\nBecause the limit is per bag, not per trip. Most airlines give each checked bag its own 23 kg (50 lb) limit, and they don’t pool your bags. The 23.7 kg bag is overweight on its own, even with room to spare in the other one.\n\nThe fix is tiny: move 0.7 kg (a pair of jeans or the kids’ shoes) from the heavy bag to the light one. Same stuff, no fee.\n\n✈️ Our packing rule now: [what you actually do, e.g. a luggage scale lives in the suitcase and every bag gets packed to about 22 kg]\n\nRules vary by airline and fare, so check yours before you fly.\n\n📌 Save this for packing day, and send it to the friend who always repacks at the desk.",
+    "hashtags": ["familytravel", "travelwithkids", "packingtips", "traveltips", "luggagetips", "airporttips", "yyctravel", "calgaryfamily"],
+    "reel": {
+      "title": "Same weight, different answer",
+      "beats": [
+        { "seconds": "0–2s", "onScreen": "22.0 + 23.7 = 45.7 kg ❌  22.7 + 23.0 = 45.7 kg ✅ (two bags on the scale)", "voiceover": "Same weight. So why does only one pass?" },
+        { "seconds": "2–6s", "onScreen": "The limit is PER BAG", "voiceover": "Because airlines weigh every bag on its own. Most give each checked bag 23 kilos." },
+        { "seconds": "6–11s", "onScreen": "Close-up: scale reads 23.7 kg", "voiceover": "So this one’s over, even though the other bag has room." },
+        { "seconds": "11–17s", "onScreen": "Move 0.7 kg (jeans going from one bag to the other)", "voiceover": "The fix? Move a pair of jeans." },
+        { "seconds": "17–21s", "onScreen": "22.7 ✅  23.0 ✅", "voiceover": "Same stuff. No fee." },
+        { "seconds": "21–25s", "onScreen": "Save this for packing day", "voiceover": "Save this, and check your airline’s limit before you fly." }
+      ],
+      "audioIdea": "Original audio with voiceover, with a light upbeat track low underneath. The scale beeps make a natural sound cue at 6s and 17s."
+    },
+    "youtube": {
+      "title": "Same Weight, Different Answer: The Luggage Rule Most Families Miss",
+      "thumbnailText": "SAME WEIGHT, NOT OKAY?"
+    },
+    "pinterest": {
+      "title": "Why Your Checked Bags Can’t Share Weight (and the 0.7 kg Fix)",
+      "description": "Two bags at 22.0 and 23.7 kg get an overweight fee, but 22.7 and 23.0 kg don’t, with the same total. Airline limits are per bag. Here’s the simple fix and how we pack to avoid it. Family travel and packing tips from The November Couple."
+    },
+    "newsletter": {
+      "subject": "Same weight, different answer at check-in",
+      "blurb": "Two bags at 22.0 and 23.7 kg cost you an overweight fee. Two bags at 22.7 and 23.0 kg don’t, and they weigh exactly the same in total. Airlines check each bag on its own, so the fix is moving one pair of jeans, not packing less. Check your airline’s limit before you go."
+    },
+    "checkBeforePosting": [
+      "Confirm the checked-bag limit for any airline you mention or show: 23 kg (50 lb) is common in economy, but some fares, cabins and routes differ.",
+      "Check the ’often over 32 kg’ line on slide 4 against your airline before posting.",
+      "Some airlines and routes use a total weight allowance per passenger instead of per bag. Decide whether to mention that exception.",
+      "Fill in [what you actually do] in the caption with your real packing routine, or delete that line.",
+      "Did this actually happen to you? If so, add where (which airport or trip) to the first line of the caption. It makes the hook land harder.",
+      "Check the kids’ allowance answer on slide 7 against the fare type you usually book."
+    ],
+    "brandNotes": [
+      "Typeface: Signature (Outfit) throughout, or Clean (DM Sans) on the number-heavy slides 2 and 5 so the figures stay crisp.",
+      "The cover needs a real photo of both bags, ideally with the scale showing 23.7. Use the single champagne accent on the ’45.7 kg’ figure or the accent rule.",
+      "Slides 2–4, 6 and 7 work as ivory card slides. Slide 5 is stronger with the jeans photo, and the end slide uses the espresso background with the gloss ’Save this’ pill."
+    ]
+  }
+}

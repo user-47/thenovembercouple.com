@@ -6,6 +6,7 @@ import { Icon, type IconName } from "@/components/admin/icons";
 
 export const STUDIO_NAV: { href: string; label: string; icon: IconName }[] = [
   { href: "/admin", label: "Overview", icon: "overview" },
+  { href: "/admin/ideas", label: "Idea engine", icon: "ideas" },
   { href: "/admin/carousel", label: "Carousels", icon: "carousel" },
   { href: "/admin/thumbnails", label: "Thumbnails", icon: "thumbnail" },
   { href: "/admin/giveaway", label: "Giveaway cards", icon: "giveaway" },
