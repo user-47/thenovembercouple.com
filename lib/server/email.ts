@@ -5,6 +5,9 @@ import { Resend } from "resend";
 
 let resend: Resend | null = null;
 
+/** Sender address, from EMAIL_FROM (kept out of the repo). */
+const fromAddress = () => process.env.EMAIL_FROM ?? "";
+
 export function emailConfigured() {
   return Boolean(process.env.RESEND_API_KEY);
 }
@@ -27,7 +30,7 @@ export async function sendEmail(opts: {
     // which isn't installed, and fails with "render is not a function".
     const [html, text] = await Promise.all([render(opts.react), render(opts.react, { plainText: true })]);
     const { error } = await resend.emails.send({
-      from: process.env.EMAIL_FROM ?? "The November Couple <hello@thenovembercouple.com>",
+      from: fromAddress(),
       to: opts.to,
       subject: opts.subject,
       html,
@@ -62,7 +65,7 @@ export async function sendBatch(emails: BatchEmail[], idempotencyKey: string): P
   const key = process.env.RESEND_API_KEY;
   if (!key) return { ok: false, error: "Email isn't set up (RESEND_API_KEY is missing)." };
   resend ??= new Resend(key);
-  const from = process.env.EMAIL_FROM ?? "The November Couple <hello@thenovembercouple.com>";
+  const from = fromAddress();
   try {
     const { error } = await resend.batch.send(
       emails.map((e) => ({ from, ...e })),

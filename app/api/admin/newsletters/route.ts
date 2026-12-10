@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { site } from "@/content/site";
+import { contactEmail } from "@/lib/server/contact";
 import { cleanDraft } from "@/lib/newsletter";
 import { SETUP_MESSAGE, audience, draftColumns, mailingAddress, missingTable, toRow } from "@/lib/server/newsletter";
 import { db } from "@/lib/server/supabase";
@@ -17,7 +17,7 @@ export async function GET() {
   return NextResponse.json({
     newsletters: list.data,
     audience: count.count ?? 0,
-    testTo: process.env.INQUIRY_TO_EMAIL ?? site.contactEmail,
+    testTo: contactEmail,
     mailingAddress: Boolean(mailingAddress()),
   });
 }

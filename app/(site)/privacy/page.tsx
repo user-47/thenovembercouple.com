@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/ui/Prose";
-import { site } from "@/content/site";
+import { ProtectedEmail } from "@/components/ui/ProtectedEmail";
 
 export const metadata: Metadata = { title: "Privacy policy" };
 
@@ -47,7 +47,7 @@ export default function PrivacyPage() {
       <h2>Your choices</h2>
       <p>
         Unsubscribe at any time from any email. To access or delete your data, email{" "}
-        <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a> and we&rsquo;ll take care of it.
+        <ProtectedEmail placeholder="us" /> and we&rsquo;ll take care of it.
       </p>
     </LegalPage>
   );

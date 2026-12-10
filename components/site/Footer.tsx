@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Emblem } from "@/components/brand/Emblem";
 import { Icon } from "@/components/ui/Icon";
+import { ProtectedEmail } from "@/components/ui/ProtectedEmail";
 import { site } from "@/content/site";
 import { NewsletterSection } from "./NewsletterSection";
 
@@ -63,9 +64,7 @@ export function Footer() {
           <div className="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-6 text-xs text-linen/75 sm:flex-row sm:justify-between sm:px-8">
             <span>
               © {new Date().getFullYear()} The November Couple ·{" "}
-              <a href={`mailto:${site.contactEmail}`} className="hover:text-linen">
-                {site.contactEmail}
-              </a>
+              <ProtectedEmail className="hover:text-linen" placeholder="" />
             </span>
             <span className="flex flex-wrap gap-x-4 gap-y-1">
               <span>Some links earn us a small commission at no cost to you.</span>

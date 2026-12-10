@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { InquiryAutoReply, InquiryNotification } from "@/emails/templates";
-import { site } from "@/content/site";
+import { contactEmail } from "@/lib/server/contact";
 import { emailConfigured, sendEmail, siteUrl } from "@/lib/server/email";
 import { db } from "@/lib/server/supabase";
 
@@ -43,7 +43,7 @@ export async function POST(req: Request) {
 
   const supabase = db();
   if (!supabase && !emailConfigured()) {
-    return NextResponse.json({ error: `Our form is being set up. Please email us at ${site.contactEmail}.` }, { status: 503 });
+    return NextResponse.json({ error: "Our form is being set up. Please message us on Instagram for now." }, { status: 503 });
   }
 
   const record = {
@@ -63,7 +63,7 @@ export async function POST(req: Request) {
 
   const base = siteUrl();
   await sendEmail({
-    to: process.env.INQUIRY_TO_EMAIL ?? site.contactEmail,
+    to: contactEmail,
     subject: `Brand inquiry: ${f.company}`,
     replyTo: f.email,
     react: InquiryNotification({ siteUrl: base, ...f, website: f.website || undefined }),

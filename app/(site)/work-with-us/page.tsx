@@ -4,7 +4,6 @@ import { InquiryForm } from "@/components/site/InquiryForm";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import mediaKit from "@/content/media-kit.json";
-import { site } from "@/content/site";
 import { formatYmd } from "@/lib/dates";
 
 export const metadata: Metadata = {
@@ -116,14 +115,7 @@ export default function WorkWithUs() {
           align="center"
           eyebrow="Inquiries"
           title="Tell us about your idea"
-          intro={
-            <>
-              A few lines about your brand and what you&rsquo;re thinking is plenty. Prefer email?{" "}
-              <a href={`mailto:${site.contactEmail}`} className="underline decoration-bronze underline-offset-4">
-                {site.contactEmail}
-              </a>
-            </>
-          }
+          intro={<>A few lines about your brand and what you&rsquo;re thinking is plenty.</>}
         />
         <div className="mt-14">
           <InquiryForm />

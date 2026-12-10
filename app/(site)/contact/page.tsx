@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Arc } from "@/components/brand/Arc";
+import { ProtectedEmail } from "@/components/ui/ProtectedEmail";
 import { site } from "@/content/site";
 
 export const metadata: Metadata = { title: "Contact", description: "Get in touch with Olumide and Tosin of The November Couple, on Instagram, by email or through the brand partnership form." };
@@ -26,9 +27,7 @@ export default function ContactPage() {
         </div>
         <div>
           <p className="eyebrow text-[0.62rem] text-stone">Email</p>
-          <a href={`mailto:${site.contactEmail}`} className="display link-underline mt-3 inline-block break-all text-2xl">
-            {site.contactEmail}
-          </a>
+          <ProtectedEmail className="display link-underline mt-3 inline-block break-all text-2xl" />
         </div>
       </div>
     </div>

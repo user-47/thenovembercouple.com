@@ -89,7 +89,7 @@ export function Header() {
         {open && (
           <nav id="mobile-nav" className="glass-sheet mx-auto mt-2 max-w-7xl rounded-card px-6 pb-7 pt-5 lg:hidden" aria-label="Mobile">
             <ul className="space-y-1">
-              {[...site.nav, ...pillars.filter((p) => !site.nav.some((n) => n.href === `/${p.slug}`)).map((p) => ({ href: `/${p.slug}`, label: p.title })), { href: "/work-with-us", label: "Work with us" }].map((n) => (
+              {[...site.nav, ...pillars.filter((p) => !site.nav.some((n) => n.href === `/${p.slug}`)).map((p) => ({ href: `/${p.slug}`, label: p.title }))].map((n) => (
                 <li key={n.href}>
                   <Link href={n.href} aria-current={isActive(pathname, n.href) ? "page" : undefined} className="display block py-1.5 text-2xl">
                     {n.label}
