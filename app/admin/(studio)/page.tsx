@@ -54,6 +54,14 @@ export default function Overview() {
         ))}
       </ul>
 
+      <Link href="/admin/outreach" className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-sheet bg-white/60 p-6 ring-1 ring-white transition-colors hover:bg-white md:px-8">
+        <div>
+          <h2 className="display text-xl">Brand outreach</h2>
+          <p className="mt-1 text-sm text-ink/70">Find brands that fit, review a personal intro and send it with the media kit attached. Follow-ups stop when they reply.</p>
+        </div>
+        <span className="text-link text-sm">Open →</span>
+      </Link>
+
       <section className="mt-12 rounded-sheet bg-white/60 p-6 ring-1 ring-white md:p-8">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>

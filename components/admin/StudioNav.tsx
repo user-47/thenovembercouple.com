@@ -12,6 +12,7 @@ export const STUDIO_NAV: { href: string; label: string; icon: IconName }[] = [
   { href: "/admin/giveaway", label: "Giveaway cards", icon: "giveaway" },
   { href: "/admin/questions", label: "Question cards", icon: "question" },
   { href: "/admin/newsletter", label: "Newsletter", icon: "newsletter" },
+  { href: "/admin/outreach", label: "Brand outreach", icon: "outreach" },
   { href: "/admin/library", label: "Photo library", icon: "library" },
 ];
 

@@ -9,6 +9,7 @@ const paths = {
   question: "M4 5h16v11H9l-5 4zM9.8 8.6a2.2 2.2 0 1 1 3 2.1c-.5.2-.8.6-.8 1.1v.4M12 14.3v.2",
   newsletter: "M3 6h18v12H3zM3.5 6.5 12 13l8.5-6.5",
   library: "M4 5h16v14H4zM4 16l5-5 4 4 2.5-2.5L20 17M15.5 9.5h.01",
+  outreach: "M3 11l16-7-5 17-3.5-6.5zM10.5 14.5 19 4",
   external: "M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5",
   signout: "M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h10",
   collapse: "M4 4h16v16H4zM9 4v16M15.5 9.5 13 12l2.5 2.5",
