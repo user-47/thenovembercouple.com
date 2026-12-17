@@ -50,33 +50,44 @@ const KIND_LABEL: Record<MessageKind, string> = {
   followup2: `Follow-up 2 · day ${FOLLOW_UP_DAYS.followup2}`,
 };
 
-/** Reads an NDJSON stream from the outreach routes, calling onStep for progress lines. */
-async function streamJson<T>(res: Response, onStep: (text: string) => void): Promise<T> {
-  if (!res.ok || !res.body) {
-    const j = await res.json().catch(() => ({}));
-    throw new Error(j.error ?? `Request failed (${res.status})`);
-  }
-  const reader = res.body.getReader();
-  const dec = new TextDecoder();
-  let buf = "";
-  let result: T | null = null;
+/** What a finished research or drafting job left: the lead (if it got that far) and any error. */
+type JobResult = { lead: LeadWithMessages | null; error: string | null };
+
+const wait = (ms: number, signal?: AbortSignal) =>
+  new Promise<void>((resolve, reject) => {
+    const t = setTimeout(resolve, ms);
+    signal?.addEventListener("abort", () => {
+      clearTimeout(t);
+      reject(new DOMException("Stopped", "AbortError"));
+    });
+  });
+
+/**
+ * Starts a background job (research or drafting take minutes, more than one request may run on
+ * Netlify) and polls it until it ends, passing new progress lines to onStep.
+ */
+async function runJob(url: string, body: object, onStep: (text: string) => void, signal?: AbortSignal): Promise<JobResult> {
+  const { jobId } = await jsonFetch<{ jobId: string }>(url, { method: "POST", body: JSON.stringify(body), signal });
+  let shown = 0;
+  let misses = 0;
   for (;;) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    buf += dec.decode(value, { stream: true });
-    let nl: number;
-    while ((nl = buf.indexOf("\n")) >= 0) {
-      const line = buf.slice(0, nl).trim();
-      buf = buf.slice(nl + 1);
-      if (!line) continue;
-      const msg = JSON.parse(line);
-      if (msg.type === "step") onStep(msg.text);
-      else if (msg.type === "done") result = msg.lead as T;
-      else if (msg.type === "error") throw new Error(msg.message);
+    await wait(3000, signal);
+    let job: { status: string; steps: string[]; error: string | null; lead: LeadWithMessages | null };
+    try {
+      job = await jsonFetch(`/api/admin/outreach/jobs/${jobId}`, { signal });
+      misses = 0;
+    } catch (e) {
+      // A dropped poll isn't fatal: the job carries on in the background.
+      if ((e as Error).name === "AbortError" || ++misses >= 5) throw e;
+      continue;
     }
+    // Steps are capped server-side, so count from the end if the list was trimmed.
+    const fresh = job.steps.length >= shown ? job.steps.slice(shown) : job.steps.slice(-1);
+    fresh.forEach(onStep);
+    shown = job.steps.length;
+    if (job.status === "done") return { lead: job.lead, error: null };
+    if (job.status === "failed") return { lead: job.lead, error: job.error ?? "Something went wrong. Try again." };
   }
-  if (!result) throw new Error("The connection closed before it finished. Try again.");
-  return result;
 }
 
 async function jsonFetch<T>(url: string, init?: RequestInit): Promise<T> {
@@ -122,14 +133,14 @@ export function OutreachStudio() {
   const visible = data?.leads.filter((l) => TABS.find((t) => t.id === tab)!.statuses.includes(l.status)) ?? [];
   const selected = data?.leads.find((l) => l.id === selectedId) ?? null;
 
-  async function draft(lead: LeadWithMessages, extraNotes?: string, signal?: AbortSignal) {
-    const res = await fetch(`/api/admin/outreach/leads/${lead.id}/draft`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ notes: extraNotes || undefined }),
-      signal,
-    });
-    return streamJson<LeadWithMessages>(res, (t) => setSteps((s) => [...s.slice(-5), t]));
+  const addStep = (t: string) => setSteps((s) => [...s.slice(-5), t]);
+
+  /** Writes (or rewrites) a lead's emails. Throws with the job's error; a partial result is still shown. */
+  async function draft(lead: LeadWithMessages, extraNotes?: string) {
+    const r = await runJob(`/api/admin/outreach/leads/${lead.id}/draft`, { notes: extraNotes || undefined }, addStep);
+    if (r.lead) upsert(r.lead);
+    if (r.error || !r.lead) throw new Error(r.error ?? "Something went wrong. Try again.");
+    return r.lead;
   }
 
   async function findBrands() {
@@ -140,23 +151,20 @@ export function OutreachStudio() {
     const total = Number(count);
     try {
       for (let i = 1; i <= total; i++) {
-        setSteps((s) => [...s.slice(-5), `Brand ${i} of ${total}`]);
-        const res = await fetch("/api/admin/outreach/discover", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ category, notes: notes || undefined }),
-          signal: abort.current.signal,
-        });
-        let lead = await streamJson<LeadWithMessages>(res, (t) => setSteps((s) => [...s.slice(-5), t]));
-        upsert(lead);
-        setTab("review");
-        setSelectedId((id) => id ?? lead.id);
-        lead = await draft(lead, notes, abort.current.signal);
-        upsert(lead);
+        addStep(`Brand ${i} of ${total}`);
+        // One job finds the brand, checks the contact and drafts the emails.
+        const r = await runJob("/api/admin/outreach/discover", { category, notes: notes || undefined }, addStep, abort.current.signal);
+        if (r.lead) {
+          upsert(r.lead);
+          setTab("review");
+          setSelectedId((id) => id ?? r.lead!.id);
+        }
+        if (r.error) throw new Error(r.error);
       }
-      setSteps((s) => [...s.slice(-5), "Done. Review the drafts below."]);
+      addStep("Done. Review the drafts below.");
     } catch (e) {
-      if ((e as Error).name !== "AbortError") setFindError((e as Error).message);
+      if ((e as Error).name === "AbortError") addStep("Stopped. A brand already being researched still finishes and shows up here.");
+      else setFindError((e as Error).message);
     } finally {
       setFinding(false);
       abort.current = null;

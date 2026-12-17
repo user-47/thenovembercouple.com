@@ -7,7 +7,25 @@ import { categoryLabel, type CategoryId, type Lead } from "./schema";
  * media kit, read fresh each call so edits apply at once) so it caches across runs; everything
  * that changes per request goes in the user message.
  */
-const read = (file: string) => readFileSync(path.join(process.cwd(), file), "utf8");
+const readDisk = (file: string) => readFileSync(path.join(process.cwd(), file), "utf8");
+
+/** The files the outreach prompts are built from. */
+export const OUTREACH_BRAND_FILES = ["BRAND.md", "content/brand/voice.md", "content/media-kit.json"] as const;
+
+let provided: Record<string, string> | null = null;
+
+/** Reads the brand files from disk, for handing to a background job. */
+export const readBrandFiles = (): Record<string, string> => Object.fromEntries(OUTREACH_BRAND_FILES.map((f) => [f, readDisk(f)]));
+
+/**
+ * Uses these file contents instead of reading the disk. The Netlify background function calls it
+ * with the files the studio route read, because its own bundle doesn't ship them.
+ */
+export function provideBrandFiles(files: Record<string, string> | undefined) {
+  provided = files && OUTREACH_BRAND_FILES.every((f) => typeof files[f] === "string") ? files : null;
+}
+
+const read = (file: string) => provided?.[file] ?? readDisk(file);
 
 interface MediaKit {
   statement: string;
