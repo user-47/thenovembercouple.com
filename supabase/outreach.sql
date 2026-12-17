@@ -69,3 +69,21 @@ alter table brand_leads enable row level security;
 alter table outreach_messages enable row level security;
 alter table outreach_optouts enable row level security;
 alter table outreach_state enable row level security;
+
+-- Research and drafting run as background jobs (they take minutes, longer than a normal request
+-- may run on Netlify). The studio polls the row for progress and the result.
+create table if not exists outreach_jobs (
+  id uuid primary key default gen_random_uuid(),
+  kind text not null check (kind in ('discover', 'draft')),
+  input jsonb not null default '{}',
+  status text not null default 'queued' check (status in ('queued', 'running', 'done', 'failed')),
+  steps jsonb not null default '[]',
+  lead_id uuid references brand_leads (id) on delete set null,
+  error text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists outreach_jobs_created_idx on outreach_jobs (created_at);
+
+alter table outreach_jobs enable row level security;

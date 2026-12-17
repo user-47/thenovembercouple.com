@@ -78,13 +78,15 @@ Finds brands that fit (family & kids, travel, food), checks each one's published
 Set up once:
 
 1. Fill in the real numbers in `content/media-kit.json` (stats, audience). The PDF at `/media-kit.pdf` is drawn from it; brands look for these first.
-2. Run `supabase/outreach.sql` in the Supabase SQL editor.
+2. Run `supabase/outreach.sql` in the Supabase SQL editor (again after updates; it's safe to re-run).
 3. In Zoho Mail: Settings → Mail Accounts → IMAP Access, turn IMAP on. Then in Zoho Accounts → Security → App Passwords, create one for "Studio outreach".
 4. Add the variables (Netlify and `.env.local`): `ANTHROPIC_API_KEY` (research needs Anthropic's web search, so OpenRouter can't run it), `OUTREACH_EMAIL_USER` (the Zoho mailbox that signs in, e.g. admin@thenovembercouple.com), `OUTREACH_EMAIL_PASSWORD` (its app password), `OUTREACH_FROM_ADDRESS` (hello@thenovembercouple.com, if it's an alias of that mailbox), and `MAILING_ADDRESS` if it isn't set yet. Change `ZOHO_SMTP_HOST` / `ZOHO_IMAP_HOST` only if Zoho's IMAP/SMTP settings page shows different servers (e.g. `smtppro.zoho.eu`, `smtppro.zohocloud.ca`).
 5. Call `/api/cron/outreach` every 30 minutes with `Authorization: Bearer $CRON_SECRET` (cron-job.org, like the reminders). It reads the inbox for replies and bounces, then sends follow-ups that are due.
 6. Send one to yourself with **Send test to me**, and check it shows in Zoho's Sent folder. If it doesn't, set `OUTREACH_SAVE_TO_SENT=1`.
 
 Rules it follows, because of Canada's anti-spam law (CASL): it only emails addresses a brand publishes for partnerships, PR or press, keeps the page each address was found on, and every email names the sender and carries the mailing address and an opt-out link. Opt-outs are permanent. `OUTREACH_DAILY_LIMIT` (default 15) caps intros and follow-ups per day to protect the mailbox's reputation.
+
+Research and drafting take a few minutes, longer than Netlify lets a normal request run (60 seconds), so they run as jobs: the studio saves a row in `outreach_jobs`, the background function `netlify/functions/outreach-job-background.mts` (up to 15 minutes, guarded by `CRON_SECRET`) does the work, and the page polls for progress. In `npm run dev` the job runs in the dev server instead.
 
 `npm run leads -- family|travel|food [--notes "…"]` runs the research and drafting from the terminal (it doesn't save or send).
 

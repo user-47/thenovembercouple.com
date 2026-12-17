@@ -3,8 +3,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { MEDIA_KIT_FILENAME, renderMediaKit } from "@/lib/media-kit/pdf";
 import { composeEmail, dailyLimit, followUpDue, followUpSubject, startOfUtcDay } from "@/lib/outreach/compose";
 import { buildKnown, matchIncoming } from "@/lib/outreach/replies";
-import { domainOf, normEmail, type BrandFinding, type CategoryId, type Draft, type Lead, type LeadWithMessages, type MessageKind, type OutreachMessage } from "@/lib/outreach/schema";
-import { verifyContact, type Verification } from "@/lib/outreach/verify";
+import { normEmail, type Lead, type LeadWithMessages, type MessageKind, type OutreachMessage } from "@/lib/outreach/schema";
+import { getLead, isOptedOut, jobsReady, OutreachError, verifyFor } from "@/lib/outreach/store";
 import { contactEmail } from "./contact";
 import { siteUrl } from "./email";
 import { mailingAddress } from "./newsletter";
@@ -13,14 +13,8 @@ import { mailboxConfigured, outreachAddress, scanInbox, sendMail } from "./zoho"
 
 /** Database and sending logic for brand outreach. Every function here is server-only. */
 
-export class OutreachError extends Error {
-  constructor(
-    message: string,
-    public status = 400,
-  ) {
-    super(message);
-  }
-}
+// Lead storage shared with the background job runner lives in lib/outreach/store.ts.
+export { getLead, insertLead, isOptedOut, knownDomains, OutreachError, saveDraft, verifyFor } from "@/lib/outreach/store";
 
 function sb(): SupabaseClient {
   const s = db();
@@ -40,25 +34,6 @@ export async function listLeads(): Promise<LeadWithMessages[]> {
   return (data as LeadWithMessages[]).map((l) => ({ ...l, messages: [...l.messages].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind)) }));
 }
 
-export async function getLead(id: string): Promise<LeadWithMessages> {
-  const { data, error } = await sb().from("brand_leads").select("*, messages:outreach_messages(*)").eq("id", id).maybeSingle();
-  if (error) throw new OutreachError(`Couldn't load the lead: ${error.message}`, 500);
-  if (!data) throw new OutreachError("That lead doesn't exist.", 404);
-  return data as LeadWithMessages;
-}
-
-export async function knownDomains(): Promise<string[]> {
-  const { data, error } = await sb().from("brand_leads").select("domain");
-  if (error) throw new OutreachError(`Couldn't load leads: ${error.message}`, 500);
-  return (data ?? []).map((r) => r.domain as string);
-}
-
-export async function isOptedOut(email: string | null | undefined): Promise<boolean> {
-  if (!email) return false;
-  const { data } = await sb().from("outreach_optouts").select("email").eq("email", normEmail(email)).maybeSingle();
-  return Boolean(data);
-}
-
 export async function sentSince(since: Date): Promise<number> {
   const { count, error } = await sb().from("outreach_messages").select("id", { count: "exact", head: true }).eq("status", "sent").gte("sent_at", since.toISOString());
   if (error) throw new OutreachError(`Couldn't count today's sends: ${error.message}`, 500);
@@ -76,7 +51,7 @@ export async function tablesReady(): Promise<boolean> {
 export async function setupStatus() {
   return {
     database: Boolean(db()),
-    tables: await tablesReady(),
+    tables: (await tablesReady()) && (await jobsReady()),
     anthropic: Boolean(process.env.ANTHROPIC_API_KEY),
     mailbox: mailboxConfigured(),
     mailboxAddress: outreachAddress(),
@@ -87,39 +62,6 @@ export async function setupStatus() {
 }
 
 // ---------------------------------------------------------------- creating and editing
-
-export async function verifyFor(email: string | null | undefined, sourceUrl: string | null | undefined): Promise<Verification> {
-  return verifyContact({ email: email ?? "", sourceUrl: sourceUrl ?? "", optedOut: await isOptedOut(email) });
-}
-
-/** Saves a researched brand. Returns null when that domain is already in the pipeline. */
-export async function insertLead(f: BrandFinding, category: CategoryId, v: Verification): Promise<Lead | null> {
-  const domain = domainOf(f.website);
-  if (!domain) throw new OutreachError(`The research returned a website that isn't valid: ${f.website}`);
-  const email = f.contactEmail.trim() ? normEmail(f.contactEmail) : null;
-  const { data, error } = await sb()
-    .from("brand_leads")
-    .insert({
-      name: f.name.trim(),
-      domain,
-      website: f.website.trim(),
-      category,
-      why_fit: f.whyFit.trim(),
-      hook: f.hook.trim(),
-      pitch_service: f.pitchService.trim(),
-      contact_email: email,
-      contact_name: f.contactName.trim() || null,
-      contact_role: f.contactRole.trim() || null,
-      contact_source_url: f.contactSourceUrl.trim() || null,
-      contact_verified: v.verified,
-      verify_note: v.note,
-    })
-    .select("*")
-    .maybeSingle();
-  if (error?.code === "23505") return null;
-  if (error) throw new OutreachError(`Couldn't save the lead: ${error.message}`, 500);
-  return data as Lead;
-}
 
 const EDITABLE = ["contact_email", "contact_name", "contact_role", "contact_source_url", "notes", "status"] as const;
 type LeadEdit = Partial<Pick<Lead, (typeof EDITABLE)[number]>> & { confirmContact?: boolean };
@@ -160,22 +102,6 @@ export async function deleteLead(id: string): Promise<void> {
   if (lead.messages.some((m) => m.status === "sent")) throw new OutreachError("This brand has already been emailed, so it's kept as a record. Mark it Skipped instead.");
   const { error } = await sb().from("brand_leads").delete().eq("id", id);
   if (error) throw new OutreachError(`Couldn't delete: ${error.message}`, 500);
-}
-
-/** Saves a fresh draft. Messages already sent (or on their way) are left alone. */
-export async function saveDraft(leadId: string, d: Draft): Promise<LeadWithMessages> {
-  const lead = await getLead(leadId);
-  const intro = lead.messages.find((m) => m.kind === "intro");
-  if (intro && intro.status !== "draft" && intro.status !== "failed") throw new OutreachError("The intro has already been sent; drafts can't be replaced now.");
-  const rows = [
-    { lead_id: leadId, kind: "intro", subject: d.intro.subject.trim(), body: d.intro.body.trim() },
-    { lead_id: leadId, kind: "followup1", subject: "", body: d.followup1.body.trim() },
-    { lead_id: leadId, kind: "followup2", subject: "", body: d.followup2.body.trim() },
-  ].map((r) => ({ ...r, status: "draft", send_after: null, error: null, updated_at: now() }));
-  const { error } = await sb().from("outreach_messages").upsert(rows, { onConflict: "lead_id,kind" });
-  if (error) throw new OutreachError(`Couldn't save the draft: ${error.message}`, 500);
-  if (lead.status === "suggested") await sb().from("brand_leads").update({ status: "ready", updated_at: now() }).eq("id", leadId);
-  return getLead(leadId);
 }
 
 /** Edits to the subject or body of messages that haven't gone out. */

@@ -1,6 +1,6 @@
 import mediaKit from "@/content/media-kit.json";
 import { dailyLimit, startOfUtcDay } from "@/lib/outreach/compose";
-import { errorResponse } from "@/lib/server/ndjson";
+import { errorResponse } from "@/lib/server/api-error";
 import { listLeads, sentSince, setupStatus } from "@/lib/server/outreach";
 
 export const runtime = "nodejs";

@@ -1,4 +1,4 @@
-import { errorResponse } from "@/lib/server/ndjson";
+import { errorResponse } from "@/lib/server/api-error";
 import { sendTest } from "@/lib/server/outreach";
 
 export const runtime = "nodejs";

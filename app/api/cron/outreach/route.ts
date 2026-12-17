@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { errorResponse } from "@/lib/server/ndjson";
+import { errorResponse } from "@/lib/server/api-error";
 import { processInbox, sendDueFollowUps } from "@/lib/server/outreach";
 
 export const runtime = "nodejs";

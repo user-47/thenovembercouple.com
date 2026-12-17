@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { MESSAGE_KINDS } from "@/lib/outreach/schema";
-import { errorResponse } from "@/lib/server/ndjson";
+import { errorResponse } from "@/lib/server/api-error";
 import { deleteLead, editMessages, updateLead } from "@/lib/server/outreach";
 
 export const runtime = "nodejs";
