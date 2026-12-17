@@ -124,8 +124,23 @@ function requireSendSetup() {
 }
 
 async function mediaKitAttachment() {
-  const content = await renderMediaKit({ contactEmail: outreachAddress(), siteUrl: siteUrl() });
-  return { filename: MEDIA_KIT_FILENAME, content, contentType: "application/pdf" };
+  try {
+    const content = await renderMediaKit({ contactEmail: outreachAddress(), siteUrl: siteUrl() });
+    return { filename: MEDIA_KIT_FILENAME, content, contentType: "application/pdf" };
+  } catch (err) {
+    console.error("[outreach] media kit PDF", err);
+    throw new Error(`Couldn't build the media kit PDF (${err instanceof Error ? err.message : String(err)}).`);
+  }
+}
+
+/** Why a send failed, in words the studio can act on. */
+function sendFailure(err: unknown): string {
+  const message = err instanceof Error ? err.message : String(err);
+  if (/invalid login|535|authenticat/i.test(message)) {
+    return `Zoho refused the sign-in (${message}). Check OUTREACH_EMAIL_USER, OUTREACH_EMAIL_PASSWORD (an app password) and ZOHO_SMTP_HOST, which must match your Zoho region (e.g. smtppro.zohocloud.ca for Zoho Canada).`;
+  }
+  if (/ENOTFOUND|ETIMEDOUT|ECONNREFUSED|timeout/i.test(message)) return `Couldn't reach Zoho's mail server (${message}). Check ZOHO_SMTP_HOST.`;
+  return message;
 }
 
 function build(lead: Lead, body: string) {
@@ -168,7 +183,7 @@ export async function sendIntro(leadId: string): Promise<LeadWithMessages> {
     }
     await sb().from("brand_leads").update({ status: "sent", updated_at: now() }).eq("id", leadId);
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
+    const message = sendFailure(err);
     await sb().from("outreach_messages").update({ status: "failed", error: message, updated_at: now() }).eq("id", intro.id);
     throw new OutreachError(`Sending failed: ${message}`, 502);
   }
@@ -183,7 +198,12 @@ export async function sendTest(leadId: string): Promise<string> {
   const intro = lead.messages.find((m) => m.kind === "intro");
   if (!intro) throw new OutreachError("Write the email first.");
   const { text, html } = build(lead, intro.body);
-  await sendMail({ to: contactEmail, subject: `[Test] ${intro.subject.trim()}`, text, html, attachments: [await mediaKitAttachment()] });
+  try {
+    await sendMail({ to: contactEmail, subject: `[Test] ${intro.subject.trim()}`, text, html, attachments: [await mediaKitAttachment()] });
+  } catch (err) {
+    console.error("[outreach:test]", err);
+    throw new OutreachError(`The test didn't send: ${sendFailure(err)}`, 502);
+  }
   return contactEmail;
 }
 
@@ -230,7 +250,7 @@ export async function sendDueFollowUps(): Promise<{ sent: number; failed: number
       sent++;
       room--;
     } catch (err) {
-      await sb().from("outreach_messages").update({ status: "failed", error: err instanceof Error ? err.message : String(err), updated_at: now() }).eq("id", m.id);
+      await sb().from("outreach_messages").update({ status: "failed", error: sendFailure(err), updated_at: now() }).eq("id", m.id);
       failed++;
     }
   }
