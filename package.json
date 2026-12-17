@@ -10,11 +10,13 @@
         "test": "vitest run",
         "admin:user": "node scripts/admin-user.mjs",
         "photos:import": "node scripts/import-photos.mjs",
-    "idea": "tsx scripts/generate-idea.ts"
+        "idea": "tsx scripts/generate-idea.ts",
+    "leads": "tsx scripts/find-brands.ts"
     },
     "dependencies": {
         "@anthropic-ai/sdk": "^1.19.0",
         "@react-email/components": "^1.0.12",
+        "@react-pdf/renderer": "^4.9.2",
         "@supabase/supabase-js": "^2.119.0",
         "@vercel/analytics": "^2.0.1",
         "date-fns": "^4.4.0",
@@ -22,10 +24,12 @@
         "gray-matter": "^4.0.3",
         "heic-to": "^1.6.7",
         "ics": "^3.12.1",
+        "imapflow": "^2.15.0",
         "mediabunny": "1.66.0",
         "motion": "^14.14.0",
         "next": "^15.5.29",
         "next-mdx-remote": "^6.0.0",
+        "nodemailer": "^10.6.7",
         "react": "19.1.0",
         "react-dom": "19.1.0",
         "resend": "^6.38.1",

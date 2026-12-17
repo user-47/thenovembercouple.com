@@ -71,9 +71,26 @@ Drafts are saved in the browser you're using. Photos from the library are kept w
    - `BEHOLD_FEED_ID` shows the latest Instagram posts on the homepage. Create a free feed at [behold.so](https://behold.so), connect the Instagram account, choose the JSON feed, and copy its ID.
    - The affiliate IDs are appended automatically to outbound links through `/go/...`.
 
+### Brand outreach (/admin/outreach)
+
+Finds brands that fit (family & kids, travel, food), checks each one's published partnership or press address, and drafts a personal intro plus two follow-ups in our voice. You review and press Send; it goes from the Zoho inbox with the media kit PDF attached. Follow-ups go out on day 5 and day 12 in the same thread, and stop when the brand replies, bounces or opts out.
+
+Set up once:
+
+1. Fill in the real numbers in `content/media-kit.json` (stats, audience). The PDF at `/media-kit.pdf` is drawn from it; brands look for these first.
+2. Run `supabase/outreach.sql` in the Supabase SQL editor.
+3. In Zoho Mail: Settings → Mail Accounts → IMAP Access, turn IMAP on. Then in Zoho Accounts → Security → App Passwords, create one for "Studio outreach".
+4. Add the variables (Netlify and `.env.local`): `ANTHROPIC_API_KEY` (research needs Anthropic's web search, so OpenRouter can't run it), `OUTREACH_EMAIL_USER` (the Zoho mailbox that signs in, e.g. admin@thenovembercouple.com), `OUTREACH_EMAIL_PASSWORD` (its app password), `OUTREACH_FROM_ADDRESS` (hello@thenovembercouple.com, if it's an alias of that mailbox), and `MAILING_ADDRESS` if it isn't set yet. Change `ZOHO_SMTP_HOST` / `ZOHO_IMAP_HOST` only if Zoho's IMAP/SMTP settings page shows different servers (e.g. `smtppro.zoho.eu`, `smtppro.zohocloud.ca`).
+5. Call `/api/cron/outreach` every 30 minutes with `Authorization: Bearer $CRON_SECRET` (cron-job.org, like the reminders). It reads the inbox for replies and bounces, then sends follow-ups that are due.
+6. Send one to yourself with **Send test to me**, and check it shows in Zoho's Sent folder. If it doesn't, set `OUTREACH_SAVE_TO_SENT=1`.
+
+Rules it follows, because of Canada's anti-spam law (CASL): it only emails addresses a brand publishes for partnerships, PR or press, keeps the page each address was found on, and every email names the sender and carries the mailing address and an opt-out link. Opt-outs are permanent. `OUTREACH_DAILY_LIMIT` (default 15) caps intros and follow-ups per day to protect the mailbox's reputation.
+
+`npm run leads -- family|travel|food [--notes "…"]` runs the research and drafting from the terminal (it doesn't save or send).
+
 ## Content to fill in
 
-- `content/media-kit.json`: stats, audience, partners, case studies, and the PDF link.
+- `content/media-kit.json`: stats, audience, partners and case studies. The PDF at `/media-kit.pdf` is generated from it.
 - `app/about/page.tsx`: your story and facts. The current text is placeholder copy.
 - `content/journal/*.mdx`: posts. Two drafts are included.
 - `app/privacy/page.tsx`: a template. Have it reviewed for your jurisdiction.
