@@ -20,9 +20,10 @@ export function engineProvider(): Provider | null {
 
 export class EngineError extends Error {}
 
-type Opts = { onProgress?: (chars: number) => void; signal?: AbortSignal };
+export type Opts = { onProgress?: (chars: number) => void; signal?: AbortSignal };
 export type IdeaInput = { idea: string; notes?: string; formats?: readonly FormatId[] };
-type Req = { idea: string; notes?: string; formats: readonly FormatId[]; schema: z.ZodObject };
+/** One structured request: the brand system prompt, this user message, and the JSON shape to return. */
+type Req = { schema: z.ZodObject; name: string; user: string; effort: "low" | "medium" | "high"; maxTokens: number };
 
 /**
  * Turns one idea into a content pack. Server-only: it reads the brand files from disk and
@@ -30,10 +31,15 @@ type Req = { idea: string; notes?: string; formats: readonly FormatId[]; schema:
  * hit HTTP timeouts; `onProgress` gets the character count as text arrives.
  */
 export async function generatePack(input: IdeaInput, opts: Opts = {}): Promise<ContentPack> {
+  const formats = input.formats?.length ? FORMAT_IDS.filter((f) => input.formats!.includes(f)) : FORMAT_IDS;
+  const req: Req = { schema: requestSchema(formats), name: "content_pack", user: ideaMessage(input.idea, input.notes, formats), effort: "high", maxTokens: 32000 };
+  return (await runStructured(req, opts)) as ContentPack;
+}
+
+/** Sends one request with the brand system prompt and returns the parsed, validated JSON. */
+export async function runStructured(req: Req, opts: Opts = {}): Promise<unknown> {
   const provider = engineProvider();
   if (!provider) throw new EngineError("Add OPENROUTER_API_KEY (or ANTHROPIC_API_KEY) to the environment to use the idea engine.");
-  const formats = input.formats?.length ? FORMAT_IDS.filter((f) => input.formats!.includes(f)) : FORMAT_IDS;
-  const req: Req = { idea: input.idea, notes: input.notes, formats, schema: requestSchema(formats) };
   const text = provider === "openrouter" ? await viaOpenRouter(req, opts) : await viaAnthropic(req, opts);
 
   let json: unknown;
@@ -44,7 +50,7 @@ export async function generatePack(input: IdeaInput, opts: Opts = {}): Promise<C
   }
   const parsed = req.schema.safeParse(json);
   if (!parsed.success) throw new EngineError("The engine returned an unexpected format. Try again.");
-  return parsed.data as ContentPack;
+  return parsed.data;
 }
 
 // ---------------------------------------------------------------- OpenRouter
@@ -77,15 +83,15 @@ async function viaOpenRouter(input: Req, opts: Opts): Promise<string> {
     body: JSON.stringify({
       model: ENGINE_MODEL.openrouter,
       stream: true,
-      max_tokens: 32000,
-      reasoning: { effort: "high" },
+      max_tokens: input.maxTokens,
+      reasoning: { effort: input.effort },
       // Only route to providers that honour the JSON schema.
       provider: { require_parameters: true },
-      response_format: { type: "json_schema", json_schema: { name: "content_pack", strict: true, schema: strictSchema(input.schema) } },
+      response_format: { type: "json_schema", json_schema: { name: input.name, strict: true, schema: strictSchema(input.schema) } },
       messages: [
         // cache_control lets the long, unchanging brand prompt be cached between ideas.
         { role: "system", content: [{ type: "text", text: systemPrompt(), cache_control: { type: "ephemeral" } }] },
-        { role: "user", content: ideaMessage(input.idea, input.notes, input.formats) },
+        { role: "user", content: input.user },
       ],
     }),
   });
@@ -123,7 +129,7 @@ async function viaOpenRouter(input: Req, opts: Opts): Promise<string> {
       if (choice?.finish_reason) finish = choice.finish_reason;
     }
   }
-  if (finish === "length") throw new EngineError("The pack was cut off before it finished. Try again.");
+  if (finish === "length") throw new EngineError("The reply was cut off before it finished. Try again.");
   if (finish === "content_filter") throw new EngineError("The model declined this idea. Try rewording it.");
   if (!text) throw new EngineError("The engine returned nothing. Try again.");
   return text;
@@ -152,14 +158,14 @@ async function viaAnthropic(input: Req, opts: Opts): Promise<string> {
     const stream = anthropic.beta.messages.stream(
       {
         model: ENGINE_MODEL.anthropic,
-        max_tokens: 32000,
+        max_tokens: input.maxTokens,
         // If a safety classifier declines, the API retries on a suitable model in the same call.
         betas: ["server-side-fallback-2026-07-01"],
         fallbacks: "default",
         thinking: { type: "adaptive" },
-        output_config: { effort: "high", format: zodOutputFormat(input.schema) },
+        output_config: { effort: input.effort, format: zodOutputFormat(input.schema) },
         system: [{ type: "text", text: systemPrompt(), cache_control: { type: "ephemeral" } }],
-        messages: [{ role: "user", content: ideaMessage(input.idea, input.notes, input.formats) }],
+        messages: [{ role: "user", content: input.user }],
       },
       { signal: opts.signal },
     );
@@ -170,7 +176,7 @@ async function viaAnthropic(input: Req, opts: Opts): Promise<string> {
     });
     const message = await stream.finalMessage();
     if (message.stop_reason === "refusal") throw new EngineError("The model declined this idea. Try rewording it.");
-    if (message.stop_reason === "max_tokens") throw new EngineError("The pack was cut off before it finished. Try again.");
+    if (message.stop_reason === "max_tokens") throw new EngineError("The reply was cut off before it finished. Try again.");
     return message.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
   } catch (err) {
     if (err instanceof EngineError) throw err;

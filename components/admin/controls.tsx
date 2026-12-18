@@ -25,7 +25,7 @@ function Label({ htmlFor, label, hint }: { htmlFor: string; label: string; hint?
   );
 }
 
-const inputCls =
+export const inputCls =
   "w-full rounded-xl border border-rule bg-white px-3.5 py-2.5 text-[0.92rem] text-ink outline-none transition-shadow placeholder:text-stone focus:border-champagne focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--champagne)_40%,transparent)]";
 
 export function TextField({ label, value, onChange, hint, placeholder, max }: { label: string; value: string; onChange: (v: string) => void; hint?: string; placeholder?: string; max?: number }) {
