@@ -27,6 +27,7 @@ import {
 } from "@/lib/studio/templates/carousel";
 import { renderVideo } from "@/lib/studio/video";
 import { createZip } from "@/lib/studio/zip";
+import { DRAFTS } from "@/content/drafts";
 
 const KIND_LABEL = Object.fromEntries(SLIDE_KINDS.map((k) => [k.kind, k.label])) as Record<SlideKind, string>;
 
@@ -35,6 +36,24 @@ export function CarouselStudio() {
   const i = Math.min(Math.max(0, c.active), c.slides.length - 1);
   const s = c.slides[i];
   const [tab, setTab] = useState<"slide" | "carousel">("slide");
+
+  /** Replace the slides with a ready-made draft, after asking. */
+  const openDraft = (id: string) => {
+    const d = DRAFTS.find((x) => x.id === id);
+    if (d && window.confirm(`Open “${d.label}”? It replaces the slides you're working on here.`)) update({ ...d.build(), active: 0 });
+  };
+  // /admin/carousel?draft=<id> opens that draft (once the saved one has loaded).
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("draft");
+    if (!id) return;
+    const t = setTimeout(() => {
+      openDraft(id);
+      window.history.replaceState(null, "", window.location.pathname);
+    }, 400);
+    return () => clearTimeout(t);
+    // Once on mount.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   /** Patch the active slide's settings. */
   const patch = (p: object) => update((cur) => ({ slides: cur.slides.map((x, j) => (j === i ? ({ ...x, d: { ...x.d, ...p } } as Slide) : x)) }));
@@ -108,8 +127,10 @@ export function CarouselStudio() {
                 options={[
                   { value: "post", label: "Portrait 4:5" },
                   { value: "square", label: "Square 1:1" },
+                  { value: "story", label: "Story 9:16" },
                 ]}
               />
+              {c.format === "story" && <p className="-mt-2 text-[0.72rem] text-stone">Each slide is one Story frame. Text stays clear of the areas Instagram covers; leave room for any sticker you add in the app.</p>}
               <Segmented label="Default background" value={c.theme} onChange={(theme) => update({ theme })} options={THEMES} />
               <p className="-mt-2 text-[0.72rem] text-stone">For card slides. Any slide can pick its own background instead.</p>
               <FontPicker label="Typeface (all slides)" value={c.font} onChange={(font) => update({ font })} />
@@ -147,6 +168,18 @@ export function CarouselStudio() {
                   ))}
                 </div>
               </div>
+              {DRAFTS.length > 0 && (
+                <div className="space-y-1.5">
+                  <p className="text-[0.8rem] font-medium text-ink/80">Ready-made drafts</p>
+                  <div className="flex flex-wrap gap-2">
+                    {DRAFTS.map((d) => (
+                      <button key={d.id} type="button" className="rounded-full px-3 py-1.5 text-[0.78rem] font-medium ring-1 ring-ink/25 hover:bg-white" onClick={() => openDraft(d.id)}>
+                        {d.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </Section>
           )}
 

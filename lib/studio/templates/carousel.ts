@@ -1,6 +1,6 @@
 import { COLORS, drawLines, glass, mediaKey, onLight, snapshot, textWidth, type Assets, type Photo, type Theme } from "../draw";
 import { DEFAULT_FONT, type FontId } from "../fonts";
-import { FORMATS, type Format } from "../formats";
+import { FORMATS, safeBand, type Format } from "../formats";
 import { giveawayDefaults, renderGiveaway, type GiveawayDraft } from "./giveaway";
 import { questionDefaults, renderQuestion, type QuestionDraft } from "./question";
 import { endDefaults, photoDefaults, renderEnd, renderPhoto, renderText, textDefaults, type EndDraft, type PhotoDraft, type TextDraft } from "./slides";
@@ -24,7 +24,8 @@ export type SlideKind = Slide["kind"];
 
 export interface CarouselDraft {
   name: string;
-  format: "post" | "square";
+  /** "story" is a set of Story frames (1080×1920) built the same way as a carousel. */
+  format: "post" | "square" | "story";
   /** Default look for card slides (covers and photo slides always use their photo). A slide can override it. */
   theme: Theme;
   /** Default font set for every slide; a slide can pick its own in its Text settings. */
@@ -324,7 +325,8 @@ export function renderSlide(ctx: CanvasRenderingContext2D, c: CarouselDraft, i: 
     const arrow = showSwipe ? 34 * k : 0;
     const w = textWidth(ctx, label, st, size) + 44 * k + arrow;
     const x = (f.w - w) / 2;
-    const y = f.h - Math.round(Math.min(f.w, f.h) * 0.075) - h + 10 * k;
+    // Stories: sit just above the reply bar Instagram lays over the bottom of the frame.
+    const y = c.format === "story" ? safeBand(f).bottom + f.insetBottom! - h + 10 * k : f.h - Math.round(Math.min(f.w, f.h) * 0.075) - h + 10 * k;
     glass(ctx, x, y, w, h, h / 2, light ? "light" : "dark", snapshot(ctx));
     const color = light ? COLORS.espresso : COLORS.white;
     drawLines(ctx, { lines: [label], size, lineHeight: 1, style: st }, x + 22 * k, y + (h - size) / 2 + 1, color);
