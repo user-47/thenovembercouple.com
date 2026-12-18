@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Section, TextArea } from "@/components/admin/controls";
+import { IdeaList } from "@/components/admin/IdeaList";
 import example from "@/content/brand/examples/luggage-per-bag.json";
 import { packToMarkdown } from "@/lib/engine/markdown";
 import { FORMAT_OPTIONS, packName, type ContentPack, type FormatId } from "@/lib/engine/schema";
@@ -73,6 +74,14 @@ export function IdeaEngine() {
   };
 
   const active = saved.find((s) => s.id === activeId) ?? null;
+  const newIdea = useRef<HTMLDivElement>(null);
+
+  /** Put an idea from the idea list into the generator and bring the box into view. */
+  function useIdea(text: string) {
+    setIdea(text);
+    newIdea.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(() => newIdea.current?.querySelector("textarea")?.focus({ preventScroll: true }), 350);
+  }
 
   async function generate() {
     setError("");
@@ -141,11 +150,15 @@ export function IdeaEngine() {
     <div className="max-w-7xl">
       <h1 className="display text-3xl md:text-4xl">Idea engine</h1>
       <p className="mt-2 max-w-2xl text-[0.92rem] text-ink/70">
-        Drop in a rough idea. You get hooks, a carousel, caption, Reel script, YouTube, Pinterest and newsletter copy, written in our voice from BRAND.md and the voice guide (content/brand/voice.md).
+        Pick an idea from the list or drop in your own. You get hooks, a carousel, caption, Reel script, YouTube, Pinterest and newsletter copy, written in our voice from BRAND.md and the voice guide (content/brand/voice.md).
       </p>
 
+      <div className="mt-8">
+        <IdeaList onUse={useIdea} existing={saved.filter((s) => !s.sample).map((s) => packName(s.pack))} />
+      </div>
+
       <div className="mt-8 grid gap-8 xl:grid-cols-[380px_minmax(0,1fr)]">
-        <div className="min-w-0 space-y-4">
+        <div ref={newIdea} className="min-w-0 scroll-mt-24 space-y-4">
           <Section title="New idea">
             <TextArea label="The idea" value={idea} onChange={setIdea} rows={4} placeholder="How we reset the kids' routine after two weeks away and lots of screen time" />
             <div className="space-y-2" role="group" aria-labelledby="idea-formats">
